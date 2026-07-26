@@ -1,0 +1,50 @@
+import Link from "next/link";
+import PageHero from "@/components/ui/PageHero";
+import SectionHeading from "@/components/ui/SectionHeading";
+import FeatureGrid from "@/components/ui/FeatureGrid";
+import CtaBanner from "@/components/ui/CtaBanner";
+import { advisorTopics } from "@/data/advisors";
+
+export const metadata = {
+  title: "Property Advisor",
+  description:
+    "Expert guidance for buying, selling, renting, and investing in Indian real estate.",
+};
+
+export default function AdvisorPage() {
+  return (
+    <>
+      <PageHero
+        title="Property Advisor"
+        subtitle="Step-by-step guides tailored for every stage of your real estate journey in India."
+        compact
+      />
+      <section className="py-12 md:py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SectionHeading
+            title="Choose your path"
+            subtitle="Select the guide that matches your current goal."
+            align="center"
+          />
+          <FeatureGrid
+            items={advisorTopics.map((topic) => ({
+              title: topic.title,
+              description: topic.description,
+              href: `/advisor/${topic.slug}`,
+              linkLabel: "Read guide",
+            }))}
+            columns={2}
+          />
+        </div>
+      </section>
+      <CtaBanner
+        title="Need personalised advice?"
+        subtitle="Our team can help you navigate complex property decisions."
+        primaryLabel="Contact Us"
+        primaryHref="/contact-us"
+        secondaryLabel="Browse Properties"
+        secondaryHref="/properties"
+      />
+    </>
+  );
+}

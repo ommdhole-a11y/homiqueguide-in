@@ -8,8 +8,22 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        background: "var(--background)",
-        foreground: "var(--foreground)",
+        primary: {
+          DEFAULT: "#4F46E5",
+          hover: "#4338CA",
+          light: "#EEF2FF",
+        },
+        secondary: {
+          DEFAULT: "#7C3AED",
+          light: "#F5F3FF",
+        },
+        heading: "#0F172A",
+        body: "#475569",
+        muted: "#64748B",
+      },
+      fontFamily: {
+        sans: ["var(--font-dm-sans)", "system-ui", "sans-serif"],
+        display: ["var(--font-fraunces)", "Georgia", "serif"],
       },
     },
   },

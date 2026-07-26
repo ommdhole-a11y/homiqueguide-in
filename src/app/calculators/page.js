@@ -1,0 +1,41 @@
+import Link from "next/link";
+import { Calculator } from "lucide-react";
+import PageHero from "@/components/ui/PageHero";
+import { calculators } from "@/data/calculators";
+
+export const metadata = {
+  title: "Calculators",
+  description:
+    "Free real estate calculators — EMI, SIP, stamp duty, rental yield, budget, area converter, and ROI.",
+};
+
+export default function CalculatorsPage() {
+  return (
+    <>
+      <PageHero
+        title="Real Estate Calculators"
+        subtitle="Plan your property purchase with our free financial tools."
+        compact
+      />
+      <section className="py-12 md:py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {calculators.map((calc) => (
+              <Link
+                key={calc.slug}
+                href={`/calculators/${calc.slug}`}
+                className="group rounded-xl border border-slate-100 bg-white p-6 shadow-sm transition-shadow hover:shadow-md"
+              >
+                <Calculator className="h-7 w-7 text-primary" />
+                <h2 className="mt-4 font-semibold text-heading group-hover:text-primary">
+                  {calc.name}
+                </h2>
+                <p className="mt-2 text-sm text-body">{calc.description}</p>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}

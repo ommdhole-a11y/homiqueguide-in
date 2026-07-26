@@ -1,0 +1,122 @@
+import Link from "next/link";
+import PageHero from "@/components/ui/PageHero";
+import SectionHeading from "@/components/ui/SectionHeading";
+
+export const metadata = {
+  title: "Privacy Policy",
+  description:
+    "Privacy Policy for HomiqueGuide India — how we collect, use, and protect your personal data.",
+};
+
+const sections = [
+  {
+    title: "1. Introduction",
+    content: [
+      "This Privacy Policy explains how HomiqueGuide India (“we”, “us”, or “our”) collects, uses, stores, and shares personal data when you visit our website, post a property, or contact us.",
+      "We process personal data in accordance with applicable Indian law, including the Information Technology Act, 2000 and the Digital Personal Data Protection Act, 2023 (as and when applicable to our processing).",
+      "For privacy questions or requests, contact hello@homiqueguide.in.",
+    ],
+  },
+  {
+    title: "2. Data we collect",
+    content: [
+      "Information you provide: name, email address, phone number, city, property details, and message content when you use contact forms, post a property, or email us.",
+      "Technical data: IP address, browser type, device information, referring pages, and usage data collected automatically when you browse the Service.",
+      "Cookies and similar technologies: we may use cookies or local storage to remember preferences and understand how the site is used. You can control cookies through your browser settings.",
+    ],
+  },
+  {
+    title: "3. How we use your data",
+    content: [
+      "We use personal data to: respond to enquiries; display and manage property listings; operate, maintain, and improve the Service; analyse site performance; protect against misuse or security incidents; and comply with legal obligations.",
+      "We do not sell your personal data.",
+    ],
+  },
+  {
+    title: "4. Sharing your data",
+    content: [
+      "We may share data with service providers who help us host the website, send email, or analyse traffic — only as needed to provide those services.",
+      "If you post a property listing, information you choose to publish (such as property details and contact preferences) may be visible to other users of the Service.",
+      "We may disclose data if required by law, regulation, court order, or to protect our rights, users, or the public.",
+    ],
+  },
+  {
+    title: "5. Retention",
+    content: [
+      "We keep personal data only for as long as needed for the purposes described in this policy, or as required by law. Contact enquiries are typically retained for up to 24 months. Property listing data is retained while the listing is active and for a reasonable period thereafter for record-keeping and dispute resolution.",
+    ],
+  },
+  {
+    title: "6. Your rights",
+    content: [
+      "Subject to applicable law, you may request access to, correction of, or erasure of your personal data, and may withdraw consent where processing is based on consent.",
+      "To exercise these rights, email hello@homiqueguide.in with the subject “Privacy Request.” We may need to verify your identity before fulfilling the request.",
+    ],
+  },
+  {
+    title: "7. Security",
+    content: [
+      "We take reasonable technical and organisational measures to protect personal data. No method of transmission or storage is completely secure, and we cannot guarantee absolute security.",
+    ],
+  },
+  {
+    title: "8. Children’s privacy",
+    content: [
+      "The Service is not directed at children under 18. We do not knowingly collect personal data from minors. If you believe a minor has provided us with personal data, contact us and we will take appropriate steps to delete it.",
+    ],
+  },
+  {
+    title: "9. Changes to this policy",
+    content: [
+      "We may update this Privacy Policy from time to time. The “Last updated” date at the top of this page will reflect the latest version. Continued use of the Service after changes means you acknowledge the updated policy.",
+    ],
+  },
+  {
+    title: "10. Contact",
+    content: [
+      "HomiqueGuide India — hello@homiqueguide.in — +91 98765 43210 — Mumbai, Maharashtra. You can also reach us via our Contact Us page.",
+    ],
+  },
+];
+
+export default function PrivacyPolicyPage() {
+  return (
+    <>
+      <PageHero
+        title="Privacy Policy"
+        subtitle="How HomiqueGuide India collects, uses, and protects your personal data."
+        eyebrow="Legal"
+        compact
+      />
+      <section className="py-12 md:py-16">
+        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+          <p className="mb-8 text-sm text-muted">Last updated: 26 July 2026</p>
+
+          <div className="space-y-10">
+            {sections.map((section) => (
+              <div key={section.title}>
+                <SectionHeading title={section.title} />
+                <div className="space-y-3 leading-relaxed text-body">
+                  {section.content.map((paragraph) => (
+                    <p key={paragraph.slice(0, 48)}>{paragraph}</p>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <p className="mt-12 leading-relaxed text-body">
+            See also our{" "}
+            <Link
+              href="/terms-of-service"
+              className="font-medium text-primary hover:underline"
+            >
+              Terms of Service
+            </Link>
+            .
+          </p>
+        </div>
+      </section>
+    </>
+  );
+}

@@ -1,0 +1,60 @@
+import PageHero from "@/components/ui/PageHero";
+import SectionHeading from "@/components/ui/SectionHeading";
+import CtaBanner from "@/components/ui/CtaBanner";
+
+export const metadata = {
+  title: "7/12 Extract Guide",
+  description:
+    "Complete guide to 7/12 extract (Saat Baara Utara) — what it is, how to obtain it, and why it matters for property buyers in Maharashtra.",
+};
+
+export default function SevenTwelvePage() {
+  return (
+    <>
+      <PageHero
+        title="7/12 Extract Guide"
+        subtitle="Understanding the Saat Baara Utara — an essential land record document in Maharashtra."
+        compact
+      />
+      <section className="py-12 md:py-16">
+        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+          <SectionHeading title="What is a 7/12 Extract?" />
+          <p className="leading-relaxed text-body">
+            The 7/12 extract (Saat Baara Utara) is an official land record document
+            maintained by the Revenue Department of Maharashtra. It contains vital
+            information about a plot of land including survey number, area, owner
+            details, and cultivation type.
+          </p>
+
+          <div className="mt-10">
+            <SectionHeading title="Why It Matters" />
+            <ul className="space-y-3">
+              {[
+                "Verifies legal ownership and title of agricultural or converted land",
+                "Required during property registration and home loan processing",
+                "Reveals any government liens, encumbrances, or pending disputes",
+                "Essential for due diligence before purchasing land or plotted development",
+              ].map((item) => (
+                <li key={item} className="flex items-start gap-3 text-body">
+                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="mt-10">
+            <SectionHeading title="How to Obtain" />
+            <ol className="list-decimal space-y-3 pl-5 text-body">
+              <li>Visit the Maharashtra Bhulekh portal or your local Tehsildar office</li>
+              <li>Provide the survey number, village name, and taluka details</li>
+              <li>Pay the nominal fee (typically ₹15–₹30 online)</li>
+              <li>Download the certified 7/12 extract PDF</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+      <CtaBanner />
+    </>
+  );
+}
