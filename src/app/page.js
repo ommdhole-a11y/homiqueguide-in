@@ -12,11 +12,15 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import FeatureGrid from "@/components/ui/FeatureGrid";
 import CtaBanner from "@/components/ui/CtaBanner";
 import Button from "@/components/ui/Button";
-import { properties } from "@/data/properties";
 import { cities } from "@/data/cities";
 import { blogPosts } from "@/data/blog";
 import { calculators } from "@/data/calculators";
+import { createSiteApi } from "@/lib/api";
 import { formatCurrency } from "@/lib/utils";
+
+export const dynamic = "force-dynamic";
+
+const api = createSiteApi("India");
 
 export const metadata = {
   title: "HomiqueGuide India | Real Estate Guide for Indian Home Buyers",
@@ -24,8 +28,16 @@ export const metadata = {
     "Explore properties, city guides, calculators, and expert advice for buying, selling, and investing in Indian real estate.",
 };
 
-export default function HomePage() {
-  const featuredProperties = properties.slice(0, 3);
+export default async function HomePage() {
+  // Featured listings come from the API (managed in the admin panel), so
+  // every card links to a property page that actually exists.
+  let featuredProperties = [];
+  try {
+    const res = await api.getProperties();
+    featuredProperties = (res.data || []).slice(0, 3);
+  } catch {
+    featuredProperties = [];
+  }
   const featuredCities = cities.slice(0, 6);
   const latestPosts = blogPosts.slice(0, 3);
 
@@ -108,6 +120,7 @@ export default function HomePage() {
         </div>
       </section>
 
+      {featuredProperties.length > 0 && (
       <section className="bg-slate-50 py-16 md:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeading
@@ -135,7 +148,9 @@ export default function HomePage() {
                     {formatCurrency(property.price)}
                   </p>
                   <p className="mt-1 text-sm text-muted">
-                    {property.bedrooms} BHK · {property.area} sq.ft · {property.status}
+                    {property.bedrooms != null ? `${property.bedrooms} BHK · ` : ""}
+                    {property.area != null ? `${property.area} sq.ft · ` : ""}
+                    {property.status}
                   </p>
                 </div>
               </Link>
@@ -148,6 +163,7 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      )}
 
       <section className="py-16 md:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
