@@ -13,7 +13,8 @@ export const TABS = [
   {
     key: "buy",
     label: "Buy",
-    heading: "Find a home you'll love",
+    heading: "Find your",
+    highlight: "dream home",
     sub: "Verified flats, villas and houses across India's top cities",
     placeholder: 'Search "2 BHK in Baner, Pune"',
     types: ["All Residential", "Apartment", "Villa", "House"],
@@ -21,8 +22,9 @@ export const TABS = [
   {
     key: "rent",
     label: "Rent",
-    heading: "Rent without the runaround",
-    sub: "Ready-to-move rentals with honest prices and real photos",
+    heading: "Rent a home",
+    highlight: "without brokerage",
+    sub: "Ready-to-move rentals with real photos and honest prices",
     placeholder: 'Search "Flats for rent in Powai"',
     types: ["All Residential", "Apartment", "Villa", "House"],
   },
@@ -30,15 +32,17 @@ export const TABS = [
     key: "new-launch",
     label: "New Launch",
     dot: true,
-    heading: "Book early, pay launch prices",
-    sub: "Freshly launched, RERA-registered projects from trusted builders",
+    heading: "New launches at",
+    highlight: "launch prices",
+    sub: "RERA-registered projects from trusted builders",
     placeholder: 'Search "New launch in Whitefield"',
     types: ["All Residential", "Apartment", "Villa"],
   },
   {
     key: "commercial",
     label: "Commercial",
-    heading: "Spaces that grow your business",
+    heading: "The right space for",
+    highlight: "your business",
     sub: "Offices, shops and showrooms to buy or lease",
     placeholder: 'Search "Office space in Gurugram"',
     types: ["Commercial"],
@@ -46,15 +50,17 @@ export const TABS = [
   {
     key: "plots",
     label: "Plots/Land",
-    heading: "Plots to build your dream on",
-    sub: "Residential and agricultural land with clear titles",
+    heading: "Plots and land with",
+    highlight: "clear titles",
+    sub: "Residential and agricultural plots, verified by our team",
     placeholder: 'Search "NA plots near Nagpur"',
     types: ["Land"],
   },
   {
     key: "projects",
     label: "Projects",
-    heading: "Explore projects, compare builders",
+    heading: "Compare",
+    highlight: "top projects",
     sub: "Floor plans, possession dates and prices in one place",
     placeholder: 'Search "Projects by builder or locality"',
     types: ["All Residential", "Apartment", "Villa"],
@@ -63,8 +69,9 @@ export const TABS = [
     key: "post-property",
     label: "Post Property",
     badge: "FREE",
-    heading: "Sell or rent out faster",
-    sub: "List your property for free and reach genuine buyers and tenants",
+    heading: "Sell or rent out",
+    highlight: "for free",
+    sub: "List your property in 2 minutes and reach genuine buyers",
   },
 ];
 
@@ -197,38 +204,47 @@ export default function HeroSearch({ banners = {} }) {
     router.push(`/properties?${params.toString()}`);
   };
 
-  const heading = slide.title || active.heading;
+  // Heading = lead words + a highlighted phrase. Tab headings define both;
+  // for an admin banner title the last two words (or last word) are used.
+  let lead;
+  let highlight;
+  if (slide.title) {
+    const w = slide.title.trim().split(/\s+/);
+    const n = w.length >= 4 ? 2 : w.length === 3 ? 1 : 0;
+    lead = w.slice(0, w.length - n).join(" ");
+    highlight = w.slice(w.length - n).join(" ");
+  } else {
+    lead = active.heading;
+    highlight = active.highlight;
+  }
   const sub = slide.title ? slide.subtitle : active.sub;
-
-  // Last word of the heading gets the purple gradient.
-  const words = heading.split(" ");
-  const highlight = words.length > 2 ? words.pop() : null;
   const headKey = `h-${tab}-${slide.id}`;
+  const leadWords = lead.split(" ");
 
   const Heading = ({ className }) => (
     <h1 key={headKey} className={className}>
-      {words.map((w, i) => (
+      {leadWords.map((w, i) => (
         <span
           key={i}
           className="inline-block animate-[wordIn_.55s_cubic-bezier(.2,.7,.2,1)_both]"
-          style={{ animationDelay: `${120 + i * 70}ms` }}
+          style={{ animationDelay: `${100 + i * 70}ms` }}
         >
-          {w}&nbsp;
+          {w}
+          {i < leadWords.length - 1 || highlight ? " " : ""}
         </span>
       ))}
       {highlight && (
         <span
-          className="inline-block animate-[wordIn_.55s_cubic-bezier(.2,.7,.2,1)_both]"
-          style={{ animationDelay: `${120 + words.length * 70}ms` }}
+          className="relative inline-block animate-[wordIn_.55s_cubic-bezier(.2,.7,.2,1)_both] whitespace-nowrap"
+          style={{ animationDelay: `${100 + leadWords.length * 70}ms` }}
         >
-          <span className="relative isolate inline-block px-[0.18em]">
-            <span
-              aria-hidden="true"
-              className="absolute inset-x-0 bottom-[0.06em] top-[0.14em] -z-10 origin-left -skew-x-6 animate-[markIn_.6s_cubic-bezier(.2,.7,.2,1)_both] rounded-md bg-gradient-to-r from-brand-purple to-brand-indigo shadow-lg shadow-brand-purple/40"
-              style={{ animationDelay: `${300 + words.length * 70}ms` }}
-            />
-            <span className="text-white">{highlight}</span>
-          </span>
+          {highlight}
+          {/* Brand-colour underline that draws itself in */}
+          <span
+            aria-hidden="true"
+            className="absolute -bottom-[0.12em] left-0 h-[0.13em] w-full origin-left animate-[lineIn_.7s_cubic-bezier(.2,.7,.2,1)_both] rounded-full bg-gradient-to-r from-brand-purple via-brand-indigo to-brand-blue shadow-[0_0_18px_rgba(102,51,236,0.8)]"
+            style={{ animationDelay: `${350 + leadWords.length * 70}ms` }}
+          />
         </span>
       )}
     </h1>
@@ -273,7 +289,7 @@ export default function HeroSearch({ banners = {} }) {
             <span className="mb-2 inline-flex animate-[fadeUp_.5s_ease-out_both] items-center gap-1.5 rounded-full bg-brand-purple/90 px-2.5 py-1 text-[10px] font-semibold text-white shadow-lg shadow-primary/30 ring-1 ring-white/20 backdrop-blur sm:mb-3 sm:px-3 sm:text-xs">
               <BadgeCheck className="h-3 w-3 sm:h-3.5 sm:w-3.5" /> Verified listings · RERA guidance · Zero spam
             </span>
-            <Heading className="text-balance font-display text-[22px] font-semibold leading-tight text-white [text-shadow:0_2px_20px_rgba(0,0,0,0.6)] sm:text-3xl md:text-4xl lg:text-5xl" />
+            <Heading className="text-balance text-[24px] font-extrabold leading-[1.2] tracking-tight text-white [text-shadow:0_2px_24px_rgba(0,0,0,0.55)] sm:text-4xl md:text-[44px] lg:text-[54px]" />
             {sub && (
               <p className="mx-auto mt-1.5 line-clamp-2 max-w-xl animate-[fadeUp_.6s_.45s_ease-out_both] text-balance text-xs text-white/90 [text-shadow:0_1px_10px_rgba(0,0,0,0.7)] sm:mt-3 sm:text-base lg:text-lg">
                 {sub}

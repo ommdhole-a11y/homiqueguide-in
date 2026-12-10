@@ -108,3 +108,12 @@
     transform: scaleX(1) skewX(-6deg);
   }
 }
+
+@keyframes lineIn {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}

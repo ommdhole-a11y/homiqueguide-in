@@ -17,7 +17,7 @@ export default function Header() {
           <span className="rounded-md bg-primary-light px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-primary">India</span>
         </Link>
 
-        <nav className="hidden items-center gap-8 md:flex">
+        <nav className="hidden items-center gap-6 lg:flex xl:gap-8">
           {mainNav.map((item) => (
             <Link
               key={item.href}
@@ -29,7 +29,7 @@ export default function Header() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden shrink-0 items-center gap-3 whitespace-nowrap lg:flex">
           <Button href="/post-property" variant="outline" size="sm">
             Post Property
           </Button>
@@ -40,7 +40,7 @@ export default function Header() {
 
         <button
           type="button"
-          className="rounded-lg p-2 text-body md:hidden"
+          className="rounded-lg p-2 text-body lg:hidden"
           onClick={() => setMobileOpen(!mobileOpen)}
           aria-label="Toggle menu"
         >
@@ -49,7 +49,7 @@ export default function Header() {
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-slate-100 bg-white px-4 py-4 md:hidden">
+        <div className="border-t border-slate-100 bg-white px-4 py-4 lg:hidden">
           <nav className="flex flex-col gap-1">
             {mainNav.map((item) => (
               <Link
