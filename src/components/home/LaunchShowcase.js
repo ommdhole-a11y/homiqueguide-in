@@ -22,6 +22,55 @@ function priceLabel(price) {
   return formatCurrency(price);
 }
 
+const hasCaption = (s) => Boolean(s?.title || s?.subtitle || s?.linkUrl);
+
+// Slide name, text and button. "dark" = sits on the image (desktop); otherwise below it (mobile).
+function Caption({ slide, dark }) {
+  return (
+    <div key={slide.id}>
+      <span
+        className={cn(
+          "mb-2.5 inline-flex animate-[fadeUp_.5s_ease-out_both] items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider",
+          dark ? "bg-white/15 text-white ring-1 ring-white/30 backdrop-blur" : "bg-primary-light text-brand-purple"
+        )}
+      >
+        <Sparkles className="h-3 w-3" /> Featured
+      </span>
+      {slide.title && (
+        <h3
+          className={cn(
+            "animate-[fadeUp_.6s_.1s_ease-out_both] text-xl font-extrabold leading-tight tracking-tight sm:text-[32px]",
+            dark ? "!text-white [text-shadow:0_2px_18px_rgba(0,0,0,0.45)]" : "!text-heading"
+          )}
+        >
+          {slide.title}
+        </h3>
+      )}
+      {slide.title && (
+        <span className="mt-2 block h-1 w-14 origin-left animate-[lineIn_.7s_.25s_ease-out_both] rounded-full bg-gradient-to-r from-brand-purple via-brand-indigo to-brand-blue" />
+      )}
+      {slide.subtitle && (
+        <p className={cn("mt-2.5 max-w-xl animate-[fadeUp_.6s_.2s_ease-out_both] text-sm sm:text-base", dark ? "text-white/90" : "text-body")}>
+          {slide.subtitle}
+        </p>
+      )}
+      {slide.linkUrl && (
+        <Link
+          href={slide.linkUrl}
+          className={cn(
+            "group mt-4 inline-flex animate-[fadeUp_.6s_.3s_ease-out_both] items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-semibold shadow-lg transition",
+            dark
+              ? "bg-white text-brand-purple hover:bg-brand-purple hover:text-white"
+              : "bg-gradient-to-r from-brand-purple to-brand-indigo text-white shadow-brand-purple/30"
+          )}
+        >
+          {slide.linkLabel || "Explore"} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+        </Link>
+      )}
+    </div>
+  );
+}
+
 // Slide added in the admin panel (Banners → Featured Showcase).
 function ImageSlide({ slide, visible, load }) {
   return (
@@ -39,7 +88,7 @@ function ImageSlide({ slide, visible, load }) {
             alt=""
             loading="lazy"
             decoding="async"
-            className="absolute inset-0 h-full w-full scale-110 object-cover opacity-70 blur-2xl"
+            className="absolute inset-0 h-full w-full scale-125 object-cover blur-2xl brightness-90 saturate-150"
           />
           <img
             src={assetUrl(slide.imageUrl)}
@@ -52,30 +101,12 @@ function ImageSlide({ slide, visible, load }) {
           />
         </>
       )}
-      {(slide.title || slide.subtitle || slide.linkUrl) && (
-        <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/80 via-brand-deep/35 to-transparent" />
+      {hasCaption(slide) && (
+        <div className="absolute inset-x-0 bottom-0 hidden h-3/4 bg-gradient-to-t from-brand-deep/95 via-brand-deep/55 to-transparent sm:block" />
       )}
-      {visible && (slide.title || slide.subtitle || slide.linkUrl) && (
-        <div className="absolute inset-x-0 bottom-0 p-5 text-white sm:p-7">
-          <span className="mb-2 inline-flex animate-[fadeUp_.5s_ease-out_both] items-center gap-1 rounded-full bg-brand-purple/90 px-2.5 py-1 text-[11px] font-semibold">
-            <Sparkles className="h-3 w-3" /> Featured
-          </span>
-          {slide.title && (
-            <h3 className="animate-[fadeUp_.6s_.1s_ease-out_both] text-xl font-extrabold leading-tight tracking-tight [text-shadow:0_2px_16px_rgba(0,0,0,0.5)] sm:text-3xl">
-              {slide.title}
-            </h3>
-          )}
-          {slide.subtitle && (
-            <p className="mt-1 max-w-xl animate-[fadeUp_.6s_.2s_ease-out_both] text-sm text-white/85 sm:text-base">{slide.subtitle}</p>
-          )}
-          {slide.linkUrl && (
-            <Link
-              href={slide.linkUrl}
-              className="mt-3 inline-flex animate-[fadeUp_.6s_.3s_ease-out_both] items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-brand-purple shadow-lg transition hover:bg-brand-purple hover:text-white"
-            >
-              {slide.linkLabel || "Explore"} <ArrowRight className="h-4 w-4" />
-            </Link>
-          )}
+      {visible && hasCaption(slide) && (
+        <div className="absolute inset-x-0 bottom-0 hidden p-7 sm:block">
+          <Caption slide={slide} dark />
         </div>
       )}
     </div>
@@ -194,7 +225,7 @@ export default function LaunchShowcase({ slides = [], properties = [] }) {
               <div
                 className={cn(
                   "relative overflow-hidden rounded-2xl bg-slate-900 shadow-[0_25px_60px_-25px_rgba(27,20,102,0.6)]",
-                  useImages ? "aspect-[16/10] sm:aspect-[16/9]" : "h-[330px] sm:h-[320px]"
+                  useImages ? "aspect-video" : "h-[330px] sm:h-[320px]"
                 )}
               >
                 {useImages ? (
@@ -213,12 +244,18 @@ export default function LaunchShowcase({ slides = [], properties = [] }) {
                 )}
               </div>
 
+              {useImages && hasCaption(slides[index]) && (
+                <div className="mt-4 min-h-[96px] px-1 sm:hidden">
+                  <Caption slide={slides[index]} />
+                </div>
+              )}
+
               {count > 1 && (
                 <>
                   <button
                     type="button"
                     onClick={() => go(-1)}
-                    className="absolute -left-3 top-[calc(50%-12px)] hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-brand-purple shadow-lg transition hover:scale-110 sm:flex"
+                    className="absolute -left-3 top-[28%] sm:top-[calc(50%-12px)] hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-brand-purple shadow-lg transition hover:scale-110 sm:flex"
                     aria-label="Previous slide"
                   >
                     <ChevronLeft className="h-5 w-5" />
@@ -226,7 +263,7 @@ export default function LaunchShowcase({ slides = [], properties = [] }) {
                   <button
                     type="button"
                     onClick={() => go(1)}
-                    className="absolute -right-3 top-[calc(50%-12px)] hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-brand-purple shadow-lg transition hover:scale-110 sm:flex"
+                    className="absolute -right-3 top-[28%] sm:top-[calc(50%-12px)] hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-brand-purple shadow-lg transition hover:scale-110 sm:flex"
                     aria-label="Next slide"
                   >
                     <ChevronRight className="h-5 w-5" />
