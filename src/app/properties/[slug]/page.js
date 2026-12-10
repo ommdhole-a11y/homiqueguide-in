@@ -1,15 +1,19 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { Building2, MapPin, Bed, Bath, Maximize } from "lucide-react";
+import { MapPin, Bed, Bath, Maximize, Sofa, Building, Compass, CalendarClock, BadgeCheck } from "lucide-react";
 import PageHero from "@/components/ui/PageHero";
 import Button from "@/components/ui/Button";
 import CtaBanner from "@/components/ui/CtaBanner";
-import { createSiteApi } from "@/lib/api";
+import Gallery from "@/components/property/Gallery";
+import EnquiryForm from "@/components/property/EnquiryForm";
+import PropertyActions from "@/components/property/PropertyActions";
+import { createSiteApi, assetUrl } from "@/lib/api";
 import { formatCurrency } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-const api = createSiteApi("India");
+const REGION = "India";
+const api = createSiteApi(REGION);
 
 export async function generateMetadata({ params }) {
   try {
@@ -19,11 +23,14 @@ export async function generateMetadata({ params }) {
     return {
       title: property.metaTitle || property.title,
       description: property.metaDescription || property.description,
+      ...(property.coverUrl ? { openGraph: { images: [assetUrl(property.coverUrl)] } } : {}),
     };
   } catch {
     return {};
   }
 }
+
+const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, " ") : "");
 
 export default async function PropertyDetailPage({ params }) {
   let property = null;
@@ -37,37 +44,57 @@ export default async function PropertyDetailPage({ params }) {
   if (!property) notFound();
 
   const amenities = Array.isArray(property.amenities) ? property.amenities : [];
+  const area = property.carpetArea || property.superArea || property.plotArea || property.area;
+  const place = [property.locality, property.city || property.location].filter(Boolean).join(", ");
+  const facts = [
+    { Icon: MapPin, text: place },
+    { Icon: Bed, text: property.bhk != null ? `${property.bhk} BHK` : property.bedrooms != null ? `${property.bedrooms} Bedrooms` : "" },
+    { Icon: Bath, text: property.bathrooms != null ? `${property.bathrooms} Bathrooms` : "" },
+    { Icon: Maximize, text: area != null ? `${area} ${property.areaUnit === "sqft" || !property.areaUnit ? "sq.ft" : property.areaUnit}${property.carpetArea ? " carpet" : ""}` : "" },
+    { Icon: Sofa, text: cap(property.furnishing) },
+    { Icon: Building, text: property.floorNo != null ? `Floor ${property.floorNo}${property.totalFloors ? ` of ${property.totalFloors}` : ""}` : "" },
+    { Icon: Compass, text: property.facing ? `${cap(property.facing)} facing` : "" },
+    { Icon: CalendarClock, text: property.possession ? cap(property.possession) : "" },
+  ].filter((f) => f.text);
 
   return (
     <>
       <PageHero title={property.title} compact>
         <p className="text-2xl font-semibold text-primary">
           {formatCurrency(property.price)}
+          {property.purpose === "rent" && <span className="text-base font-medium"> / month</span>}
         </p>
+        {property.priceNegotiable && <p className="mt-1 text-sm text-body">Price negotiable</p>}
       </PageHero>
 
       <section className="py-12 md:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-10 lg:grid-cols-3">
             <div className="lg:col-span-2">
-              <div className="flex h-72 items-center justify-center rounded-xl bg-gradient-to-br from-primary-light to-secondary-light md:h-96">
-                <Building2 className="h-20 w-20 text-primary/30" />
+              <Gallery images={property.images || []} title={property.title} />
+
+              <div className="mt-5">
+                <PropertyActions region={REGION} slug={property.slug} propertyId={property.id} title={property.title} />
               </div>
 
               <div className="mt-8">
                 <h2 className="text-xl font-semibold text-heading">Description</h2>
-                <p className="mt-3 leading-relaxed text-body">{property.description}</p>
+                <p className="mt-3 whitespace-pre-line leading-relaxed text-body">{property.description}</p>
               </div>
+
+              {(property.maintenance || property.deposit) && (
+                <div className="mt-8 grid gap-3 sm:grid-cols-2">
+                  {property.maintenance ? <p className="rounded-lg bg-slate-50 p-4 text-sm text-body">Maintenance: <strong className="text-heading">{formatCurrency(property.maintenance)} / month</strong></p> : null}
+                  {property.deposit ? <p className="rounded-lg bg-slate-50 p-4 text-sm text-body">Security deposit: <strong className="text-heading">{formatCurrency(property.deposit)}</strong></p> : null}
+                </div>
+              )}
 
               {amenities.length > 0 && (
                 <div className="mt-8">
                   <h2 className="text-xl font-semibold text-heading">Amenities</h2>
                   <ul className="mt-4 grid gap-2 sm:grid-cols-2">
                     {amenities.map((amenity) => (
-                      <li
-                        key={amenity}
-                        className="flex items-center gap-2 text-sm text-body"
-                      >
+                      <li key={amenity} className="flex items-center gap-2 text-sm text-body">
                         <span className="h-1.5 w-1.5 rounded-full bg-primary" />
                         {amenity}
                       </li>
@@ -75,45 +102,44 @@ export default async function PropertyDetailPage({ params }) {
                   </ul>
                 </div>
               )}
+
+              {property.floorPlans?.length > 0 && (
+                <div className="mt-8">
+                  <h2 className="text-xl font-semibold text-heading">Floor plans</h2>
+                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                    {property.floorPlans.map((f) => (
+                      <a key={f.url} href={assetUrl(f.url)} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-lg border border-slate-100">
+                        {f.url.endsWith(".pdf") ? <span className="block p-4 text-sm text-primary">{f.caption || "Floor plan (PDF)"}</span> : <img src={assetUrl(f.url)} alt={f.caption || "Floor plan"} loading="lazy" className="w-full" />}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
-            <div>
-              <div className="sticky top-24 rounded-xl border border-slate-100 bg-white p-6 shadow-sm">
+            <div className="space-y-6">
+              <div className="rounded-xl border border-slate-100 bg-white p-6 shadow-sm">
                 <h3 className="font-semibold text-heading">Property Details</h3>
                 <dl className="mt-4 space-y-3">
-                  <div className="flex items-center gap-3 text-sm">
-                    <MapPin className="h-4 w-4 text-primary" />
-                    <span className="text-body">
-                      {property.city || property.location}
-                    </span>
-                  </div>
-                  {property.bedrooms != null && (
-                    <div className="flex items-center gap-3 text-sm">
-                      <Bed className="h-4 w-4 text-primary" />
-                      <span className="text-body">{property.bedrooms} Bedrooms</span>
+                  {facts.map(({ Icon, text }) => (
+                    <div key={text} className="flex items-center gap-3 text-sm">
+                      <Icon className="h-4 w-4 text-primary" />
+                      <span className="text-body">{text}</span>
                     </div>
-                  )}
-                  {property.bathrooms != null && (
+                  ))}
+                  {property.ownerListing && (
                     <div className="flex items-center gap-3 text-sm">
-                      <Bath className="h-4 w-4 text-primary" />
-                      <span className="text-body">{property.bathrooms} Bathrooms</span>
-                    </div>
-                  )}
-                  {property.area != null && (
-                    <div className="flex items-center gap-3 text-sm">
-                      <Maximize className="h-4 w-4 text-primary" />
-                      <span className="text-body">{property.area} sq.ft</span>
+                      <BadgeCheck className="h-4 w-4 text-emerald-600" />
+                      <span className="text-body">Listed by {property.listedBy === "owner" ? "owner" : property.listedBy === "builder" ? "builder" : "agent"} · reviewed by HomiqueGuide</span>
                     </div>
                   )}
                 </dl>
-                <div className="mt-6 space-y-3">
-                  <Button href="/contact-us" className="w-full">
-                    Enquire Now
-                  </Button>
-                  <Button href="/calculators/home-loan-emi" variant="outline" className="w-full">
-                    Calculate EMI
-                  </Button>
-                </div>
+                <Button href="/calculators/home-loan-emi" variant="outline" className="mt-6 w-full">
+                  Calculate EMI
+                </Button>
+              </div>
+              <div className="sticky top-24 rounded-xl border border-slate-100 bg-white p-6 shadow-sm">
+                <EnquiryForm region={REGION} slug={property.slug} ownerListing={property.ownerListing} />
               </div>
             </div>
           </div>
