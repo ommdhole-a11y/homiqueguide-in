@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Search, MapPin, ArrowRight, BadgeCheck } from "lucide-react";
-import { assetUrl } from "@/lib/api";
+import { assetUrl, imageSrcSet, imageSmall } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 const SLIDE_MS = 5000;
@@ -95,22 +95,17 @@ function slidesFor(tabKey, banners) {
 
 // One slide: the image is always shown whole (object-contain) on top of a
 // blurred, cover-sized copy of itself, so nothing is cropped on any screen.
-function Slide({ slide, visible, priority }) {
-  const desktop = assetUrl(slide.imageUrl);
-  const mobile = assetUrl(slide.mobileImageUrl || slide.imageUrl);
-  const Pic = ({ className }) => (
-    <picture>
-      <source media="(max-width: 767px)" srcSet={mobile} />
-      <img
-        src={desktop}
-        alt=""
-        className={className}
-        loading={priority ? "eager" : "lazy"}
-        fetchPriority={priority ? "high" : "auto"}
-        draggable={false}
-      />
-    </picture>
-  );
+// Images load only for the slide on screen and the next one, at the smallest
+// WebP size that fits the screen; the blurred backdrop always uses the tiny copy.
+function Slide({ slide, visible, priority, load }) {
+  const desktopUrl = slide.imageUrl;
+  const mobileUrl = slide.mobileImageUrl || slide.imageUrl;
+  const common = {
+    decoding: "async",
+    draggable: false,
+    loading: priority ? "eager" : "lazy",
+    fetchPriority: priority ? "high" : "low",
+  };
   return (
     <div
       className={cn(
@@ -119,9 +114,36 @@ function Slide({ slide, visible, priority }) {
       )}
       aria-hidden={!visible}
     >
-      <Pic className="absolute inset-0 h-full w-full scale-110 object-cover opacity-80 blur-2xl" />
-      {/* Bottom strip is left for the search card that overlaps the banner. */}
-      <Pic className="absolute inset-x-0 top-0 h-[calc(100%-1.75rem)] w-full object-contain md:h-[calc(100%-2.75rem)]" />
+      {load && (
+        <>
+          <picture>
+            <source media="(max-width: 767px)" srcSet={imageSmall(mobileUrl)} />
+            <img
+              src={imageSmall(desktopUrl)}
+              alt=""
+              {...common}
+              fetchPriority="low"
+              className="absolute inset-0 h-full w-full scale-110 object-cover opacity-80 blur-2xl"
+            />
+          </picture>
+          <picture>
+            <source
+              media="(max-width: 767px)"
+              srcSet={imageSrcSet(mobileUrl) || assetUrl(mobileUrl)}
+              sizes="100vw"
+            />
+            {/* Bottom strip is left for the search card that overlaps the banner. */}
+            <img
+              src={assetUrl(desktopUrl)}
+              srcSet={imageSrcSet(desktopUrl)}
+              sizes="100vw"
+              alt={slide.title || ""}
+              {...common}
+              className="absolute inset-x-0 top-0 h-[calc(100%-1.75rem)] w-full object-contain md:h-[calc(100%-2.75rem)]"
+            />
+          </picture>
+        </>
+      )}
     </div>
   );
 }
@@ -138,7 +160,17 @@ export default function HeroSearch({ banners = {} }) {
 
   const active = TABS.find((t) => t.key === tab);
   const slides = useMemo(() => slidesFor(tab, banners), [tab, banners]);
-  const slide = slides[index % slides.length];
+  const current = index % slides.length;
+  const slide = slides[current];
+
+  // Remember which slides have been shown so their images stay mounted for
+  // the cross-fade; everything else waits until it is about to appear.
+  const [seen, setSeen] = useState(() => new Set());
+  const keyOf = (s) => `${tab}-${s.id}`;
+  useEffect(() => {
+    const k = `${tab}-${slides[current].id}`;
+    setSeen((prev) => (prev.has(k) ? prev : new Set(prev).add(k)));
+  }, [tab, current, slides]);
 
   const go = useCallback((dir) => setIndex((i) => (i + dir + slides.length) % slides.length), [slides.length]);
 
@@ -186,7 +218,13 @@ export default function HeroSearch({ banners = {} }) {
         aria-label="Featured banners"
       >
         {slides.map((s, i) => (
-          <Slide key={`${tab}-${s.id}`} slide={s} visible={i === index % slides.length} priority={i === 0} />
+          <Slide
+            key={keyOf(s)}
+            slide={s}
+            visible={i === current}
+            priority={i === 0 && tab === "buy"}
+            load={i === current || i === (current + 1) % slides.length || seen.has(keyOf(s))}
+          />
         ))}
 
         <div className="absolute inset-0 bg-gradient-to-b from-slate-950/55 via-slate-950/20 to-slate-950/55" />

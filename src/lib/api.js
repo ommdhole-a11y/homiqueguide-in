@@ -61,4 +61,18 @@ export function assetUrl(url) {
   return url.startsWith("/uploads/") ? `${API_ORIGIN}${url}` : url;
 }
 
+// Uploads are saved as WebP at up to 1920 px plus 640 px and 1080 px copies
+// (<id>-640.webp, <id>-1080.webp), so browsers can pick the smallest that fits.
+const VARIANT_RE = /^\/uploads\/([A-Za-z0-9_-]+)\.webp$/;
+export function imageSrcSet(url) {
+  const m = VARIANT_RE.exec(url || "");
+  if (!m) return undefined;
+  const base = `${API_ORIGIN}/uploads/${m[1]}`;
+  return `${base}-640.webp 640w, ${base}-1080.webp 1080w, ${base}.webp 1920w`;
+}
+export function imageSmall(url) {
+  const m = VARIANT_RE.exec(url || "");
+  return m ? `${API_ORIGIN}/uploads/${m[1]}-640.webp` : assetUrl(url);
+}
+
 export { API_BASE };
