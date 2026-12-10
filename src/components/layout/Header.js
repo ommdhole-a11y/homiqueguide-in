@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Menu, X, Home } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { mainNav } from "@/data/navigation";
 import Button from "@/components/ui/Button";
 
@@ -12,16 +12,9 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 border-b border-slate-100 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-        <Link href="/" className="flex items-center gap-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-white">
-            <Home className="h-5 w-5" />
-          </div>
-          <div>
-            <span className="font-display text-lg font-semibold text-heading">
-              HomiqueGuide
-            </span>
-            <span className="ml-1 text-xs font-medium text-primary">India</span>
-          </div>
+        <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="Homique India home">
+          <img src="/logo.svg" alt="Homique" width="148" height="48" className="h-10 w-auto sm:h-11" />
+          <span className="rounded-md bg-primary-light px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-primary">India</span>
         </Link>
 
         <nav className="hidden items-center gap-8 md:flex">

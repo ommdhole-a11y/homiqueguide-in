@@ -39,6 +39,8 @@ export function createSiteApi(region) {
       request(`/public/${region}/properties`, { next: { revalidate: 30 } }),
     getProperty: (slug) =>
       request(`/public/${region}/properties/${slug}`, { next: { revalidate: 30 } }),
+    getBanners: () =>
+      request(`/public/${region}/banners`, { next: { revalidate: 30 } }),
     getFaqs: () =>
       request(`/public/${region}/faqs`, { next: { revalidate: 60 } }),
     getSettings: () =>
@@ -50,6 +52,13 @@ export function createSiteApi(region) {
         cache: "no-store",
       }),
   };
+}
+
+// Uploaded images are served by the API server as "/uploads/...".
+const API_ORIGIN = API_BASE.replace(/\/api\/?$/, "");
+export function assetUrl(url) {
+  if (!url) return "";
+  return url.startsWith("/uploads/") ? `${API_ORIGIN}${url}` : url;
 }
 
 export { API_BASE };

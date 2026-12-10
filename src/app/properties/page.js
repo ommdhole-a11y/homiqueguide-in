@@ -14,28 +14,72 @@ export const metadata = {
 
 const api = createSiteApi("India");
 
-export default async function PropertiesPage() {
-  let properties = [];
+const TAB_TITLES = {
+  buy: "Properties for sale",
+  rent: "Properties for rent",
+  "new-launch": "New launch projects",
+  commercial: "Commercial properties",
+  plots: "Plots & land",
+  projects: "Projects",
+};
+const TAB_TYPES = { commercial: ["Commercial"], plots: ["Land"] };
+const STOP_WORDS = ["in", "near", "for", "bhk", "flats", "flat", "rent", "sale"];
+
+export default async function PropertiesPage({ searchParams = {} }) {
+  let all = [];
   try {
     const res = await api.getProperties();
-    properties = res.data || [];
+    all = res.data || [];
   } catch {
-    properties = [];
+    all = [];
   }
+
+  // Filters from the homepage search box.
+  const tab = String(searchParams.tab || "");
+  const rawQ = String(searchParams.q || "").trim();
+  const type = String(searchParams.type || "");
+  const tabTypes = TAB_TYPES[tab];
+  const words = rawQ
+    .toLowerCase()
+    .split(/\s+/)
+    .filter((w) => w && !STOP_WORDS.includes(w));
+  const properties = all.filter((p) => {
+    if (type && p.type !== type) return false;
+    if (tabTypes && !tabTypes.includes(p.type)) return false;
+    if (!words.length) return true;
+    const hay = [p.title, p.city, p.location, p.type, p.bedrooms != null ? `${p.bedrooms}` : ""]
+      .join(" ")
+      .toLowerCase();
+    return words.some((w) => hay.includes(w));
+  });
+  const filtered = Boolean(rawQ || type || tabTypes);
+  const heading = TAB_TITLES[tab] || "Properties";
+  const summary = `${properties.length} result${properties.length === 1 ? "" : "s"}${
+    rawQ ? ` for “${rawQ}”` : ""
+  }${type ? ` · ${type}` : ""}`;
 
   return (
     <>
       <PageHero
-        title="Properties"
-        subtitle="Explore curated residential listings across India's leading cities."
+        title={heading}
+        subtitle={filtered ? summary : "Explore curated residential listings across India's leading cities."}
         compact
       />
       <section className="py-12 md:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           {properties.length === 0 ? (
-            <p className="text-center text-muted">
-              No active properties available right now. Please check back soon.
-            </p>
+            <div className="text-center text-muted">
+              <p>
+                {filtered
+                  ? "No properties match your search yet."
+                  : "No active properties available right now. Please check back soon."}
+              </p>
+              {filtered && all.length > 0 && (
+                <Link href="/properties" className="mt-3 inline-block font-semibold text-primary hover:underline">
+                  Show all {all.length} properties →
+                </Link>
+              )}
+            </div>
           ) : (
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {properties.map((property) => (
