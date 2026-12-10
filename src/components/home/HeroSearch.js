@@ -139,14 +139,14 @@ function Slide({ slide, visible, priority, load }) {
               srcSet={imageSrcSet(mobileUrl) || assetUrl(mobileUrl)}
               sizes="100vw"
             />
-            {/* Bottom strip is left for the search card that overlaps the banner. */}
+            
             <img
               src={assetUrl(desktopUrl)}
               srcSet={imageSrcSet(desktopUrl)}
               sizes="100vw"
               alt={slide.title || ""}
               {...common}
-              className="absolute inset-x-0 top-0 h-[calc(100%-1.75rem)] w-full object-contain md:h-[calc(100%-2.75rem)]"
+              className="absolute inset-0 h-full w-full object-contain"
             />
           </picture>
         </>
@@ -253,7 +253,7 @@ export default function HeroSearch({ banners = {} }) {
   return (
     <section className="relative bg-slate-50 pb-6 md:pb-24">
       {/* Banner: the box has the image's own shape (4:3 phones, 1920:700
-          desktop) plus a strip for the search card, so it fills edge to edge. */}
+          desktop), so the picture fills it edge to edge with no gap. */}
       <div
         className="group/hero relative w-full overflow-hidden bg-slate-950"
         onMouseEnter={() => setPaused(true)}
@@ -268,7 +268,7 @@ export default function HeroSearch({ banners = {} }) {
         aria-roledescription="carousel"
         aria-label="Featured banners"
       >
-        <div className="pb-[calc(75%+1.75rem)] md:pb-[calc(36.4583%+2.75rem)]" />
+        <div className="pb-[75%] md:pb-[36.4583%]" />
         {slides.map((s, i) => (
           <Slide
             key={keyOf(s)}
@@ -325,7 +325,7 @@ export default function HeroSearch({ banners = {} }) {
               <ChevronRight className="h-5 w-5" />
             </button>
             {/* Dots: the active one fills up over the 5 second slide time */}
-            <div className="absolute inset-x-0 bottom-9 flex justify-center md:bottom-16">
+            <div className="absolute inset-x-0 bottom-9 flex justify-center md:bottom-12">
               <div className="flex gap-1.5 rounded-full bg-slate-950/35 px-2 py-1.5 backdrop-blur">
                 {slides.map((s, i) => (
                   <button
