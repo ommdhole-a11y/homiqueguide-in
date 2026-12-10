@@ -1,24 +1,18 @@
 import Link from "next/link";
 import {
-  Home,
-  KeyRound,
-  TrendingUp,
-  Megaphone,
-  Trees,
   Calculator,
   MapPinned,
-  Newspaper,
   ShieldCheck,
   BadgeCheck,
   Users,
   Building2,
   ArrowRight,
-  ArrowUpRight,
   FileSearch,
   Landmark,
 } from "lucide-react";
 import HeroSearch from "@/components/home/HeroSearch";
 import LaunchShowcase from "@/components/home/LaunchShowcase";
+import ExploreSection from "@/components/home/ExploreSection";
 import FaqAccordion from "@/components/home/FaqAccordion";
 import { cities } from "@/data/cities";
 import { blogPosts } from "@/data/blog";
@@ -34,24 +28,6 @@ export const metadata = {
   description:
     "Search verified homes, new launches, commercial spaces and plots across India. Free property listing, city guides, EMI calculators and expert advice.",
 };
-
-const EXPLORE = [
-  { title: "Buying a home", text: "Flats, villas & houses", href: "/properties?tab=buy", icon: Home, tone: "from-brand-purple to-brand-indigo" },
-  { title: "Renting a home", text: "Ready-to-move rentals", href: "/properties?tab=rent", icon: KeyRound, tone: "from-teal-500 to-emerald-500" },
-  { title: "Invest in real estate", text: "Yields, trends & advice", href: "/advisor", icon: TrendingUp, tone: "from-amber-500 to-orange-500", tag: "NEW" },
-  { title: "Sell / Rent your property", text: "List free in 2 minutes", href: "/post-property", icon: Megaphone, tone: "from-pink-500 to-rose-500" },
-  { title: "Plots / Land", text: "Clear-title plots", href: "/properties?tab=plots", icon: Trees, tone: "from-lime-500 to-green-600" },
-  { title: "City guides", text: "Prices by locality", href: "/cities", icon: MapPinned, tone: "from-sky-500 to-blue-600" },
-  { title: "Calculators", text: "EMI, stamp duty & more", href: "/calculators", icon: Calculator, tone: "from-brand-indigo to-brand-purple" },
-  { title: "News & insights", text: "Market updates", href: "/news-insights", icon: Newspaper, tone: "from-slate-600 to-slate-800", tag: "NEW" },
-];
-
-const CATEGORIES = [
-  { title: "Buy Properties", text: "Explore homes that match your budget and lifestyle.", href: "/properties?tab=buy", icon: Home },
-  { title: "Rent Properties", text: "Find the right rental in your preferred locality.", href: "/properties?tab=rent", icon: KeyRound },
-  { title: "Commercial", text: "Shops, offices and showrooms for your business.", href: "/properties?tab=commercial", icon: Building2 },
-  { title: "List Your Property", text: "Sell or rent out for free and reach genuine buyers.", href: "/post-property", icon: Megaphone },
-];
 
 const TRUST = [
   { icon: BadgeCheck, value: "100%", label: "Listings checked by our team" },
@@ -105,55 +81,9 @@ export default async function HomePage() {
     <>
       <HeroSearch banners={banners} />
 
-      {/* Explore options */}
-      <section className="pb-4 pt-10 md:pt-14">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <p className="mb-6 text-center text-xs font-semibold uppercase tracking-[0.18em] text-muted">
-            Get started with exploring real estate options
-          </p>
-          <div className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-4 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-4 sm:overflow-visible sm:px-0 lg:grid-cols-8 [&::-webkit-scrollbar]:hidden">
-            {EXPLORE.map(({ title, text, href, icon: Icon, tone, tag }) => (
-              <Link key={title} href={href} className="group w-36 shrink-0 snap-start sm:w-auto">
-                <div className={`relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br ${tone} shadow-sm transition duration-300 group-hover:-translate-y-1 group-hover:shadow-lg`}>
-                  <Icon className="h-10 w-10 text-white drop-shadow transition-transform duration-300 group-hover:scale-110" />
-                  <span className="absolute -bottom-6 -right-6 h-20 w-20 rounded-full bg-white/15" />
-                  {tag && <span className="absolute left-2 top-2 rounded bg-white px-1.5 py-0.5 text-[10px] font-bold text-rose-600">{tag}</span>}
-                </div>
-                <p className="mt-2.5 text-sm font-semibold text-heading group-hover:text-primary">{title}</p>
-                <p className="text-xs text-muted">{text}</p>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
+      <ExploreSection banners={banners} />
 
-      {/* Category cards */}
-      <section className="py-10 md:py-14">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-            {CATEGORIES.map(({ title, text, href, icon: Icon }) => (
-              <Link
-                key={title}
-                href={href}
-                className="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white p-4 shadow-sm transition hover:-translate-y-1 hover:border-primary/20 hover:shadow-xl hover:shadow-primary/10 sm:p-6"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <h3 className="text-[15px] font-semibold leading-snug text-heading sm:text-lg">{title}</h3>
-                  <span className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-light text-primary transition group-hover:bg-primary group-hover:text-white sm:flex">
-                    <ArrowUpRight className="h-4 w-4" />
-                  </span>
-                </div>
-                <p className="mt-1.5 line-clamp-2 flex-1 text-xs text-muted sm:mt-2 sm:text-sm">{text}</p>
-                <div className="mt-4 flex h-20 items-center justify-center rounded-xl bg-gradient-to-br from-primary-light to-secondary-light sm:h-28">
-                  <Icon className="h-10 w-10 text-primary transition-transform duration-300 group-hover:scale-110 sm:h-14 sm:w-14" />
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <LaunchShowcase properties={properties.slice(0, 8)} />
+      <LaunchShowcase slides={banners.showcase || []} properties={properties.slice(0, 8)} />
 
       {/* Trust strip */}
       <section className="bg-gradient-to-r from-primary to-secondary py-10 text-white">
