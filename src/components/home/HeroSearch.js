@@ -123,7 +123,7 @@ function Slide({ slide, visible, priority, load }) {
               alt=""
               {...common}
               fetchPriority="low"
-              className="absolute inset-0 h-full w-full scale-110 object-cover opacity-80 blur-2xl"
+              className="absolute inset-0 h-full w-full animate-[kenburns_12s_ease-out_both] object-cover opacity-80 blur-2xl"
             />
           </picture>
           <picture>
@@ -200,11 +200,54 @@ export default function HeroSearch({ banners = {} }) {
   const heading = slide.title || active.heading;
   const sub = slide.title ? slide.subtitle : active.sub;
 
+  // Last word of the heading gets the purple gradient.
+  const words = heading.split(" ");
+  const highlight = words.length > 2 ? words.pop() : null;
+  const headKey = `h-${tab}-${slide.id}`;
+
+  const Heading = ({ className }) => (
+    <h1 key={headKey} className={className}>
+      {words.map((w, i) => (
+        <span
+          key={i}
+          className="inline-block animate-[wordIn_.55s_cubic-bezier(.2,.7,.2,1)_both]"
+          style={{ animationDelay: `${120 + i * 70}ms` }}
+        >
+          {w}&nbsp;
+        </span>
+      ))}
+      {highlight && (
+        <span
+          className="inline-block animate-[wordIn_.55s_cubic-bezier(.2,.7,.2,1)_both]"
+          style={{ animationDelay: `${120 + words.length * 70}ms` }}
+        >
+          <span className="animate-[shimmer_4s_linear_infinite] bg-gradient-to-r from-primary via-fuchsia-500 to-primary bg-[length:200%_auto] bg-clip-text text-transparent">
+            {highlight}
+          </span>
+        </span>
+      )}
+    </h1>
+  );
+
   return (
-    <section className="relative bg-slate-50 pb-6 md:pb-24">
-      {/* Banner area: 4:3 on phones, 1920:700 on larger screens */}
+    <section className="relative overflow-hidden bg-gradient-to-b from-white via-primary-light/40 to-slate-50 pb-6 md:pb-24">
+      {/* Phones: heading sits above the banner so the picture stays clear */}
+      <div className="relative px-5 pb-4 pt-5 text-center md:hidden">
+        <span className="mb-2 inline-flex animate-[fadeUp_.5s_ease-out_both] items-center gap-1.5 rounded-full bg-primary-light px-2.5 py-1 text-[11px] font-semibold text-primary">
+          <BadgeCheck className="h-3.5 w-3.5" /> Verified · RERA guidance · Zero spam
+        </span>
+        <Heading className="text-balance font-display text-[26px] font-semibold leading-tight text-heading" />
+        {sub && (
+          <p key={`s-${headKey}`} className="mt-1.5 animate-[fadeUp_.6s_.35s_ease-out_both] text-sm text-body">
+            {sub}
+          </p>
+        )}
+      </div>
+
+      {/* Banner: the box has the image's own shape (4:3 phones, 1920:700
+          desktop) plus a strip for the search card, so it fills edge to edge. */}
       <div
-        className="relative aspect-[4/3] w-full overflow-hidden bg-slate-900 md:aspect-[1920/700] md:max-h-[640px]"
+        className="group/hero relative w-full overflow-hidden bg-slate-950"
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
         onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
@@ -217,6 +260,7 @@ export default function HeroSearch({ banners = {} }) {
         aria-roledescription="carousel"
         aria-label="Featured banners"
       >
+        <div className="pb-[calc(75%+1.75rem)] md:pb-[calc(36.4583%+2.75rem)]" />
         {slides.map((s, i) => (
           <Slide
             key={keyOf(s)}
@@ -227,37 +271,47 @@ export default function HeroSearch({ banners = {} }) {
           />
         ))}
 
-        <div className="absolute inset-0 bg-gradient-to-b from-slate-950/55 via-slate-950/20 to-slate-950/55" />
-
-        <div className="absolute inset-x-0 top-0 flex h-full flex-col items-center justify-center px-5 pb-10 text-center md:pb-16">
-          <span className="mb-3 hidden items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-white ring-1 ring-white/25 backdrop-blur sm:inline-flex">
-            <BadgeCheck className="h-3.5 w-3.5" /> Verified listings · RERA guidance · Zero spam
-          </span>
-          <h1
-            key={`h-${tab}-${slide.id}`}
-            className="max-w-3xl animate-[fadeUp_.6s_ease-out] text-balance font-display text-2xl font-semibold leading-tight text-white drop-shadow-sm sm:text-4xl lg:text-5xl"
+        {/* Desktop: frosted card with dark + purple heading */}
+        <div className="pointer-events-none absolute inset-x-0 top-[7%] hidden justify-center px-6 md:flex">
+          <div
+            key={`c-${headKey}`}
+            className="pointer-events-auto max-w-3xl animate-[cardIn_.7s_cubic-bezier(.2,.7,.2,1)_both] rounded-3xl bg-white/80 px-8 py-5 text-center shadow-[0_20px_60px_-15px_rgba(49,46,129,0.45)] ring-1 ring-white/70 backdrop-blur-md lg:px-10 lg:py-6"
           >
-            {heading}
-          </h1>
-          {sub && (
-            <p className="mt-2 max-w-xl text-balance text-sm text-white/90 sm:mt-3 sm:text-lg">{sub}</p>
-          )}
-          {slide.linkUrl && (
-            <Link
-              href={slide.linkUrl}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-heading shadow-lg transition hover:bg-primary hover:text-white"
-            >
-              {slide.linkLabel || "Explore now"} <ArrowRight className="h-4 w-4" />
-            </Link>
-          )}
+            <span className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+              <BadgeCheck className="h-3.5 w-3.5" /> Verified listings · RERA guidance · Zero spam
+            </span>
+            <Heading className="text-balance font-display text-3xl font-semibold leading-tight text-heading lg:text-[42px]" />
+            {sub && (
+              <p className="mt-2 animate-[fadeUp_.6s_.45s_ease-out_both] text-balance text-base text-body lg:text-lg">
+                {sub}
+              </p>
+            )}
+            {slide.linkUrl && (
+              <Link
+                href={slide.linkUrl}
+                className="mt-4 inline-flex animate-[fadeUp_.6s_.6s_ease-out_both] items-center gap-1.5 rounded-full bg-gradient-to-r from-primary to-secondary px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-primary/30 transition hover:scale-[1.03] hover:shadow-primary/50"
+              >
+                {slide.linkLabel || "Explore now"} <ArrowRight className="h-4 w-4" />
+              </Link>
+            )}
+          </div>
         </div>
+
+        {slide.linkUrl && (
+          <Link
+            href={slide.linkUrl}
+            className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-primary shadow md:hidden"
+          >
+            {slide.linkLabel || "Explore"} <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        )}
 
         {slides.length > 1 && (
           <>
             <button
               type="button"
               onClick={() => go(-1)}
-              className="absolute left-3 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-heading shadow-lg transition hover:bg-white md:flex"
+              className="absolute left-4 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-primary opacity-0 shadow-lg backdrop-blur transition group-hover/hero:opacity-100 hover:bg-white md:flex"
               aria-label="Previous banner"
             >
               <ChevronLeft className="h-5 w-5" />
@@ -265,31 +319,45 @@ export default function HeroSearch({ banners = {} }) {
             <button
               type="button"
               onClick={() => go(1)}
-              className="absolute right-3 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-heading shadow-lg transition hover:bg-white md:flex"
+              className="absolute right-4 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-primary opacity-0 shadow-lg backdrop-blur transition group-hover/hero:opacity-100 hover:bg-white md:flex"
               aria-label="Next banner"
             >
               <ChevronRight className="h-5 w-5" />
             </button>
-            <div className="absolute inset-x-0 bottom-8 flex justify-center gap-1.5 md:bottom-14">
-              {slides.map((s, i) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => setIndex(i)}
-                  className={cn(
-                    "h-1.5 rounded-full transition-all",
-                    i === index % slides.length ? "w-6 bg-white" : "w-1.5 bg-white/50 hover:bg-white/80"
-                  )}
-                  aria-label={`Show banner ${i + 1}`}
-                />
-              ))}
+            {/* Dots: the active one fills up over the 5 second slide time */}
+            <div className="absolute inset-x-0 bottom-9 flex justify-center md:bottom-16">
+              <div className="flex gap-1.5 rounded-full bg-slate-950/35 px-2 py-1.5 backdrop-blur">
+                {slides.map((s, i) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => setIndex(i)}
+                    className={cn(
+                      "relative h-1.5 overflow-hidden rounded-full transition-all duration-300",
+                      i === current ? "w-8 bg-white/35" : "w-1.5 bg-white/60 hover:bg-white"
+                    )}
+                    aria-label={`Show banner ${i + 1}`}
+                  >
+                    {i === current && (
+                      <span
+                        key={`${headKey}-p`}
+                        className="absolute inset-y-0 left-0 bg-white"
+                        style={{
+                          animation: `progress ${SLIDE_MS}ms linear both`,
+                          animationPlayState: paused ? "paused" : "running",
+                        }}
+                      />
+                    )}
+                  </button>
+                ))}
+              </div>
             </div>
           </>
         )}
       </div>
 
       {/* Search card: overlaps the banner on desktop, sits under it on phones */}
-      <div className="relative z-10 mx-auto -mt-6 max-w-5xl px-3 sm:px-6 md:absolute md:inset-x-0 md:bottom-0 md:mt-0">
+      <div className="relative z-10 mx-auto -mt-6 max-w-5xl animate-[fadeUp_.7s_.2s_ease-out_both] px-3 sm:px-6 md:absolute md:inset-x-0 md:bottom-0 md:mt-0">
         <div className="overflow-hidden rounded-2xl bg-white shadow-[0_20px_50px_-12px_rgba(15,23,42,0.35)] ring-1 ring-slate-900/5">
           <div
             ref={tabsRef}
