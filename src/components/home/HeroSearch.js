@@ -221,8 +221,13 @@ export default function HeroSearch({ banners = {} }) {
           className="inline-block animate-[wordIn_.55s_cubic-bezier(.2,.7,.2,1)_both]"
           style={{ animationDelay: `${120 + words.length * 70}ms` }}
         >
-          <span className="animate-[shimmer_4s_linear_infinite] bg-gradient-to-r from-primary via-fuchsia-500 to-primary bg-[length:200%_auto] bg-clip-text text-transparent">
-            {highlight}
+          <span className="relative isolate inline-block px-[0.18em]">
+            <span
+              aria-hidden="true"
+              className="absolute inset-x-0 bottom-[0.06em] top-[0.14em] -z-10 origin-left -skew-x-6 animate-[markIn_.6s_cubic-bezier(.2,.7,.2,1)_both] rounded-md bg-gradient-to-r from-brand-purple to-brand-indigo shadow-lg shadow-brand-purple/40"
+              style={{ animationDelay: `${300 + words.length * 70}ms` }}
+            />
+            <span className="text-white">{highlight}</span>
           </span>
         </span>
       )}
@@ -230,20 +235,7 @@ export default function HeroSearch({ banners = {} }) {
   );
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-white via-primary-light/40 to-slate-50 pb-6 md:pb-24">
-      {/* Phones: heading sits above the banner so the picture stays clear */}
-      <div className="relative px-5 pb-4 pt-5 text-center md:hidden">
-        <span className="mb-2 inline-flex animate-[fadeUp_.5s_ease-out_both] items-center gap-1.5 rounded-full bg-primary-light px-2.5 py-1 text-[11px] font-semibold text-primary">
-          <BadgeCheck className="h-3.5 w-3.5" /> Verified · RERA guidance · Zero spam
-        </span>
-        <Heading className="text-balance font-display text-[26px] font-semibold leading-tight text-heading" />
-        {sub && (
-          <p key={`s-${headKey}`} className="mt-1.5 animate-[fadeUp_.6s_.35s_ease-out_both] text-sm text-body">
-            {sub}
-          </p>
-        )}
-      </div>
-
+    <section className="relative bg-slate-50 pb-6 md:pb-24">
       {/* Banner: the box has the image's own shape (4:3 phones, 1920:700
           desktop) plus a strip for the search card, so it fills edge to edge. */}
       <div
@@ -271,40 +263,32 @@ export default function HeroSearch({ banners = {} }) {
           />
         ))}
 
-        {/* Desktop: frosted card with dark + purple heading */}
-        <div className="pointer-events-none absolute inset-x-0 top-[7%] hidden justify-center px-6 md:flex">
-          <div
-            key={`c-${headKey}`}
-            className="pointer-events-auto max-w-3xl animate-[cardIn_.7s_cubic-bezier(.2,.7,.2,1)_both] rounded-3xl bg-white/80 px-8 py-5 text-center shadow-[0_20px_60px_-15px_rgba(49,46,129,0.45)] ring-1 ring-white/70 backdrop-blur-md lg:px-10 lg:py-6"
-          >
-            <span className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-              <BadgeCheck className="h-3.5 w-3.5" /> Verified listings · RERA guidance · Zero spam
+        {/* Black-to-purple shade behind the heading so white text is always
+            readable; it fades out before the middle of the picture. */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[72%] bg-gradient-to-b from-black/80 via-brand-deep/50 to-transparent md:h-[62%] md:from-black/70" />
+        <div className="pointer-events-none absolute left-1/2 top-0 h-[55%] w-[90%] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(102,51,236,0.35),transparent)] blur-2xl" />
+
+        <div className="pointer-events-none absolute inset-x-0 top-[5%] flex justify-center px-4 md:top-[8%] md:px-6">
+          <div key={`c-${headKey}`} className="max-w-4xl text-center">
+            <span className="mb-2 inline-flex animate-[fadeUp_.5s_ease-out_both] items-center gap-1.5 rounded-full bg-brand-purple/90 px-2.5 py-1 text-[10px] font-semibold text-white shadow-lg shadow-primary/30 ring-1 ring-white/20 backdrop-blur sm:mb-3 sm:px-3 sm:text-xs">
+              <BadgeCheck className="h-3 w-3 sm:h-3.5 sm:w-3.5" /> Verified listings · RERA guidance · Zero spam
             </span>
-            <Heading className="text-balance font-display text-3xl font-semibold leading-tight text-heading lg:text-[42px]" />
+            <Heading className="text-balance font-display text-[22px] font-semibold leading-tight text-white [text-shadow:0_2px_20px_rgba(0,0,0,0.6)] sm:text-3xl md:text-4xl lg:text-5xl" />
             {sub && (
-              <p className="mt-2 animate-[fadeUp_.6s_.45s_ease-out_both] text-balance text-base text-body lg:text-lg">
+              <p className="mx-auto mt-1.5 line-clamp-2 max-w-xl animate-[fadeUp_.6s_.45s_ease-out_both] text-balance text-xs text-white/90 [text-shadow:0_1px_10px_rgba(0,0,0,0.7)] sm:mt-3 sm:text-base lg:text-lg">
                 {sub}
               </p>
             )}
             {slide.linkUrl && (
               <Link
                 href={slide.linkUrl}
-                className="mt-4 inline-flex animate-[fadeUp_.6s_.6s_ease-out_both] items-center gap-1.5 rounded-full bg-gradient-to-r from-primary to-secondary px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-primary/30 transition hover:scale-[1.03] hover:shadow-primary/50"
+                className="pointer-events-auto mt-3 inline-flex animate-[fadeUp_.6s_.6s_ease-out_both] items-center gap-1.5 rounded-full bg-gradient-to-r from-brand-purple to-brand-indigo px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-primary/40 ring-1 ring-white/20 transition hover:scale-[1.04] sm:mt-4 sm:px-5 sm:py-2.5 sm:text-sm"
               >
                 {slide.linkLabel || "Explore now"} <ArrowRight className="h-4 w-4" />
               </Link>
             )}
           </div>
         </div>
-
-        {slide.linkUrl && (
-          <Link
-            href={slide.linkUrl}
-            className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-primary shadow md:hidden"
-          >
-            {slide.linkLabel || "Explore"} <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        )}
 
         {slides.length > 1 && (
           <>

@@ -36,13 +36,13 @@ export const metadata = {
 };
 
 const EXPLORE = [
-  { title: "Buying a home", text: "Flats, villas & houses", href: "/properties?tab=buy", icon: Home, tone: "from-indigo-500 to-violet-500" },
+  { title: "Buying a home", text: "Flats, villas & houses", href: "/properties?tab=buy", icon: Home, tone: "from-brand-purple to-brand-indigo" },
   { title: "Renting a home", text: "Ready-to-move rentals", href: "/properties?tab=rent", icon: KeyRound, tone: "from-teal-500 to-emerald-500" },
   { title: "Invest in real estate", text: "Yields, trends & advice", href: "/advisor", icon: TrendingUp, tone: "from-amber-500 to-orange-500", tag: "NEW" },
   { title: "Sell / Rent your property", text: "List free in 2 minutes", href: "/post-property", icon: Megaphone, tone: "from-pink-500 to-rose-500" },
   { title: "Plots / Land", text: "Clear-title plots", href: "/properties?tab=plots", icon: Trees, tone: "from-lime-500 to-green-600" },
   { title: "City guides", text: "Prices by locality", href: "/cities", icon: MapPinned, tone: "from-sky-500 to-blue-600" },
-  { title: "Calculators", text: "EMI, stamp duty & more", href: "/calculators", icon: Calculator, tone: "from-violet-500 to-fuchsia-500" },
+  { title: "Calculators", text: "EMI, stamp duty & more", href: "/calculators", icon: Calculator, tone: "from-brand-indigo to-brand-purple" },
   { title: "News & insights", text: "Market updates", href: "/news-insights", icon: Newspaper, tone: "from-slate-600 to-slate-800", tag: "NEW" },
 ];
 
@@ -231,7 +231,7 @@ export default async function HomePage() {
         <div className="grid gap-5 md:grid-cols-3">
           {blogPosts.slice(0, 3).map((post, i) => (
             <Link key={post.slug} href={`/blog/${post.category}/${post.slug}`} className="group overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-100 transition hover:-translate-y-1 hover:shadow-lg">
-              <div className={`flex h-36 items-center justify-center bg-gradient-to-br ${["from-indigo-500 to-violet-500", "from-sky-500 to-indigo-500", "from-fuchsia-500 to-pink-500"][i]}`}>
+              <div className={`flex h-36 items-center justify-center bg-gradient-to-br ${["from-brand-purple to-brand-indigo", "from-brand-indigo to-brand-blue", "from-brand-deep to-brand-purple"][i]}`}>
                 <Landmark className="h-12 w-12 text-white/90" />
               </div>
               <div className="p-5">
@@ -249,7 +249,7 @@ export default async function HomePage() {
       {/* Post property CTA */}
       <section className="py-14 md:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-heading via-indigo-950 to-primary px-6 py-10 text-white sm:px-12 sm:py-14">
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-heading via-brand-deep to-brand-purple px-6 py-10 text-white sm:px-12 sm:py-14">
             <Building2 className="pointer-events-none absolute -right-10 -top-10 h-64 w-64 text-white/5" />
             <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
               <div>

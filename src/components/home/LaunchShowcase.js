@@ -6,10 +6,10 @@ import { Building2, ChevronLeft, ChevronRight, MapPin, BedDouble, Ruler, Sparkle
 import { formatCurrency, cn } from "@/lib/utils";
 
 const GRADIENTS = [
-  "from-indigo-600 via-violet-600 to-fuchsia-500",
-  "from-sky-600 via-indigo-600 to-violet-600",
-  "from-violet-700 via-purple-600 to-pink-500",
-  "from-emerald-600 via-teal-600 to-sky-600",
+  "from-brand-purple to-brand-indigo",
+  "from-brand-indigo to-brand-purple",
+  "from-brand-purple via-brand-indigo to-brand-blue",
+  "from-brand-deep via-brand-indigo to-brand-purple",
 ];
 
 function priceLabel(price) {

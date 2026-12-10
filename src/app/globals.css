@@ -25,9 +25,9 @@
   .gradient-hero {
     background: linear-gradient(
       135deg,
-      #eef2ff 0%,
+      #f1ebfe 0%,
       #ffffff 45%,
-      #f5f3ff 100%
+      #eeedfc 100%
     );
   }
 }
@@ -97,5 +97,14 @@
   }
   to {
     transform: scale(1.22);
+  }
+}
+
+@keyframes markIn {
+  from {
+    transform: scaleX(0) skewX(-6deg);
+  }
+  to {
+    transform: scaleX(1) skewX(-6deg);
   }
 }

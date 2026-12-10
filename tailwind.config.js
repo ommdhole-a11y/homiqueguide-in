@@ -8,14 +8,21 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        // Homique brand colours, taken from the logo.
         primary: {
-          DEFAULT: "#4F46E5",
-          hover: "#4338CA",
-          light: "#EEF2FF",
+          DEFAULT: "#6633EC",
+          hover: "#5524D9",
+          light: "#F1EBFE",
         },
         secondary: {
-          DEFAULT: "#7C3AED",
-          light: "#F5F3FF",
+          DEFAULT: "#372BD8",
+          light: "#EEEDFC",
+        },
+        brand: {
+          purple: "#6633EC",
+          indigo: "#372BD8",
+          blue: "#1E3BEB",
+          deep: "#1B1466",
         },
         heading: "#0F172A",
         body: "#475569",
