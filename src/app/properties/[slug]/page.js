@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { MapPin, Bed, Bath, Maximize, Sofa, Building, Compass, CalendarClock, BadgeCheck } from "lucide-react";
+import { MapPin, Bed, Bath, Maximize, Sofa, Building, Compass, CalendarClock, BadgeCheck, LayoutGrid, ShieldCheck, Building2, Trees, HardHat } from "lucide-react";
 import PageHero from "@/components/ui/PageHero";
 import Button from "@/components/ui/Button";
 import CtaBanner from "@/components/ui/CtaBanner";
@@ -8,7 +8,7 @@ import Gallery from "@/components/property/Gallery";
 import EnquiryForm from "@/components/property/EnquiryForm";
 import PropertyActions from "@/components/property/PropertyActions";
 import { createSiteApi, assetUrl } from "@/lib/api";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, priceLabel } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +30,11 @@ export async function generateMetadata({ params }) {
   }
 }
 
+const STATUS = { upcoming: "Upcoming / pre-launch", under_construction: "Under construction", ready: "Ready to move" };
+const monthYear = (ym) => {
+  const [y, m] = String(ym || "").split("-").map(Number);
+  return y && m ? new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "UTC" }) : "";
+};
 const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, " ") : "");
 
 export default async function PropertyDetailPage({ params }) {
@@ -46,7 +51,19 @@ export default async function PropertyDetailPage({ params }) {
   const amenities = Array.isArray(property.amenities) ? property.amenities : [];
   const area = property.carpetArea || property.superArea || property.plotArea || property.area;
   const place = [property.locality, property.city || property.location].filter(Boolean).join(", ");
-  const facts = [
+  const unit = property.areaUnit === "sqft" || !property.areaUnit ? "sq.ft" : property.areaUnit;
+  const isProject = property.purpose === "project";
+  const projectFacts = [
+    { Icon: MapPin, text: place },
+    { Icon: HardHat, text: property.builderName ? `By ${property.builderName}` : "" },
+    { Icon: LayoutGrid, text: property.configurations?.length ? property.configurations.join(", ") : "" },
+    { Icon: Maximize, text: property.carpetArea ? `${property.carpetArea}${property.areaMax ? `–${property.areaMax}` : ""} ${unit} carpet` : "" },
+    { Icon: CalendarClock, text: [STATUS[property.projectStatus], property.possessionDate && `Possession ${monthYear(property.possessionDate)}`].filter(Boolean).join(" · ") },
+    { Icon: ShieldCheck, text: property.reraNumber ? `RERA: ${property.reraNumber}` : "" },
+    { Icon: Building2, text: [property.totalTowers && `${property.totalTowers} towers`, property.totalFloors && `${property.totalFloors} floors`, property.totalUnits && `${property.totalUnits} units`].filter(Boolean).join(" · ") },
+    { Icon: Trees, text: property.projectArea ? `${property.projectArea} acres` : "" },
+  ].filter((f) => f.text);
+  const facts = isProject ? projectFacts : [
     { Icon: MapPin, text: place },
     { Icon: Bed, text: property.bhk != null ? `${property.bhk} BHK` : property.bedrooms != null ? `${property.bedrooms} Bedrooms` : "" },
     { Icon: Bath, text: property.bathrooms != null ? `${property.bathrooms} Bathrooms` : "" },
@@ -60,10 +77,8 @@ export default async function PropertyDetailPage({ params }) {
   return (
     <>
       <PageHero title={property.title} compact>
-        <p className="text-2xl font-semibold text-primary">
-          {formatCurrency(property.price)}
-          {property.purpose === "rent" && <span className="text-base font-medium"> / month</span>}
-        </p>
+        <p className="text-2xl font-semibold text-primary">{priceLabel(property)}</p>
+        {isProject && <p className="mt-1 text-sm font-medium text-body">New project{property.builderName ? ` by ${property.builderName}` : ""}</p>}
         {property.priceNegotiable && <p className="mt-1 text-sm text-body">Price negotiable</p>}
       </PageHero>
 

@@ -63,16 +63,22 @@ export function assetUrl(url) {
 
 // Uploads are saved as WebP at up to 1920 px plus 640 px and 1080 px copies
 // (<id>-640.webp, <id>-1080.webp), so browsers can pick the smallest that fits.
-const VARIANT_RE = /^\/uploads\/([A-Za-z0-9_-]+)\.webp$/;
+// Stored photos live on the API server (/uploads/...) or, once moved, on the
+// image CDN (MEDIA_URL). Both keep the -640 / -1080 copies next to the original.
+const MEDIA_URL = (process.env.NEXT_PUBLIC_MEDIA_URL || "https://media.homiqueguide.com").replace(/\/+$/, "");
+function variantBase(url) {
+  const u = String(url || "");
+  if (!u.endsWith(".webp") || /-(640|1080)\.webp$/.test(u)) return null;
+  if (u.startsWith("/uploads/") || u.startsWith(`${MEDIA_URL}/`)) return assetUrl(u).slice(0, -5);
+  return null;
+}
 export function imageSrcSet(url) {
-  const m = VARIANT_RE.exec(url || "");
-  if (!m) return undefined;
-  const base = `${API_ORIGIN}/uploads/${m[1]}`;
-  return `${base}-640.webp 640w, ${base}-1080.webp 1080w, ${base}.webp 1920w`;
+  const base = variantBase(url);
+  return base ? `${base}-640.webp 640w, ${base}-1080.webp 1080w, ${base}.webp 1920w` : undefined;
 }
 export function imageSmall(url) {
-  const m = VARIANT_RE.exec(url || "");
-  return m ? `${API_ORIGIN}/uploads/${m[1]}-640.webp` : assetUrl(url);
+  const base = variantBase(url);
+  return base ? `${base}-640.webp` : assetUrl(url);
 }
 
 export { API_BASE };

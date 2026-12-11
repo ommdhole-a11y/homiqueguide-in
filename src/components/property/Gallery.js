@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Building2, ChevronLeft, ChevronRight, X, Images } from "lucide-react";
-import { assetUrl, imageSrcSet } from "@/lib/api";
+import { assetUrl, imageSrcSet, imageSmall } from "@/lib/api";
 
 export default function Gallery({ images = [], title }) {
   const [index, setIndex] = useState(0);
@@ -36,14 +36,16 @@ export default function Gallery({ images = [], title }) {
   const img = images[index];
   return (
     <div>
-      <div className="relative overflow-hidden rounded-xl bg-slate-100">
-        <button type="button" onClick={() => setOpen(true)} className="block w-full" aria-label="Open photo viewer">
+      <div className="relative overflow-hidden rounded-xl bg-slate-900">
+        {/* The whole photo is shown (never cropped); a blurred copy fills the sides. */}
+        <img src={imageSmall(img.url)} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl" />
+        <button type="button" onClick={() => setOpen(true)} className="relative block w-full" aria-label="Open photo viewer">
           <img
             src={assetUrl(img.url)}
             srcSet={imageSrcSet(img.url)}
             sizes="(min-width: 1024px) 66vw, 100vw"
             alt={img.caption || `${title} photo ${index + 1}`}
-            className="aspect-[16/10] w-full object-cover"
+            className="aspect-[16/10] w-full object-contain"
             fetchPriority={index === 0 ? "high" : undefined}
           />
         </button>
@@ -59,7 +61,7 @@ export default function Gallery({ images = [], title }) {
         <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
           {images.map((m, i) => (
             <button key={m.url} type="button" onClick={() => setIndex(i)} className={`h-16 w-24 shrink-0 overflow-hidden rounded-lg ring-2 ${i === index ? "ring-primary" : "ring-transparent opacity-80 hover:opacity-100"}`} aria-label={`Show photo ${i + 1}`}>
-              <img src={assetUrl(m.url.replace(/\.webp$/, "-640.webp"))} alt="" loading="lazy" className="h-full w-full object-cover" />
+              <img src={imageSmall(m.url)} alt="" loading="lazy" className="h-full w-full bg-slate-100 object-contain" />
             </button>
           ))}
         </div>

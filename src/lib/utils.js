@@ -23,3 +23,13 @@ export function slugify(text) {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/(^-|-$)/g, "");
 }
+
+// Price as shown on cards and listing pages: a range for new projects,
+// "/ month" for rentals.
+export function priceLabel(p) {
+  if (!p?.price) return "Price on request";
+  if (p.purpose === "project") {
+    return p.priceMax ? `${formatCurrency(p.price)} – ${formatCurrency(p.priceMax)}` : `From ${formatCurrency(p.price)}`;
+  }
+  return `${formatCurrency(p.price)}${p.purpose === "rent" ? " / month" : ""}`;
+}
