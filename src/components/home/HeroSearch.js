@@ -221,32 +221,22 @@ export default function HeroSearch({ banners = {} }) {
   const headKey = `h-${tab}-${slide.id}`;
   const leadWords = lead.split(" ");
 
+  // Words animate in one by one. Spaces sit between the word boxes (not inside
+  // them) so every line stays exactly centred.
+  const allWords = [...leadWords, ...(highlight ? highlight.split(" ") : [])].filter(Boolean);
   const Heading = ({ className }) => (
     <h1 key={headKey} className={className}>
-      {leadWords.map((w, i) => (
-        <span
-          key={i}
-          className="inline-block animate-[wordIn_.55s_cubic-bezier(.2,.7,.2,1)_both]"
-          style={{ animationDelay: `${100 + i * 70}ms` }}
-        >
-          {w}
-          {i < leadWords.length - 1 || highlight ? " " : ""}
+      {allWords.map((w, i) => (
+        <span key={i}>
+          {i > 0 && " "}
+          <span
+            className="inline-block animate-[wordIn_.55s_cubic-bezier(.2,.7,.2,1)_both]"
+            style={{ animationDelay: `${100 + i * 70}ms` }}
+          >
+            {w}
+          </span>
         </span>
       ))}
-      {highlight && (
-        <span
-          className="relative inline-block animate-[wordIn_.55s_cubic-bezier(.2,.7,.2,1)_both] whitespace-nowrap"
-          style={{ animationDelay: `${100 + leadWords.length * 70}ms` }}
-        >
-          {highlight}
-          {/* Brand-colour underline that draws itself in */}
-          <span
-            aria-hidden="true"
-            className="absolute -bottom-[0.12em] left-0 h-[0.13em] w-full origin-left animate-[lineIn_.7s_cubic-bezier(.2,.7,.2,1)_both] rounded-full bg-gradient-to-r from-brand-purple via-brand-indigo to-brand-blue shadow-[0_0_18px_rgba(102,51,236,0.8)]"
-            style={{ animationDelay: `${350 + leadWords.length * 70}ms` }}
-          />
-        </span>
-      )}
     </h1>
   );
 
@@ -285,11 +275,11 @@ export default function HeroSearch({ banners = {} }) {
         <div className="pointer-events-none absolute left-1/2 top-0 h-[55%] w-[90%] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(102,51,236,0.35),transparent)] blur-2xl" />
 
         <div className="pointer-events-none absolute inset-x-0 top-[5%] flex justify-center px-4 md:top-[8%] md:px-6">
-          <div key={`c-${headKey}`} className="max-w-4xl text-center">
+          <div key={`c-${headKey}`} className="mx-auto flex max-w-4xl flex-col items-center text-center">
             <span className="mb-2 inline-flex animate-[fadeUp_.5s_ease-out_both] items-center gap-1.5 rounded-full bg-brand-purple/90 px-2.5 py-1 text-[10px] font-semibold text-white shadow-lg shadow-primary/30 ring-1 ring-white/20 backdrop-blur sm:mb-3 sm:px-3 sm:text-xs">
               <BadgeCheck className="h-3 w-3 sm:h-3.5 sm:w-3.5" /> Verified listings · RERA guidance · Zero spam
             </span>
-            <Heading className="text-balance text-[24px] font-extrabold leading-[1.2] tracking-tight text-white [text-shadow:0_2px_24px_rgba(0,0,0,0.55)] sm:text-4xl md:text-[44px] lg:text-[54px]" />
+            <Heading className="mx-auto w-full text-balance text-center text-[24px] font-extrabold leading-[1.2] tracking-tight text-white [text-shadow:0_2px_24px_rgba(0,0,0,0.55)] sm:text-4xl md:text-[44px] lg:text-[54px]" />
             {sub && (
               <p className="mx-auto mt-1.5 line-clamp-2 max-w-xl animate-[fadeUp_.6s_.45s_ease-out_both] text-balance text-xs text-white/90 [text-shadow:0_1px_10px_rgba(0,0,0,0.7)] sm:mt-3 sm:text-base lg:text-lg">
                 {sub}
