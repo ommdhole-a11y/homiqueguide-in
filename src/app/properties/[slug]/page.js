@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import {
-  MapPin, Bed, Bath, Maximize, Sofa, Building, Compass, CalendarClock, BadgeCheck, LayoutGrid, ShieldCheck, Building2, Trees,
+  MapPin, Bed, Bath, Maximize, Sofa, Building, Compass, CalendarClock, LayoutGrid, ShieldCheck, Building2, Trees,
   HardHat, Calculator, ArrowRight, ChevronRight, Car, Zap, Dumbbell, Waves, Cctv, Droplets, Wifi, Baby, ArrowUpDown, Flame,
   CheckCircle2, Handshake, IndianRupee, Wallet, Layers, Navigation, FileText,
 } from "lucide-react";
@@ -12,6 +12,7 @@ import EnquiryForm from "@/components/property/EnquiryForm";
 import PropertyActions from "@/components/property/PropertyActions";
 import ContactButtons from "@/components/property/ContactButtons";
 import SectionTabs from "@/components/property/SectionTabs";
+import RecordView from "@/components/property/RecordView";
 import { createSiteApi, assetUrl, imageSmall, API_BASE } from "@/lib/api";
 import { formatCurrency, priceLabel, shortInr, emi } from "@/lib/utils";
 import { SITE_URL } from "@/lib/site";
@@ -148,7 +149,6 @@ export default async function PropertyDetailPage({ params }) {
   const emiValue = !isRent && property.price ? emi(property.price * 0.8, 8.5, 20) : 0;
 
   const trust = [
-    property.ownerListing && { Icon: BadgeCheck, text: "Reviewed by HomiqueGuide" },
     property.listedBy === "owner" && { Icon: Handshake, text: "Direct from owner" },
     property.reraNumber && { Icon: ShieldCheck, text: "RERA number shared" },
     property.priceNegotiable && { Icon: IndianRupee, text: "Price negotiable" },
@@ -219,11 +219,7 @@ export default async function PropertyDetailPage({ params }) {
       </div>
 
       <h1 className="mt-4 text-2xl font-extrabold leading-tight tracking-tight text-heading text-balance sm:text-[28px]">{property.title}</h1>
-      {isProject && property.builderName ? (
-        <p className="mt-1 text-sm font-semibold text-primary">Project by {property.builderName}</p>
-      ) : (
-        sizeText && <p className="mt-1 text-sm font-semibold text-primary">{sizeText}</p>
-      )}
+      {sizeText && <p className="mt-1 text-sm font-semibold text-primary">{sizeText}</p>}
       {(property.address || place) && (
         <p className="mt-3 flex items-start gap-2 text-sm text-body">
           <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-muted" />
@@ -490,9 +486,7 @@ export default async function PropertyDetailPage({ params }) {
       </div>
 
       <CtaBanner />
-      {/* Phones: Call / WhatsApp / Enquire stay at the bottom of the screen. */}
-      <ContactButtons {...contactProps} variant="bar" />
-      <div className="h-20 lg:hidden" aria-hidden="true" />
+      <RecordView property={{ slug: property.slug, title: property.title, price: priceLabel(property), place, cover: property.coverUrl || "", purpose: property.purpose }} />
     </>
   );
 }
