@@ -8,7 +8,6 @@ import {
 import CtaBanner from "@/components/ui/CtaBanner";
 import Reveal from "@/components/home/Reveal";
 import Gallery from "@/components/property/Gallery";
-import EnquiryForm from "@/components/property/EnquiryForm";
 import PropertyActions from "@/components/property/PropertyActions";
 import ContactButtons from "@/components/property/ContactButtons";
 import SectionTabs from "@/components/property/SectionTabs";
@@ -139,6 +138,7 @@ export default async function PropertyDetailPage({ params }) {
     listerName: property.listerName,
     listedBy: property.listedBy,
     canCall: property.canCall,
+    ownerListing: property.ownerListing,
   };
 
   // Prices: big short form ("₹65 L"), with the exact amount underneath.
@@ -166,7 +166,6 @@ export default async function PropertyDetailPage({ params }) {
     amenities.length && { id: "amenities", label: "Amenities" },
     property.floorPlans?.length && { id: "floor-plans", label: "Floor plans" },
     { id: "location", label: "Location" },
-    { id: "enquiry", label: "Enquire" },
   ].filter(Boolean);
 
   // Structured data built only from what the page shows (title, photos, price, place).
@@ -436,10 +435,6 @@ export default async function PropertyDetailPage({ params }) {
                 >
                   <Navigation className="h-4 w-4" /> Get directions
                 </a>
-              </Reveal>
-
-              <Reveal as="section" id="enquiry" className={`${card} scroll-mt-32`}>
-                <EnquiryForm region={REGION} slug={property.slug} ownerListing={property.ownerListing} />
               </Reveal>
 
               <div className="flex items-center justify-between px-1">

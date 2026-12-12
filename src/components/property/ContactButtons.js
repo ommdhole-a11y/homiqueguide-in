@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Phone, MessageSquareText, X, Loader2, ShieldCheck, UserRound } from "lucide-react";
+import { createPortal } from "react-dom";
+import { Phone, MessageSquareText, X, Loader2, ShieldCheck, UserRound, CalendarCheck } from "lucide-react";
+import EnquiryForm from "@/components/property/EnquiryForm";
 import { siteFetch } from "@/lib/account";
 
 // WhatsApp's own green, used only for the WhatsApp button.
@@ -45,8 +47,9 @@ function whatsappText({ listerName, title, price, size, place, url }) {
 // Call / WhatsApp / Enquire for a listing. The lister's number comes from the
 // API after the visitor shares their own name and mobile (or is signed in),
 // which also tells the lister who reached out.
-export default function ContactButtons({ region, slug, title, price, size, place, listerName, listedBy, canCall, variant = "card" }) {
+export default function ContactButtons({ region, slug, title, price, size, place, listerName, listedBy, canCall, ownerListing, variant = "card" }) {
   const [dialog, setDialog] = useState(null); // 'call' | 'whatsapp' | null
+  const [enquiry, setEnquiry] = useState(false);
   const [form, setForm] = useState({ name: "", phone: "", consent: false });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -117,11 +120,18 @@ export default function ContactButtons({ region, slug, title, price, size, place
     }
   };
 
-  const toEnquiry = () => {
-    const el = document.getElementById("enquiry");
-    el?.scrollIntoView({ behavior: "smooth", block: "center" });
-    setTimeout(() => document.getElementById("enq-name")?.focus({ preventScroll: true }), 450);
-  };
+  const toEnquiry = () => setEnquiry(true);
+  // Close the enquiry sheet with Escape; stop the page scrolling behind it.
+  useEffect(() => {
+    if (!enquiry && !dialog) return undefined;
+    const esc = (e) => e.key === "Escape" && (setEnquiry(false), setDialog(null));
+    document.addEventListener("keydown", esc);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", esc);
+      document.body.style.overflow = "";
+    };
+  }, [enquiry, dialog]);
 
   const role = listedBy === "owner" ? "Owner" : listedBy === "builder" ? "Builder" : listedBy === "admin" ? "HomiqueGuide" : "Agent";
   const input = "w-full rounded-xl border border-slate-200 px-3.5 py-3 text-sm text-heading outline-none focus:border-primary focus:ring-2 focus:ring-primary/20";
@@ -178,7 +188,25 @@ export default function ContactButtons({ region, slug, title, price, size, place
   return (
     <>
       {buttons}
-      {dialog && (
+      {enquiry && createPortal(
+        <div className="fixed inset-0 z-[70] flex items-end justify-center bg-slate-900/50 backdrop-blur-[2px] sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="enquiry-title" onClick={(e) => e.target === e.currentTarget && setEnquiry(false)}>
+          <div className="animate-sheet-up flex max-h-[92vh] w-full max-w-lg flex-col rounded-t-3xl bg-white shadow-2xl sm:animate-pop-in sm:rounded-3xl">
+            <div className="flex items-start gap-3 border-b border-slate-100 px-6 pb-4 pt-5">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary-light text-primary"><CalendarCheck className="h-5 w-5" /></span>
+              <div className="min-w-0 flex-1">
+                <h2 id="enquiry-title" className="text-lg font-bold text-heading">Send enquiry / book a site visit</h2>
+                <p className="line-clamp-1 text-sm text-muted">{title}{price ? ` · ${price}` : ""}</p>
+              </div>
+              <button type="button" onClick={() => setEnquiry(false)} aria-label="Close" className="rounded-lg p-1 hover:bg-slate-100"><X className="h-5 w-5 text-muted" /></button>
+            </div>
+            <div className="overflow-y-auto px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4">
+              <EnquiryForm region={region} slug={slug} ownerListing={ownerListing} hideTitle listerName={listerName} />
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
+      {dialog && createPortal(
         <div className="fixed inset-0 z-[70] flex items-end justify-center bg-slate-900/50 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="contact-title" onClick={(e) => e.target === e.currentTarget && setDialog(null)}>
           <div className="animate-sheet-up w-full max-w-md rounded-t-3xl bg-white p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-xl sm:animate-pop-in sm:rounded-2xl">
             <div className="mb-4 flex items-start justify-between gap-3">
@@ -232,7 +260,8 @@ export default function ContactButtons({ region, slug, title, price, size, place
               </form>
             )}
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   );

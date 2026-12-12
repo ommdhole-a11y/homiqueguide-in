@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { siteFetch } from "@/lib/account";
 
@@ -8,12 +8,21 @@ const input = "w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm tex
 
 // Sends the enquiry to the listing's owner or agent. If the visitor is signed in
 // to their HomiqueGuide account it also appears under "My enquiries".
-export default function EnquiryForm({ region, slug, ownerListing }) {
+const VISITOR_KEY = "hq_visitor";
+
+export default function EnquiryForm({ region, slug, ownerListing, hideTitle = false, listerName = "" }) {
   const [f, setF] = useState({ name: "", phone: "", email: "", message: "", wantsVisit: false, preferredDate: "", consent: false, website: "" });
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState("");
   const [error, setError] = useState("");
   const [fields, setFields] = useState({});
+  // Fill in name and mobile the visitor already gave on this device.
+  useEffect(() => {
+    try {
+      const v = JSON.parse(localStorage.getItem(VISITOR_KEY) || "null");
+      if (v) setF((s) => ({ ...s, name: s.name || v.name || "", phone: s.phone || v.phone || "" }));
+    } catch {}
+  }, []);
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value }));
 
   const submit = async (e) => {
@@ -24,6 +33,9 @@ export default function EnquiryForm({ region, slug, ownerListing }) {
     try {
       const r = await siteFetch(`/public/${region}/properties/${slug}/enquiry`, { method: "POST", body: f });
       setDone(r.message);
+      try {
+        localStorage.setItem(VISITOR_KEY, JSON.stringify({ name: f.name, phone: f.phone }));
+      } catch {}
     } catch (err) {
       setError(err.message);
       setFields(err.fields || {});
@@ -44,7 +56,8 @@ export default function EnquiryForm({ region, slug, ownerListing }) {
   const today = new Date().toISOString().slice(0, 10);
   return (
     <form onSubmit={submit} className="space-y-3" noValidate>
-      <h3 className="font-semibold text-heading">{ownerListing ? "Contact the owner / agent" : "Enquire about this property"}</h3>
+      {!hideTitle && <h3 className="font-semibold text-heading">{ownerListing ? "Contact the owner / agent" : "Enquire about this property"}</h3>}
+      {hideTitle && <p className="text-sm text-body">Leave your details and {listerName && !/homiqueguide/i.test(listerName) ? listerName.split(/\s+/)[0] : "the lister"} will get back to you. Tick “site visit” to pick a day.</p>}
       {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
       <div>
         <label htmlFor="enq-name" className="sr-only">Your name</label>
