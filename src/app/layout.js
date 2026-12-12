@@ -1,4 +1,5 @@
 import { DM_Sans, Fraunces } from "next/font/google";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
@@ -16,6 +17,7 @@ const fraunces = Fraunces({
 });
 
 export const metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "HomiqueGuide India | Real Estate Guide for Indian Home Buyers",
     template: "%s | HomiqueGuide India",

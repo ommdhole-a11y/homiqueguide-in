@@ -9,6 +9,7 @@ import EnquiryForm from "@/components/property/EnquiryForm";
 import PropertyActions from "@/components/property/PropertyActions";
 import { createSiteApi, assetUrl } from "@/lib/api";
 import { formatCurrency, priceLabel } from "@/lib/utils";
+import { SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +24,8 @@ export async function generateMetadata({ params }) {
     return {
       title: property.metaTitle || property.title,
       description: property.metaDescription || property.description,
-      ...(property.coverUrl ? { openGraph: { images: [assetUrl(property.coverUrl)] } } : {}),
+      alternates: { canonical: `${SITE_URL}/properties/${property.slug}` },
+      ...(property.coverUrl ? { openGraph: { images: [{ url: assetUrl(property.coverUrl), alt: property.coverAlt || property.title }] } } : {}),
     };
   } catch {
     return {};
@@ -74,8 +76,38 @@ export default async function PropertyDetailPage({ params }) {
     { Icon: CalendarClock, text: property.possession ? cap(property.possession) : "" },
   ].filter((f) => f.text);
 
+  // Structured data built only from what the page shows (title, photos, price, place).
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "RealEstateListing",
+    name: property.title,
+    description: String(property.description || "").slice(0, 500),
+    url: `${SITE_URL}/properties/${property.slug}`,
+    datePosted: property.createdAt ? String(property.createdAt).slice(0, 10) : undefined,
+    image: (property.images || []).slice(0, 10).map((m) => ({ "@type": "ImageObject", url: assetUrl(m.url), caption: m.alt || m.caption || property.title })),
+    ...(property.price
+      ? {
+          offers: {
+            "@type": "Offer",
+            priceCurrency: "INR",
+            ...(property.purpose === "project" && property.priceMax
+              ? { priceSpecification: { "@type": "PriceSpecification", minPrice: property.price, maxPrice: property.priceMax, priceCurrency: "INR" } }
+              : { price: property.price }),
+            availability: property.status === "Sold" ? "https://schema.org/SoldOut" : "https://schema.org/InStock",
+            businessFunction: property.purpose === "rent" ? "http://purl.org/goodrelations/v1#LeaseOut" : "http://purl.org/goodrelations/v1#Sell",
+          },
+        }
+      : {}),
+    contentLocation: {
+      "@type": "Place",
+      address: { "@type": "PostalAddress", addressLocality: property.locality || undefined, addressRegion: property.city || undefined, postalCode: property.pincode || undefined, addressCountry: "IN" },
+      ...(property.latitude != null && property.longitude != null ? { geo: { "@type": "GeoCoordinates", latitude: property.latitude, longitude: property.longitude } } : {}),
+    },
+  };
+
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <PageHero title={property.title} compact>
         <p className="text-2xl font-semibold text-primary">{priceLabel(property)}</p>
         {isProject && <p className="mt-1 text-sm font-medium text-body">New project{property.builderName ? ` by ${property.builderName}` : ""}</p>}
@@ -124,7 +156,7 @@ export default async function PropertyDetailPage({ params }) {
                   <div className="mt-4 grid gap-3 sm:grid-cols-2">
                     {property.floorPlans.map((f) => (
                       <a key={f.url} href={assetUrl(f.url)} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-lg border border-slate-100">
-                        {f.url.endsWith(".pdf") ? <span className="block p-4 text-sm text-primary">{f.caption || "Floor plan (PDF)"}</span> : <img src={assetUrl(f.url)} alt={f.caption || "Floor plan"} loading="lazy" className="w-full" />}
+                        {f.url.endsWith(".pdf") ? <span className="block p-4 text-sm text-primary">{f.caption || "Floor plan (PDF)"}</span> : <img src={assetUrl(f.url)} alt={f.alt || f.caption || "Floor plan"} loading="lazy" className="w-full" />}
                       </a>
                     ))}
                   </div>

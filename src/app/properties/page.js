@@ -101,7 +101,7 @@ export default async function PropertiesPage({ searchParams = {} }) {
                     // Whole photo, never cropped: blurred copy behind fills the card.
                     <div className="relative h-48 overflow-hidden bg-slate-900">
                       <img src={imageSmall(property.coverUrl)} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-xl" />
-                      <img src={imageSmall(property.coverUrl)} alt={property.title} loading="lazy" className="relative h-full w-full object-contain" />
+                      <img src={imageSmall(property.coverUrl)} alt={property.coverAlt || property.title} loading="lazy" className="relative h-full w-full object-contain" />
                     </div>
                   ) : (
                     <div className="flex h-48 items-center justify-center bg-gradient-to-br from-primary-light to-slate-50">
