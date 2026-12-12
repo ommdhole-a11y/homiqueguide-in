@@ -14,7 +14,9 @@ const REASONS = [
 ];
 
 // Save, share and report buttons, plus a once-a-day view count for the listing.
-export default function PropertyActions({ region, slug, propertyId, title }) {
+// variant "overlay": round save + share buttons over the photo (counts the view);
+// variant "report": only the report link.
+export default function PropertyActions({ region, slug, propertyId, title, variant = "row" }) {
   const [saved, setSaved] = useState(false);
   const [signedIn, setSignedIn] = useState(null);
   const [reporting, setReporting] = useState(false);
@@ -25,6 +27,7 @@ export default function PropertyActions({ region, slug, propertyId, title }) {
   const [shareMsg, setShareMsg] = useState("");
 
   useEffect(() => {
+    if (variant === "report") return;
     siteFetch(`/public/${region}/properties/${slug}/view`, { method: "POST" }).catch(() => {});
     siteFetch("/app/saved/ids")
       .then((r) => {
@@ -32,7 +35,7 @@ export default function PropertyActions({ region, slug, propertyId, title }) {
         setSaved(r.data.includes(propertyId));
       })
       .catch(() => setSignedIn(false));
-  }, [region, slug, propertyId]);
+  }, [region, slug, propertyId, variant]);
 
   const toggleSave = async () => {
     if (!signedIn) {
@@ -74,15 +77,32 @@ export default function PropertyActions({ region, slug, propertyId, title }) {
   };
 
   const btn = "inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-heading transition hover:border-primary/40 hover:text-primary";
+  const round = "flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-heading shadow-md backdrop-blur transition hover:scale-105 active:scale-95";
+  const top =
+    variant === "overlay" ? (
+      <>
+        <button type="button" onClick={toggleSave} className={round} aria-pressed={saved} aria-label={saved ? "Remove from saved" : "Save property"}>
+          <Heart className={`h-5 w-5 transition ${saved ? "scale-110 fill-red-500 text-red-500" : ""}`} />
+        </button>
+        <button type="button" onClick={share} className={round} aria-label="Share property">
+          <Share2 className="h-5 w-5" />
+        </button>
+        {shareMsg && <span className="absolute right-0 top-12 rounded-full bg-black/70 px-3 py-1 text-xs text-white">{shareMsg}</span>}
+      </>
+    ) : variant === "report" ? (
+      <button type="button" onClick={() => { setReporting(true); setMsg(""); }} className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-red-600">
+        <Flag className="h-4 w-4" /> Report this listing
+      </button>
+    ) : null;
   return (
     <>
-      <div className="flex flex-wrap gap-2">
+      {top || <div className="flex flex-wrap gap-2">
         <button type="button" onClick={toggleSave} className={btn} aria-pressed={saved}>
           <Heart className={`h-4 w-4 ${saved ? "fill-red-500 text-red-500" : ""}`} /> {saved ? "Saved" : "Save"}
         </button>
         <button type="button" onClick={share} className={btn}><Share2 className="h-4 w-4" /> {shareMsg || "Share"}</button>
         <button type="button" onClick={() => { setReporting(true); setMsg(""); }} className={btn}><Flag className="h-4 w-4" /> Report</button>
-      </div>
+      </div>}
       {reporting && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-4" role="dialog" aria-modal="true" aria-labelledby="report-title">
           <form onSubmit={report} className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">

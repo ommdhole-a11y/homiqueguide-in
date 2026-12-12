@@ -146,7 +146,7 @@ export default function ContactButtons({ region, slug, title, price, size, place
         </div>
       </div>
     ) : (
-      <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+      <div className={variant === "inline" ? "" : "rounded-2xl border border-slate-100 bg-white p-5 shadow-sm"}>
         {listerName && (
           <div className="mb-4 flex items-center gap-3">
             <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary-light text-primary"><UserRound className="h-5 w-5" /></span>
@@ -167,7 +167,7 @@ export default function ContactButtons({ region, slug, title, price, size, place
               {busy === "whatsapp" ? <Loader2 className="h-4 w-4 animate-spin" /> : <WhatsAppIcon className="h-4 w-4" />} WhatsApp
             </button>
           )}
-          <button type="button" onClick={toEnquiry} className="col-span-2 inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white transition hover:bg-primary-hover">
+          <button type="button" onClick={toEnquiry} className="btn-shine col-span-2 inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-primary/25 transition hover:bg-primary-hover active:scale-[0.98]">
             <MessageSquareText className="h-4 w-4" /> Send enquiry / book site visit
           </button>
         </div>
@@ -180,7 +180,7 @@ export default function ContactButtons({ region, slug, title, price, size, place
       {buttons}
       {dialog && (
         <div className="fixed inset-0 z-[70] flex items-end justify-center bg-slate-900/50 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="contact-title" onClick={(e) => e.target === e.currentTarget && setDialog(null)}>
-          <div className="w-full max-w-md rounded-t-3xl bg-white p-6 shadow-xl sm:rounded-2xl">
+          <div className="animate-sheet-up w-full max-w-md rounded-t-3xl bg-white p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-xl sm:animate-pop-in sm:rounded-2xl">
             <div className="mb-4 flex items-start justify-between gap-3">
               <div>
                 <h2 id="contact-title" className="text-lg font-semibold text-heading">{dialog === "whatsapp" ? "Chat on WhatsApp" : "Call the lister"}</h2>

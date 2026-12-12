@@ -33,3 +33,21 @@ export function priceLabel(p) {
   }
   return `${formatCurrency(p.price)}${p.purpose === "rent" ? " / month" : ""}`;
 }
+
+// "₹65 L", "₹1.15 Cr": the way prices are said in India.
+export function shortInr(n) {
+  const v = Number(n);
+  if (!Number.isFinite(v) || v <= 0) return "";
+  const trim = (x) => String(Number(x.toFixed(2)));
+  if (v >= 1e7) return `₹${trim(v / 1e7)} Cr`;
+  if (v >= 1e5) return `₹${trim(v / 1e5)} L`;
+  return formatCurrency(v);
+}
+
+// Monthly EMI for a loan (reducing balance).
+export function emi(principal, yearlyRatePct, years) {
+  const r = yearlyRatePct / 12 / 100;
+  const n = years * 12;
+  if (!principal || !r || !n) return 0;
+  return Math.round((principal * r * (1 + r) ** n) / ((1 + r) ** n - 1));
+}

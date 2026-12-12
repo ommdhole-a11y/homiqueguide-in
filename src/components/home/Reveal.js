@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 // Fades and lifts its children into view the first time they scroll on screen.
-export default function Reveal({ children, className, delay = 0, as: Tag = "div" }) {
+export default function Reveal({ children, className, delay = 0, as: Tag = "div", ...rest }) {
   const ref = useRef(null);
   const [shown, setShown] = useState(false);
 
@@ -30,6 +30,7 @@ export default function Reveal({ children, className, delay = 0, as: Tag = "div"
 
   return (
     <Tag
+      {...rest}
       ref={ref}
       style={{ transitionDelay: shown ? `${delay}ms` : "0ms" }}
       className={cn(
