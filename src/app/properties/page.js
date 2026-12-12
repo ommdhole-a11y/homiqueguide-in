@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Building2 } from "lucide-react";
 import PageHero from "@/components/ui/PageHero";
-import { createSiteApi, imageSmall } from "@/lib/api";
+import { createSiteApi, imageSmall, imageSrcSet } from "@/lib/api";
 import { priceLabel } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -101,7 +101,7 @@ export default async function PropertiesPage({ searchParams = {} }) {
                     // Whole photo, never cropped: blurred copy behind fills the card.
                     <div className="relative h-48 overflow-hidden bg-slate-900">
                       <img src={imageSmall(property.coverUrl)} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-xl" />
-                      <img src={imageSmall(property.coverUrl)} alt={property.coverAlt || property.title} loading="lazy" className="relative h-full w-full object-contain" />
+                      <img src={imageSmall(property.coverUrl)} srcSet={imageSrcSet(property.coverUrl)} sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" alt={property.coverAlt || property.title} loading="lazy" className="relative h-full w-full object-contain" />
                     </div>
                   ) : (
                     <div className="flex h-48 items-center justify-center bg-gradient-to-br from-primary-light to-slate-50">

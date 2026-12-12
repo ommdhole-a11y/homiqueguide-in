@@ -7,7 +7,8 @@ import CtaBanner from "@/components/ui/CtaBanner";
 import Gallery from "@/components/property/Gallery";
 import EnquiryForm from "@/components/property/EnquiryForm";
 import PropertyActions from "@/components/property/PropertyActions";
-import { createSiteApi, assetUrl } from "@/lib/api";
+import ContactButtons from "@/components/property/ContactButtons";
+import { createSiteApi, assetUrl, API_BASE } from "@/lib/api";
 import { formatCurrency, priceLabel } from "@/lib/utils";
 import { SITE_URL } from "@/lib/site";
 
@@ -21,11 +22,20 @@ export async function generateMetadata({ params }) {
     const res = await api.getProperty(params.slug);
     const property = res.data;
     if (!property) return {};
+    const place = [property.locality, property.city].filter(Boolean).join(", ");
+    const description =
+      property.metaDescription || [priceLabel(property), place, String(property.description || "").slice(0, 120)].filter(Boolean).join(" · ");
+    const url = `${SITE_URL}/properties/${property.slug}`;
+    // Link previews (WhatsApp, Facebook, X) use a 1200x630 JPEG of the cover photo.
+    const image = property.coverUrl
+      ? { url: `${API_BASE}/public/india/properties/${property.slug}/share.jpg`, width: 1200, height: 630, alt: property.coverAlt || property.title }
+      : null;
     return {
       title: property.metaTitle || property.title,
-      description: property.metaDescription || property.description,
-      alternates: { canonical: `${SITE_URL}/properties/${property.slug}` },
-      ...(property.coverUrl ? { openGraph: { images: [{ url: assetUrl(property.coverUrl), alt: property.coverAlt || property.title }] } } : {}),
+      description,
+      alternates: { canonical: url },
+      openGraph: { type: "website", siteName: "HomiqueGuide", url, title: property.title, description, ...(image ? { images: [image] } : {}) },
+      twitter: { card: image ? "summary_large_image" : "summary", title: property.title, description, ...(image ? { images: [image.url] } : {}) },
     };
   } catch {
     return {};
@@ -75,6 +85,21 @@ export default async function PropertyDetailPage({ params }) {
     { Icon: Compass, text: property.facing ? `${cap(property.facing)} facing` : "" },
     { Icon: CalendarClock, text: property.possession ? cap(property.possession) : "" },
   ].filter((f) => f.text);
+
+  const sizeText = isProject
+    ? [property.configurations?.join(", "), property.carpetArea && `${property.carpetArea}${property.areaMax ? `–${property.areaMax}` : ""} ${unit}`].filter(Boolean).join(" · ")
+    : [property.bhk != null && `${property.bhk} BHK`, area != null && `${area} ${unit}`].filter(Boolean).join(" · ");
+  const contactProps = {
+    region: REGION,
+    slug: property.slug,
+    title: property.title,
+    price: priceLabel(property),
+    size: sizeText,
+    place,
+    listerName: property.listerName,
+    listedBy: property.listedBy,
+    canCall: property.canCall,
+  };
 
   // Structured data built only from what the page shows (title, photos, price, place).
   const jsonLd = {
@@ -165,6 +190,7 @@ export default async function PropertyDetailPage({ params }) {
             </div>
 
             <div className="space-y-6">
+              <ContactButtons {...contactProps} />
               <div className="rounded-xl border border-slate-100 bg-white p-6 shadow-sm">
                 <h3 className="font-semibold text-heading">Property Details</h3>
                 <dl className="mt-4 space-y-3">
@@ -185,7 +211,7 @@ export default async function PropertyDetailPage({ params }) {
                   Calculate EMI
                 </Button>
               </div>
-              <div className="sticky top-24 rounded-xl border border-slate-100 bg-white p-6 shadow-sm">
+              <div id="enquiry" className="scroll-mt-24 rounded-xl border border-slate-100 bg-white p-6 shadow-sm lg:sticky lg:top-24">
                 <EnquiryForm region={REGION} slug={property.slug} ownerListing={property.ownerListing} />
               </div>
             </div>
@@ -200,6 +226,9 @@ export default async function PropertyDetailPage({ params }) {
       </section>
 
       <CtaBanner />
+      {/* Phones: Call / WhatsApp / Enquire stay at the bottom of the screen. */}
+      <ContactButtons {...contactProps} variant="bar" />
+      <div className="h-20 lg:hidden" aria-hidden="true" />
     </>
   );
 }
