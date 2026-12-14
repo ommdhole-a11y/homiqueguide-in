@@ -3,7 +3,7 @@ import Link from "next/link";
 import {
   MapPin, Bed, Bath, Maximize, Sofa, Building, Compass, CalendarClock, LayoutGrid, ShieldCheck, Building2, Trees,
   HardHat, Calculator, ArrowRight, ChevronRight, Car, Zap, Dumbbell, Waves, Cctv, Droplets, Wifi, Baby, ArrowUpDown, Flame,
-  CheckCircle2, Handshake, IndianRupee, Wallet, Layers, Navigation, FileText,
+  CheckCircle2, Handshake, IndianRupee, Wallet, Layers, Navigation, FileText, Users,
 } from "lucide-react";
 import CtaBanner from "@/components/ui/CtaBanner";
 import Reveal from "@/components/home/Reveal";
@@ -14,6 +14,7 @@ import SectionTabs from "@/components/property/SectionTabs";
 import RecordView from "@/components/property/RecordView";
 import { createSiteApi, assetUrl, imageSmall, API_BASE } from "@/lib/api";
 import { formatCurrency, priceLabel, shortInr, emi } from "@/lib/utils";
+import RentCalculator from "@/components/property/RentCalculator";
 import { SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -51,6 +52,11 @@ const PURPOSE = { sale: "For sale", rent: "For rent", project: "New project" };
 const monthYear = (ym) => {
   const [y, m] = String(ym || "").split("-").map(Number);
   return y && m ? new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" }) : "";
+};
+const TENANTS = { any: "Anyone", family: "Family", bachelors: "Bachelors", company: "Company lease" };
+const dayMonthYear = (d) => {
+  const t = Date.parse(`${d}T00:00:00Z`);
+  return Number.isNaN(t) ? "" : new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 };
 const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, " ") : "");
 
@@ -100,7 +106,13 @@ export default async function PropertyDetailPage({ params }) {
   const unit = property.areaUnit === "sqft" || !property.areaUnit ? "sq.ft" : property.areaUnit;
   const isProject = property.purpose === "project";
   const isRent = property.purpose === "rent";
-  const status = isProject ? STATUS[property.projectStatus] : property.possession ? cap(property.possession) : "";
+  // Rentals: available now, or from the date the owner gave.
+  const availableLater = isRent && property.availableFrom && Date.parse(`${property.availableFrom}T00:00:00Z`) > Date.now();
+  const status = isProject
+    ? STATUS[property.projectStatus]
+    : isRent
+      ? availableLater ? `Available from ${dayMonthYear(property.availableFrom)}` : "Ready to move in"
+      : property.possession ? cap(property.possession) : "";
 
   const highlights = (isProject
     ? [
@@ -121,6 +133,7 @@ export default async function PropertyDetailPage({ params }) {
         { Icon: Building, label: "Floor", value: property.floorNo != null ? `${property.floorNo}${property.totalFloors ? ` of ${property.totalFloors}` : ""}` : "" },
         { Icon: Compass, label: "Facing", value: cap(property.facing) },
         { Icon: CalendarClock, label: "Availability", value: status },
+        ...(isRent ? [{ Icon: Users, label: property.category === "commercial" ? "Lease to" : "Preferred tenants", value: TENANTS[property.preferredTenants] }] : []),
         { Icon: Layers, label: "Balconies", value: property.balconies },
       ]
   ).filter((h) => h.value !== undefined && h.value !== null && h.value !== "");
@@ -162,7 +175,7 @@ export default async function PropertyDetailPage({ params }) {
   const tabs = [
     highlights.length && { id: "highlights", label: "Highlights" },
     { id: "about", label: "About" },
-    { id: "pricing", label: "Price" },
+    { id: "pricing", label: isRent ? "Rent" : "Price" },
     amenities.length && { id: "amenities", label: "Amenities" },
     property.floorPlans?.length && { id: "floor-plans", label: "Floor plans" },
     { id: "location", label: "Location" },
@@ -250,6 +263,18 @@ export default async function PropertyDetailPage({ params }) {
           </span>
           <span className="inline-flex items-center gap-1 rounded-xl bg-primary-light px-3 py-2 text-xs font-bold text-primary">Check <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" /></span>
         </Link>
+      )}
+
+      {isRent && property.price > 0 && (
+        <a href="#pricing" className="group mt-3 flex items-center gap-3 rounded-2xl border border-slate-100 p-3.5 transition hover:border-primary/30 hover:shadow-sm">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-light text-primary"><Calculator className="h-5 w-5" /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[11px] font-bold uppercase tracking-wider text-muted">To move in</span>
+            <span className="block text-lg font-extrabold text-heading">{formatCurrency((property.deposit || 0) + property.price + (property.maintenance || 0))}</span>
+            <span className="block text-[11px] text-muted">{property.deposit ? "Deposit + first month" : "First month"}{property.maintenance ? " incl. maintenance" : ""}</span>
+          </span>
+          <span className="inline-flex items-center gap-1 rounded-xl bg-primary-light px-3 py-2 text-xs font-bold text-primary">Calculate <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" /></span>
+        </a>
       )}
 
       {trust.length > 0 && (
@@ -344,7 +369,7 @@ export default async function PropertyDetailPage({ params }) {
               </Reveal>
 
               <Reveal as="section" id="pricing" className={card}>
-                <SectionTitle sub="Figures shared by the lister. Confirm the final cost sheet before booking.">Price details</SectionTitle>
+                <SectionTitle sub={isRent ? "Figures shared by the owner. Confirm them in the rent agreement." : "Figures shared by the lister. Confirm the final cost sheet before booking."}>{isRent ? "Rent details" : "Price details"}</SectionTitle>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="flex items-center gap-3 rounded-2xl bg-slate-50 p-4">
                     <IndianRupee className="h-5 w-5 text-primary" />
@@ -376,6 +401,11 @@ export default async function PropertyDetailPage({ params }) {
                     </Link>
                   )}
                 </div>
+                {isRent && property.price > 0 && (
+                  <div className="mt-4">
+                    <RentCalculator rent={property.price} deposit={property.deposit || 0} maintenance={property.maintenance || 0} />
+                  </div>
+                )}
               </Reveal>
 
               {amenities.length > 0 && (
