@@ -1,5 +1,6 @@
 "use client";
 
+import RentCostCalculator from "./RentCostCalculator";
 import { useState, useMemo } from "react";
 import { formatCurrency, formatNumber } from "@/lib/utils";
 
@@ -321,6 +322,7 @@ const CALCULATOR_MAP = {
   sip: SipCalculator,
   "stamp-duty": StampDutyCalculator,
   "rental-yield": RentalYieldCalculator,
+  "rent-cost": RentCostCalculator,
   "home-buying-budget": BudgetCalculator,
   "area-converter": AreaConverter,
   roi: RoiCalculator,

@@ -14,7 +14,6 @@ import SectionTabs from "@/components/property/SectionTabs";
 import RecordView from "@/components/property/RecordView";
 import { createSiteApi, assetUrl, imageSmall, API_BASE } from "@/lib/api";
 import { formatCurrency, priceLabel, shortInr, emi } from "@/lib/utils";
-import RentCalculator from "@/components/property/RentCalculator";
 import { SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -160,6 +159,8 @@ export default async function PropertyDetailPage({ params }) {
   const perSqft = !isRent && !isProject && property.price && area && unit === "sq.ft" ? Math.round(property.price / area) : 0;
   // EMI estimate: 80% loan, 8.5% a year, 20 years. Shown with those terms.
   const emiValue = !isRent && property.price ? emi(property.price * 0.8, 8.5, 20) : 0;
+  // Rentals open the rent cost calculator with this listing's figures filled in.
+  const rentCalcUrl = `/calculators/rent-cost?${new URLSearchParams({ rent: String(property.price || 0), deposit: String(property.deposit || 0), maintenance: String(property.maintenance || 0) })}`;
 
   const trust = [
     property.listedBy === "owner" && { Icon: Handshake, text: "Direct from owner" },
@@ -271,7 +272,7 @@ export default async function PropertyDetailPage({ params }) {
       )}
 
       {isRent && property.price > 0 && (
-        <a href="#pricing" className="group mt-3 flex items-center gap-3 rounded-2xl border border-slate-100 p-3.5 transition hover:border-primary/30 hover:shadow-sm">
+        <Link href={rentCalcUrl} className="group mt-3 flex items-center gap-3 rounded-2xl border border-slate-100 p-3.5 transition hover:border-primary/30 hover:shadow-sm">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-light text-primary"><Calculator className="h-5 w-5" /></span>
           <span className="min-w-0 flex-1">
             <span className="block text-[11px] font-bold uppercase tracking-wider text-muted">To move in</span>
@@ -279,7 +280,7 @@ export default async function PropertyDetailPage({ params }) {
             <span className="block text-[11px] text-muted">{property.deposit ? "Deposit + first month" : "First month"}{property.maintenance ? " incl. maintenance" : ""}</span>
           </span>
           <span className="inline-flex items-center gap-1 rounded-xl bg-primary-light px-3 py-2 text-xs font-bold text-primary">Calculate <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" /></span>
-        </a>
+        </Link>
       )}
 
       {trust.length > 0 && (
@@ -405,7 +406,14 @@ export default async function PropertyDetailPage({ params }) {
                 </div>
                 {isRent && property.price > 0 && (
                   <div className="mt-4">
-                    <RentCalculator rent={property.price} deposit={property.deposit || 0} maintenance={property.maintenance || 0} />
+                    <Link href={rentCalcUrl} className="group flex items-center gap-3 rounded-2xl bg-primary p-4 text-white shadow-md shadow-primary/20 transition hover:bg-primary-hover">
+                      <Calculator className="h-6 w-6 shrink-0" />
+                      <span className="flex-1">
+                        <span className="block font-bold">Calculate your total rent cost</span>
+                        <span className="block text-xs text-white/80">Move-in amount, monthly cost and total for your stay</span>
+                      </span>
+                      <ArrowRight className="h-5 w-5 transition group-hover:translate-x-0.5" />
+                    </Link>
                   </div>
                 )}
               </Reveal>
