@@ -1,3 +1,4 @@
+import { JsonLd, breadcrumbLd, pageMeta } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import PageHero from "@/components/ui/PageHero";
@@ -13,10 +14,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }) {
   const calc = getCalculatorBySlug(params.slug);
   if (!calc) return {};
-  return {
-    title: calc.metaTitle,
-    description: calc.metaDescription,
-  };
+  return pageMeta(`/calculators/${params.slug}`, { title: calc.metaTitle, description: calc.metaDescription });
 }
 
 export default function CalculatorDetailPage({ params }) {
@@ -25,6 +23,7 @@ export default function CalculatorDetailPage({ params }) {
 
   return (
     <>
+      <JsonLd data={breadcrumbLd([["Calculators", "/calculators"], [calc.name, `/calculators/${params.slug}`]])} />
       <PageHero title={calc.name} subtitle={calc.description} compact />
       <section className="py-12 md:py-16">
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">

@@ -1,13 +1,14 @@
+import { withSeo } from "@/lib/seo";
 import Link from "next/link";
 import { MapPin } from "lucide-react";
 import PageHero from "@/components/ui/PageHero";
 import { cities } from "@/data/cities";
 
-export const metadata = {
+export const metadata = withSeo("/cities", {
   title: "City Guides",
   description:
-    "Real estate guides for Mumbai, Delhi NCR, Bangalore, Pune, Hyderabad, and more Indian cities.",
-};
+    "City guides for Mumbai, Delhi NCR, Bangalore, Pune, Hyderabad and more: popular areas, property types and links to homes for sale and rent in each city.",
+});
 
 export default function CitiesPage() {
   return (

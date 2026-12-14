@@ -1,12 +1,13 @@
+import { withSeo } from "@/lib/seo";
 import PageHero from "@/components/ui/PageHero";
 import SectionHeading from "@/components/ui/SectionHeading";
 import CtaBanner from "@/components/ui/CtaBanner";
 
-export const metadata = {
+export const metadata = withSeo("/safety-guide", {
   title: "Safety Guide",
   description:
     "Essential safety tips for buying property in India — avoid fraud, verify documents, and protect your investment.",
-};
+});
 
 export default function SafetyGuidePage() {
   const tips = [

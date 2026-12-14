@@ -1,14 +1,15 @@
+import { withSeo } from "@/lib/seo";
 import PageHero from "@/components/ui/PageHero";
 import SectionHeading from "@/components/ui/SectionHeading";
 import FeatureGrid from "@/components/ui/FeatureGrid";
 import Button from "@/components/ui/Button";
 import CtaBanner from "@/components/ui/CtaBanner";
 
-export const metadata = {
+export const metadata = withSeo("/jai-construction-service", {
   title: "Jai Construction Service",
   description:
     "Professional construction and renovation services by Jai Construction — trusted partner of HomiqueGuide India.",
-};
+});
 
 export default function JaiConstructionPage() {
   return (

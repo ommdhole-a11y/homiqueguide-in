@@ -1,15 +1,17 @@
+import { withSeo, BRAND, JsonLd, breadcrumbLd } from "@/lib/seo";
 import PageHero from "@/components/ui/PageHero";
 import ContactForm from "@/components/forms/ContactForm";
 
-export const metadata = {
+export const metadata = withSeo("/contact-us", {
   title: "Contact Us",
   description:
-    "Get in touch with HomiqueGuide India for property inquiries, partnerships, or general questions.",
-};
+    "Contact HomiqueGuide by phone at +91 8878025649 or email contact@homiqueguide.com for property questions, listing help, partnerships or feedback.",
+});
 
 export default function ContactPage() {
   return (
     <>
+      <JsonLd data={[{ "@type": "ContactPage", name: "Contact HomiqueGuide", url: "https://homiqueguide.com/contact-us", about: { "@id": "https://homiqueguide.com/#organization" } }, breadcrumbLd([["Contact Us", "/contact-us"]])]} />
       <PageHero
         title="Contact Us"
         subtitle="Have a question about properties, calculators, or partnerships? We'd love to hear from you."
@@ -27,17 +29,11 @@ export default function ContactPage() {
               <dl className="mt-8 space-y-4">
                 <div>
                   <dt className="text-sm font-medium text-heading">Email</dt>
-                  <dd className="text-body">hello@homiqueguide.in</dd>
+                  <dd><a href={`mailto:${BRAND.email}`} className="text-body hover:text-primary">{BRAND.email}</a></dd>
                 </div>
                 <div>
                   <dt className="text-sm font-medium text-heading">Phone</dt>
-                  <dd className="text-body">+91 98765 43210</dd>
-                </div>
-                <div>
-                  <dt className="text-sm font-medium text-heading">Office</dt>
-                  <dd className="text-body">
-                    Mumbai, Maharashtra, India
-                  </dd>
+                  <dd><a href={`tel:${BRAND.tel}`} className="text-body hover:text-primary">{BRAND.phone}</a></dd>
                 </div>
               </dl>
             </div>

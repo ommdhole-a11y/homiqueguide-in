@@ -1,12 +1,13 @@
+import { withSeo } from "@/lib/seo";
 import Link from "next/link";
 import PageHero from "@/components/ui/PageHero";
 import SectionHeading from "@/components/ui/SectionHeading";
 
-export const metadata = {
+export const metadata = withSeo("/privacy-policy", {
   title: "Privacy Policy",
   description:
-    "Privacy Policy for HomiqueGuide India — how we collect, use, and protect your personal data.",
-};
+    "Read the HomiqueGuide privacy policy: what personal data we collect when you browse, sign up or enquire, how we use and protect it, and how to contact us.",
+});
 
 const sections = [
   {
@@ -14,7 +15,7 @@ const sections = [
     content: [
       "This Privacy Policy explains how HomiqueGuide India (“we”, “us”, or “our”) collects, uses, stores, and shares personal data when you visit our website, post a property, or contact us.",
       "We process personal data in accordance with applicable Indian law, including the Information Technology Act, 2000 and the Digital Personal Data Protection Act, 2023 (as and when applicable to our processing).",
-      "For privacy questions or requests, contact hello@homiqueguide.in.",
+      "For privacy questions or requests, contact contact@homiqueguide.com.",
     ],
   },
   {
@@ -50,7 +51,7 @@ const sections = [
     title: "6. Your rights",
     content: [
       "Subject to applicable law, you may request access to, correction of, or erasure of your personal data, and may withdraw consent where processing is based on consent.",
-      "To exercise these rights, email hello@homiqueguide.in with the subject “Privacy Request.” We may need to verify your identity before fulfilling the request.",
+      "To exercise these rights, email contact@homiqueguide.com with the subject “Privacy Request.” We may need to verify your identity before fulfilling the request.",
     ],
   },
   {
@@ -74,7 +75,7 @@ const sections = [
   {
     title: "10. Contact",
     content: [
-      "HomiqueGuide India — hello@homiqueguide.in — +91 98765 43210 — Mumbai, Maharashtra. You can also reach us via our Contact Us page.",
+      "HomiqueGuide India — contact@homiqueguide.com — +91 8878025649. You can also reach us via our Contact Us page.",
     ],
   },
 ];

@@ -1,3 +1,4 @@
+import { JsonLd, breadcrumbLd, itemListLd } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -33,6 +34,7 @@ export default async function BlogCategoryPage({ params }) {
 
   return (
     <div className="w-full overflow-x-clip bg-white">
+      <JsonLd data={[breadcrumbLd([["Blog", "/blog"], [category.name, `/blog/${category.slug}`]]), itemListLd(posts.map((p) => [p.title, `/blog/${p.category}/${p.slug}`]))]} />
       <BlogHero crumb={category.name} eyebrow="BLOG TOPIC" title={category.name} highlight="guides">
         Clear, practical articles about {category.name.toLowerCase()} in Indian real estate.
       </BlogHero>

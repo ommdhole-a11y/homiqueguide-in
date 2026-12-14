@@ -1,3 +1,4 @@
+import { JsonLd, breadcrumbLd, itemListLd } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight, Landmark, LineChart, ShieldCheck } from "lucide-react";
 import BlogHero from "@/components/blog/BlogHero";
@@ -34,6 +35,7 @@ export default async function NewsInsightsPage() {
 
   return (
     <div className="w-full overflow-x-clip bg-white">
+      <JsonLd data={[breadcrumbLd([["News & Insights", "/news-insights"]]), itemListLd(posts.map((p) => [p.title, `/blog/${p.category}/${p.slug}`]))]} />
       <BlogHero crumb="News & Insights" eyebrow="NEWS & INSIGHTS" title="Indian real estate," highlight="explained simply">
         Market trends, RERA rules and home loan changes, broken down so you know what they mean for buying, renting or investing.
       </BlogHero>

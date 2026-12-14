@@ -1,13 +1,14 @@
+import { withSeo } from "@/lib/seo";
 import Link from "next/link";
 import { Calculator } from "lucide-react";
 import PageHero from "@/components/ui/PageHero";
 import { calculators } from "@/data/calculators";
 
-export const metadata = {
+export const metadata = withSeo("/calculators", {
   title: "Calculators",
   description:
-    "Free real estate calculators — EMI, SIP, stamp duty, rental yield, budget, area converter, and ROI.",
-};
+    "Free property calculators for India: home loan EMI, rent cost, stamp duty, rental yield, home buying budget, SIP, ROI and area conversion. Simple inputs, instant results.",
+});
 
 export default function CalculatorsPage() {
   return (

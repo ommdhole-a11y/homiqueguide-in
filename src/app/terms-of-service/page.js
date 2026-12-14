@@ -1,12 +1,13 @@
+import { withSeo } from "@/lib/seo";
 import Link from "next/link";
 import PageHero from "@/components/ui/PageHero";
 import SectionHeading from "@/components/ui/SectionHeading";
 
-export const metadata = {
+export const metadata = withSeo("/terms-of-service", {
   title: "Terms of Service",
   description:
     "Terms of Service for HomiqueGuide India — rules governing your use of our property guides, listings, tools, and website.",
-};
+});
 
 const sections = [
   {
@@ -20,7 +21,7 @@ const sections = [
   {
     title: "2. About HomiqueGuide India",
     content: [
-      "References to “HomiqueGuide”, “we”, “us”, or “our” mean HomiqueGuide India. For questions, contact hello@homiqueguide.in or +91 98765 43210.",
+      "References to “HomiqueGuide”, “we”, “us”, or “our” mean HomiqueGuide India. For questions, contact contact@homiqueguide.com or +91 8878025649.",
     ],
   },
   {
@@ -89,7 +90,7 @@ const sections = [
   {
     title: "12. Contact",
     content: [
-      "For questions about these Terms, email hello@homiqueguide.in or visit our Contact Us page.",
+      "For questions about these Terms, email contact@homiqueguide.com or visit our Contact Us page.",
     ],
   },
 ];

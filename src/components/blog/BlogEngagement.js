@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { trackEvent } from "@/lib/analytics";
 import { Eye, Heart, MessageCircle, Link2, Check, Loader2, Trash2, Send } from "lucide-react";
 import { siteFetch, loginUrl } from "@/lib/account";
 
@@ -48,6 +49,7 @@ function ShareButtons({ title, size = "md" }) {
   const box = size === "sm" ? "h-9 w-9" : "h-10 w-10";
   const copy = async () => {
     await navigator.clipboard?.writeText(url);
+    trackEvent("share", { method: "copy_link", content_type: "article" });
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
   };
@@ -59,6 +61,7 @@ function ShareButtons({ title, size = "md" }) {
           href={url ? href(url, title) : "#"}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() => trackEvent("share", { method: name, content_type: "article" })}
           aria-label={`Share on ${name}`}
           className={`${box} ${bg} inline-flex items-center justify-center rounded-full text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md`}
         >
@@ -78,6 +81,7 @@ function LikeButton({ data, set, region, category, slug, big = false }) {
   const like = async () => {
     if (busy || !data || data.loading || data.failed) return;
     setBusy(true);
+    trackEvent(data.liked ? "blog_unlike" : "blog_like", { content_type: "article" });
     const before = { liked: data.liked, likes: data.likes };
     set({ liked: !data.liked, likes: data.likes + (data.liked ? -1 : 1) });
     try {
@@ -132,6 +136,7 @@ export function BlogComments({ region, category, slug, title }) {
   const post = async (e) => {
     e.preventDefault();
     if (text.trim().length < 2) return setErr("Write a comment first.");
+    trackEvent("blog_comment", { content_type: "article" });
     setBusy(true);
     setErr("");
     try {

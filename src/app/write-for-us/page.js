@@ -1,12 +1,13 @@
+import { withSeo } from "@/lib/seo";
 import PageHero from "@/components/ui/PageHero";
 import SectionHeading from "@/components/ui/SectionHeading";
 import ContactForm from "@/components/forms/ContactForm";
 
-export const metadata = {
+export const metadata = withSeo("/write-for-us", {
   title: "Write for Us",
   description:
     "Contribute articles to HomiqueGuide India. Share your real estate expertise with our audience.",
-};
+});
 
 export default function WriteForUsPage() {
   return (

@@ -2,6 +2,7 @@ import { DM_Sans, Fraunces } from "next/font/google";
 import Script from "next/script";
 import { SITE_URL } from "@/lib/site";
 import { GA_ID, GSC_VERIFICATION } from "@/lib/analytics";
+import { JsonLd, organizationLd, websiteLd, DEFAULT_DESCRIPTION } from "@/lib/seo";
 import "./globals.css";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
@@ -25,17 +26,20 @@ export const metadata = {
     default: "HomiqueGuide India | Real Estate Guide for Indian Home Buyers",
     template: "%s | HomiqueGuide India",
   },
-  description:
-    "Your trusted guide to buying, selling, and investing in Indian real estate. Properties, calculators, city guides, and expert advice.",
-  verification: { google: GSC_VERIFICATION },
+  description: DEFAULT_DESCRIPTION,
+  applicationName: "HomiqueGuide",
+  openGraph: { siteName: "HomiqueGuide India", locale: "en_IN", type: "website" },
+  twitter: { card: "summary" },
+  verification: { google: GSC_VERIFICATION, ...(process.env.NEXT_PUBLIC_BING_VERIFICATION ? { other: { "msvalidate.01": process.env.NEXT_PUBLIC_BING_VERIFICATION } } : {}) },
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en-IN">
       <body
         className={`${dmSans.variable} ${fraunces.variable} font-sans antialiased`}
       >
+        <JsonLd data={[organizationLd(), websiteLd()]} />
         <Header />
         <main className="min-h-screen">{children}</main>
         <Footer />

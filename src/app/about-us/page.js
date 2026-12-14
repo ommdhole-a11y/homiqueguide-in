@@ -1,12 +1,13 @@
+import { withSeo } from "@/lib/seo";
 import PageHero from "@/components/ui/PageHero";
 import SectionHeading from "@/components/ui/SectionHeading";
 import CtaBanner from "@/components/ui/CtaBanner";
 
-export const metadata = {
+export const metadata = withSeo("/about-us", {
   title: "About Us",
   description:
-    "Learn about HomiqueGuide India — your trusted partner for Indian real estate guidance.",
-};
+    "About HomiqueGuide: an Indian property platform to find homes to buy or rent, list your property free, and get clear guides and calculators for every step.",
+});
 
 export default function AboutPage() {
   return (

@@ -5,6 +5,7 @@ import { getCategoryBySlug } from "@/data/blog";
 import { getPost, getPosts } from "@/lib/blog";
 import { createSiteApi, imageSmall } from "@/lib/api";
 import { shortInr } from "@/lib/utils";
+import { JsonLd, breadcrumbLd, absUrl, BRAND } from "@/lib/seo";
 import { cities } from "@/data/cities";
 import { PostCard, PostCover, byNewest, formatDate, postUrl, readMinutes } from "@/components/blog/PostCard";
 import { BlogStatsBar, BlogComments } from "@/components/blog/BlogEngagement";
@@ -75,8 +76,29 @@ export default async function BlogPostPage({ params }) {
   }
   const engage = { region: REGION, category: post.category, slug: post.slug, title: post.title };
 
+  const url = absUrl(postUrl(post));
+  const schema = [
+    {
+      "@type": "BlogPosting",
+      "@id": `${url}#article`,
+      headline: post.title,
+      description: post.metaDescription || post.excerpt,
+      ...(post.coverUrl ? { image: [imageSmall(post.coverUrl)] } : {}),
+      datePublished: post.date,
+      dateModified: String(post.updatedAt || post.date).slice(0, 10),
+      author: { "@type": "Organization", name: post.author || BRAND.name, url: BRAND.url },
+      publisher: { "@id": `${BRAND.url}#organization` },
+      mainEntityOfPage: url,
+      articleSection: category.name,
+      wordCount: post.words || undefined,
+      inLanguage: "en-IN",
+    },
+    breadcrumbLd([["Blog", "/blog"], [category.name, `/blog/${category.slug}`], [post.title, postUrl(post)]]),
+  ];
+
   return (
     <div className="w-full overflow-x-clip bg-white">
+      <JsonLd data={schema} />
       {/* HEADER */}
       <header className="relative isolate overflow-hidden px-4 pb-24 pt-6 sm:px-6">
         <div className="gradient-hero absolute inset-0 -z-10" />

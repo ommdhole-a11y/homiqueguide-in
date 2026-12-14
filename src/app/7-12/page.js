@@ -1,12 +1,13 @@
+import { withSeo } from "@/lib/seo";
 import PageHero from "@/components/ui/PageHero";
 import SectionHeading from "@/components/ui/SectionHeading";
 import CtaBanner from "@/components/ui/CtaBanner";
 
-export const metadata = {
+export const metadata = withSeo("/7-12", {
   title: "7/12 Extract Guide",
   description:
     "Complete guide to 7/12 extract (Saat Baara Utara) — what it is, how to obtain it, and why it matters for property buyers in Maharashtra.",
-};
+});
 
 export default function SevenTwelvePage() {
   return (

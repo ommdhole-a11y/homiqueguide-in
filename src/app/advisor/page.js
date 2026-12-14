@@ -1,3 +1,4 @@
+import { withSeo } from "@/lib/seo";
 import Link from "next/link";
 import PageHero from "@/components/ui/PageHero";
 import SectionHeading from "@/components/ui/SectionHeading";
@@ -5,11 +6,11 @@ import FeatureGrid from "@/components/ui/FeatureGrid";
 import CtaBanner from "@/components/ui/CtaBanner";
 import { advisorTopics } from "@/data/advisors";
 
-export const metadata = {
+export const metadata = withSeo("/advisor", {
   title: "Property Advisor",
   description:
     "Expert guidance for buying, selling, renting, and investing in Indian real estate.",
-};
+});
 
 export default function AdvisorPage() {
   return (

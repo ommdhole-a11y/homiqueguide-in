@@ -1,12 +1,13 @@
+import { withSeo } from "@/lib/seo";
 import { UserPlus, ClipboardList, ShieldCheck, Users } from "lucide-react";
 import PageHero from "@/components/ui/PageHero";
 import PostPropertyGate from "@/components/property/PostPropertyGate";
 
-export const metadata = {
+export const metadata = withSeo("/post-property", {
   title: "Post Property",
   description:
-    "List your property on HomiqueGuide India and reach buyers and tenants across the country.",
-};
+    "Post your flat, house, plot or commercial property for free on HomiqueGuide. Add photos and details in minutes and reach buyers and tenants across India.",
+});
 
 const STEPS = [
   { Icon: UserPlus, title: "Create a free account", text: "Sign up as an owner, agent or builder with your mobile number." },

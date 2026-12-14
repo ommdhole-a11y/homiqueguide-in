@@ -1,3 +1,4 @@
+import { JsonLd, breadcrumbLd } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import {
@@ -298,7 +299,7 @@ export default async function PropertyDetailPage({ params }) {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <JsonLd data={[{ ...jsonLd, "@context": undefined }, breadcrumbLd([["Properties", "/properties"], [property.title, `/properties/${property.slug}`]])]} />
 
       <div className="bg-slate-50/70 pb-10">
         <div className="mx-auto max-w-7xl sm:px-6 lg:px-8">

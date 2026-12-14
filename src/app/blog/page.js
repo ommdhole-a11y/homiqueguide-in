@@ -1,3 +1,4 @@
+import { JsonLd, breadcrumbLd, itemListLd } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight, Calculator } from "lucide-react";
 import BlogHero from "@/components/blog/BlogHero";
@@ -29,6 +30,7 @@ export default async function BlogPage() {
 
   return (
     <div className="w-full overflow-x-clip bg-white">
+      <JsonLd data={[breadcrumbLd([["Blog", "/blog"]]), itemListLd(posts.map((p) => [p.title, `/blog/${p.category}/${p.slug}`]))]} />
       <BlogHero crumb="Blog" eyebrow="HOMIQUEGUIDE BLOG" title="Property guides that make" highlight="big decisions simple">
         Clear, practical advice on buying, renting, selling and financing a home in India. No jargon, just what you need to know.
       </BlogHero>

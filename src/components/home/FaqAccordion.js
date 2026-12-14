@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { JsonLd, faqLd } from "@/lib/seo";
 import { Plus, Minus, HelpCircle, KeyRound, FileText, IndianRupee, Home, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -27,6 +28,7 @@ export default function FaqAccordion({ faqs = [] }) {
 
   return (
     <section className="bg-slate-50 py-14 md:py-20">
+      <JsonLd data={faqLd(faqs.map((f) => ({ q: f.question, a: f.answer })))} />
       <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
         <div className="order-2 lg:order-1">
           <Illustration />

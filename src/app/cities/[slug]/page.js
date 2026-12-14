@@ -1,3 +1,4 @@
+import { JsonLd, breadcrumbLd, pageMeta } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import PageHero from "@/components/ui/PageHero";
@@ -12,10 +13,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }) {
   const city = getCityBySlug(params.slug);
   if (!city) return {};
-  return {
-    title: city.metaTitle,
-    description: city.metaDescription,
-  };
+  return pageMeta(`/cities/${params.slug}`, { title: city.metaTitle, description: city.metaDescription });
 }
 
 export default function CityDetailPage({ params }) {
@@ -24,6 +22,7 @@ export default function CityDetailPage({ params }) {
 
   return (
     <>
+      <JsonLd data={breadcrumbLd([["Cities", "/cities"], [city.name, `/cities/${params.slug}`]])} />
       <PageHero
         title={`${city.name} Real Estate Guide`}
         subtitle={city.description}

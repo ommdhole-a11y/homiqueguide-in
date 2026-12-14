@@ -1,3 +1,4 @@
+import { JsonLd, breadcrumbLd, pageMeta } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import PageHero from "@/components/ui/PageHero";
@@ -11,10 +12,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }) {
   const advisor = getAdvisorBySlug(params.topic);
   if (!advisor) return {};
-  return {
-    title: advisor.metaTitle,
-    description: advisor.metaDescription,
-  };
+  return pageMeta(`/advisor/${params.topic}`, { title: advisor.metaTitle, description: advisor.metaDescription });
 }
 
 export default function AdvisorTopicPage({ params }) {
@@ -23,6 +21,7 @@ export default function AdvisorTopicPage({ params }) {
 
   return (
     <>
+      <JsonLd data={breadcrumbLd([["Advisor", "/advisor"], [advisor.title||advisor.name||advisor.metaTitle, `/advisor/${params.topic}`]])} />
       <PageHero title={advisor.title} subtitle={advisor.description} compact />
       <section className="py-12 md:py-16">
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
