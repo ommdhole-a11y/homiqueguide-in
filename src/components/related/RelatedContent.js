@@ -88,7 +88,7 @@ export default async function RelatedContent({ purpose = "all", blog = [], curre
           <AutoSlider label="Blog guides" interval={4800}>
             {posts.map((post) => (
               <Link key={post.slug} href={`/blog/${post.category}/${post.slug}`} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl">
-                <div className="relative aspect-[16/10] overflow-hidden">
+                <div className="relative aspect-video overflow-hidden">
                   {post.coverUrl ? (
                     <img src={imageSmall(post.coverUrl)} alt={post.coverAlt || post.title} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
                   ) : (

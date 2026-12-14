@@ -88,7 +88,7 @@ export function PostCard({ post, as: H = "h3" }) {
 export function FeaturedPost({ post, label = "Latest guide" }) {
   return (
     <Link href={postUrl(post)} className="group grid overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-[0_24px_60px_-24px_rgba(27,20,102,0.3)] transition duration-300 hover:-translate-y-1 md:grid-cols-2">
-      <div className="aspect-[16/10] overflow-hidden md:aspect-auto md:min-h-[300px]">
+      <div className="aspect-video overflow-hidden md:self-center">
         <PostCover post={post} big />
       </div>
       <div className="flex flex-col justify-center p-6 sm:p-8 lg:p-10">
