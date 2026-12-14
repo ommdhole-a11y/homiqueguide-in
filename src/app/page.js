@@ -8,14 +8,14 @@ import {
   Building2,
   ArrowRight,
   FileSearch,
-  Landmark,
 } from "lucide-react";
 import HeroSearch from "@/components/home/HeroSearch";
 import LaunchShowcase from "@/components/home/LaunchShowcase";
 import ExploreSection from "@/components/home/ExploreSection";
 import FaqAccordion from "@/components/home/FaqAccordion";
 import { cities } from "@/data/cities";
-import { blogPosts } from "@/data/blog";
+import { getPosts } from "@/lib/blog";
+import { PostCover } from "@/components/blog/PostCard";
 import { calculators } from "@/data/calculators";
 import { createSiteApi } from "@/lib/api";
 
@@ -67,6 +67,7 @@ const SeeAll = ({ href, children = "See all" }) => (
 );
 
 export default async function HomePage() {
+  const blogPosts = await getPosts();
   const [bannersRes, propsRes, faqsRes] = await Promise.allSettled([
     api.getBanners(),
     api.getProperties(),
@@ -159,10 +160,10 @@ export default async function HomePage() {
       {/* Blog */}
       <Section title="Latest guides & news" sub="Practical articles on buying, loans, RERA and market trends." action={<SeeAll href="/blog">Read the blog</SeeAll>}>
         <div className="grid gap-5 md:grid-cols-3">
-          {blogPosts.slice(0, 3).map((post, i) => (
+          {blogPosts.slice(0, 3).map((post) => (
             <Link key={post.slug} href={`/blog/${post.category}/${post.slug}`} className="group overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-100 transition hover:-translate-y-1 hover:shadow-lg">
-              <div className={`flex h-36 items-center justify-center bg-gradient-to-br ${["from-brand-purple to-brand-indigo", "from-brand-indigo to-brand-blue", "from-brand-deep to-brand-purple"][i]}`}>
-                <Landmark className="h-12 w-12 text-white/90" />
+              <div className="aspect-[16/9] overflow-hidden">
+                <PostCover post={post} />
               </div>
               <div className="p-5">
                 <p className="text-xs font-semibold uppercase tracking-wider text-primary">{post.category.replace(/-/g, " ")}</p>

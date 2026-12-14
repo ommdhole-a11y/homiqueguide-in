@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, BookOpen, Clock, Home, KeyRound, Landmark, LineChart, ShieldCheck, Tag, TrendingUp } from "lucide-react";
 import { blogCategories } from "@/data/blog";
+import { imageSmall, imageSrcSet } from "@/lib/api";
 
 // Shared blog pieces: category look, reading time, date, and the post cards.
 // Plain components (no hooks), so they work on server pages and in client lists.
@@ -19,7 +20,8 @@ const style = (cat) => STYLE[cat] || { icon: BookOpen, from: "from-primary", to:
 
 export const categoryName = (slug) => blogCategories.find((c) => c.slug === slug)?.name || "Guide";
 export const postUrl = (p) => `/blog/${p.category}/${p.slug}`;
-export const readMinutes = (p) => Math.max(1, Math.round(String(p.content || "").replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length / 200));
+export const readMinutes = (p) =>
+  Math.max(1, Math.round((p.words || String(p.content || "").replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length) / 200));
 export const formatDate = (d) => (d ? new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "");
 export const byNewest = (list) => [...list].sort((a, b) => String(b.date).localeCompare(String(a.date)));
 
@@ -27,8 +29,17 @@ export const byNewest = (list) => [...list].sort((a, b) => String(b.date).locale
 export function PostCover({ post, big = false, mini = false }) {
   const s = style(post.category);
   const Icon = s.icon;
-  if (post.image) {
-    return <img src={post.image} alt={post.imageAlt || post.title} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />;
+  if (post.coverUrl) {
+    return (
+      <img
+        src={imageSmall(post.coverUrl)}
+        srcSet={big ? imageSrcSet(post.coverUrl) : undefined}
+        sizes={big ? "(min-width: 1024px) 800px, 100vw" : undefined}
+        alt={post.coverAlt || post.title}
+        loading={big ? "eager" : "lazy"}
+        className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+      />
+    );
   }
   if (mini) {
     return (

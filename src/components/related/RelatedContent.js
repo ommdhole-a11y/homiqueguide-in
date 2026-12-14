@@ -4,7 +4,8 @@ import AutoSlider from "./AutoSlider";
 import CalculatorLinks from "./CalculatorLinks";
 import { createSiteApi, imageSmall, imageSrcSet } from "@/lib/api";
 import { shortInr } from "@/lib/utils";
-import { getAllPosts, blogCategories } from "@/data/blog";
+import { blogCategories } from "@/data/blog";
+import { getPosts } from "@/lib/blog";
 
 const api = createSiteApi("India");
 
@@ -24,7 +25,7 @@ export default async function RelatedContent({ purpose = "all", blog = [], curre
   }
   listings = listings.slice(0, 10);
 
-  const all = getAllPosts();
+  const all = await getPosts();
   const posts = [...all.filter((p) => blog.includes(p.category)), ...all.filter((p) => !blog.includes(p.category))].slice(0, 8);
   const catName = (slug) => blogCategories.find((c) => c.slug === slug)?.name || "Guide";
   const tab = purpose === "rent" ? "rent" : purpose === "buy" ? "buy" : "";
@@ -88,8 +89,8 @@ export default async function RelatedContent({ purpose = "all", blog = [], curre
             {posts.map((post) => (
               <Link key={post.slug} href={`/blog/${post.category}/${post.slug}`} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl">
                 <div className="relative aspect-[16/10] overflow-hidden">
-                  {post.image ? (
-                    <img src={imageSmall(post.image)} alt={post.imageAlt || post.title} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                  {post.coverUrl ? (
+                    <img src={imageSmall(post.coverUrl)} alt={post.coverAlt || post.title} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
                   ) : (
                     // No photo for this post yet: a branded cover with its category.
                     <div className="flex h-full flex-col justify-between bg-gradient-to-br from-primary via-secondary to-brand-deep p-4 text-white">

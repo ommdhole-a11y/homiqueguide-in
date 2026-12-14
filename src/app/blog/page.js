@@ -5,7 +5,8 @@ import BlogExplorer from "@/components/blog/BlogExplorer";
 import { FeaturedPost, byNewest } from "@/components/blog/PostCard";
 import RelatedContent from "@/components/related/RelatedContent";
 import Reveal from "@/components/home/Reveal";
-import { blogCategories, getAllPosts } from "@/data/blog";
+import { blogCategories } from "@/data/blog";
+import { getPosts } from "@/lib/blog";
 import { SITE_URL } from "@/lib/site";
 
 const title = "Real Estate Blog: Guides on Buying, Renting & Home Loans";
@@ -19,8 +20,10 @@ export const metadata = {
   openGraph: { title, description, url: `${SITE_URL}/blog`, type: "website" },
 };
 
-export default function BlogPage() {
-  const posts = byNewest(getAllPosts());
+export const revalidate = 60;
+
+export default async function BlogPage() {
+  const posts = byNewest(await getPosts());
   const [latest] = posts;
   const count = (slug) => posts.filter((p) => p.category === slug).length;
 

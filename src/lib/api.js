@@ -41,6 +41,8 @@ export function createSiteApi(region) {
       request(`/public/${region}/properties/${slug}`, { next: { revalidate: 30 } }),
     getBanners: () =>
       request(`/public/${region}/banners`, { next: { revalidate: 30 } }),
+    getPosts: () => request(`/public/${region}/posts`, { next: { revalidate: 60 } }),
+    getPost: (category, slug) => request(`/public/${region}/posts/${category}/${slug}`, { next: { revalidate: 60 } }),
     getFaqs: () =>
       request(`/public/${region}/faqs`, { next: { revalidate: 60 } }),
     getSettings: () =>

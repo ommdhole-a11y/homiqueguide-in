@@ -2,7 +2,8 @@
 // (Google image sitemap entries: <image:image> with the photo URL).
 import { SITE_URL } from "@/lib/site";
 import { createSiteApi, assetUrl } from "@/lib/api";
-import { blogCategories, blogPosts } from "@/data/blog";
+import { blogCategories } from "@/data/blog";
+import { getPosts } from "@/lib/blog";
 import { cities } from "@/data/cities";
 import { calculators } from "@/data/calculators";
 import { advisorTopics } from "@/data/advisors";
@@ -58,6 +59,8 @@ export async function GET() {
   } catch {
     listings = [];
   }
+
+  const blogPosts = await getPosts();
 
   const urls = [
     ...STATIC.map(([path, changefreq, priority]) => ({ path, changefreq, priority })),

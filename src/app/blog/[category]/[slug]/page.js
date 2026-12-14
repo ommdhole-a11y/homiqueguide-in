@@ -1,8 +1,10 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, CalendarDays, ChevronRight, Clock, MapPin, PenLine, Sparkles, UserRound } from "lucide-react";
-import { blogPosts, getCategoryBySlug, getPostBySlug } from "@/data/blog";
-import { blogFaqs } from "@/data/blogFaqs";
+import { getCategoryBySlug } from "@/data/blog";
+import { getPost, getPosts } from "@/lib/blog";
+import { createSiteApi, imageSmall } from "@/lib/api";
+import { shortInr } from "@/lib/utils";
 import { cities } from "@/data/cities";
 import { PostCard, PostCover, byNewest, formatDate, postUrl, readMinutes } from "@/components/blog/PostCard";
 import { BlogStatsBar, BlogComments } from "@/components/blog/BlogEngagement";
@@ -13,39 +15,60 @@ import { SITE_URL } from "@/lib/site";
 
 const REGION = "India";
 
+export const revalidate = 60;
+
 export async function generateStaticParams() {
-  return blogPosts.map((post) => ({ category: post.category, slug: post.slug }));
+  return (await getPosts()).map((post) => ({ category: post.category, slug: post.slug }));
 }
 
 // Post titles in the data still end with the site name; the layout adds it already.
 const cleanTitle = (t = "") => t.replace(/\s*\|\s*HomiqueGuide India\s*$/i, "");
 
 export async function generateMetadata({ params }) {
-  const post = getPostBySlug(params.category, params.slug);
+  const post = await getPost(params.category, params.slug);
   if (!post) return {};
   const title = cleanTitle(post.metaTitle || post.title);
   const url = `${SITE_URL}${postUrl(post)}`;
   return {
     title,
-    description: post.metaDescription,
+    description: post.metaDescription || post.excerpt,
     alternates: { canonical: url },
-    openGraph: { title, description: post.metaDescription, url, type: "article", publishedTime: post.date, authors: [post.author] },
+    openGraph: {
+      title,
+      description: post.metaDescription || post.excerpt,
+      url,
+      type: "article",
+      publishedTime: post.date,
+      authors: [post.author],
+      ...(post.coverUrl ? { images: [{ url: imageSmall(post.coverUrl), alt: post.coverAlt || post.title }] } : {}),
+    },
   };
 }
 
 // Which listings to show under a post.
 const PURPOSE = { renting: "rent", buying: "buy", "home-loans": "buy", "home-loan-finance": "buy", rera: "buy" };
 
-export default function BlogPostPage({ params }) {
+export default async function BlogPostPage({ params }) {
   const category = getCategoryBySlug(params.category);
-  const post = getPostBySlug(params.category, params.slug);
+  const post = category ? await getPost(params.category, params.slug) : null;
   if (!category || !post) notFound();
 
-  const all = byNewest(blogPosts);
+  const all = byNewest(await getPosts());
   const others = all.filter((p) => p.slug !== post.slug);
   const sameTopic = others.filter((p) => p.category === post.category);
   const sidebarPosts = [...sameTopic, ...others.filter((p) => p.category !== post.category)].slice(0, 4);
-  const faqs = blogFaqs[post.slug] || [];
+  const faqs = post.faqs || [];
+
+  // Listings for the sidebar: rentals under renting guides, homes for sale elsewhere.
+  let homes = [];
+  try {
+    const want = PURPOSE[post.category];
+    homes = ((await createSiteApi(REGION).getProperties()).data || [])
+      .filter((p) => (want === "rent" ? p.purpose === "rent" : want === "buy" ? p.purpose !== "rent" : true))
+      .slice(0, 3);
+  } catch {
+    homes = [];
+  }
   const engage = { region: REGION, category: post.category, slug: post.slug, title: post.title };
 
   return (
@@ -105,7 +128,7 @@ export default function BlogPostPage({ params }) {
           </article>
 
           {/* SIDEBAR */}
-          <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
+          <aside className="space-y-6 lg:pt-0">
             <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-deep via-primary to-secondary p-6 text-white shadow-lg shadow-primary/25">
               <span className="absolute -right-10 -top-10 h-36 w-36 rounded-full bg-white/10" />
               <span className="relative inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider"><Sparkles className="h-3.5 w-3.5" /> 100% free</span>
@@ -116,14 +139,52 @@ export default function BlogPostPage({ params }) {
               </Link>
             </div>
 
-            <div className="rounded-3xl border border-slate-100 bg-white p-5">
+            {homes.length > 0 && (
+              <Reveal className="rounded-3xl border border-slate-100 bg-white p-5">
+                <div className="flex items-center justify-between">
+                  <p className="text-sm font-extrabold uppercase tracking-wider text-heading">{PURPOSE[post.category] === "rent" ? "Homes for rent" : "Homes for sale"}</p>
+                  <Link href={`/properties${PURPOSE[post.category] ? `?tab=${PURPOSE[post.category]}` : ""}`} className="text-xs font-bold text-primary hover:underline">View all</Link>
+                </div>
+                <ul className="mt-4 space-y-4">
+                  {homes.map((h) => (
+                    <li key={h.slug}>
+                      <Link href={`/properties/${h.slug}`} className="group block overflow-hidden rounded-2xl border border-slate-100 transition duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/10">
+                        <span className="relative block aspect-[16/10] overflow-hidden bg-slate-900">
+                          {h.coverUrl ? (
+                            <>
+                              <img src={imageSmall(h.coverUrl)} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-xl" />
+                              <img src={imageSmall(h.coverUrl)} alt={h.coverAlt || h.title} loading="lazy" className="relative h-full w-full object-contain transition duration-500 group-hover:scale-105" />
+                            </>
+                          ) : (
+                            <span className="flex h-full items-center justify-center bg-gradient-to-br from-primary-light to-slate-50"><MapPin className="h-8 w-8 text-primary/40" /></span>
+                          )}
+                          <span className="absolute left-2 top-2 rounded-full bg-white/95 px-2 py-0.5 text-[10px] font-bold text-primary shadow">
+                            {h.purpose === "rent" ? "For rent" : h.purpose === "project" ? "New project" : "For sale"}
+                          </span>
+                        </span>
+                        <span className="block p-3">
+                          <span className="block text-base font-extrabold text-heading">
+                            {h.price ? shortInr(h.price) : "Price on request"}
+                            {h.purpose === "rent" && h.price ? <span className="text-xs font-medium text-muted"> /mo</span> : null}
+                          </span>
+                          <span className="mt-0.5 line-clamp-1 text-sm font-semibold text-heading transition group-hover:text-primary">{h.title}</span>
+                          <span className="mt-0.5 flex items-center gap-1 text-xs text-muted"><MapPin className="h-3 w-3" /> {[h.locality, h.city].filter(Boolean).join(", ")}</span>
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </Reveal>
+            )}
+
+            <Reveal className="rounded-3xl border border-slate-100 bg-white p-5">
               <p className="text-sm font-extrabold uppercase tracking-wider text-heading">{sameTopic.length ? `More on ${category.name}` : "Popular guides"}</p>
               <ul className="mt-4 space-y-4">
                 {sidebarPosts.map((p) => (
                   <li key={p.slug}>
-                    <Link href={postUrl(p)} className="group flex gap-3">
-                      <span className="h-16 w-20 shrink-0 overflow-hidden rounded-xl"><PostCover post={p} mini /></span>
-                      <span className="min-w-0">
+                    <Link href={postUrl(p)} className="group block overflow-hidden rounded-2xl border border-slate-100 transition duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/10">
+                      <span className="block aspect-[16/9] overflow-hidden"><PostCover post={p} /></span>
+                      <span className="block p-3">
                         <span className="line-clamp-2 text-sm font-bold leading-snug text-heading transition group-hover:text-primary">{p.title}</span>
                         <span className="mt-1 block text-xs text-muted">{readMinutes(p)} min read</span>
                       </span>
@@ -132,7 +193,7 @@ export default function BlogPostPage({ params }) {
                 ))}
               </ul>
               <Link href="/blog" className="mt-5 inline-flex items-center gap-1 text-sm font-bold text-primary hover:gap-2">All guides <ArrowRight className="h-4 w-4" /></Link>
-            </div>
+            </Reveal>
           </aside>
         </div>
       </div>
@@ -183,7 +244,7 @@ export default function BlogPostPage({ params }) {
       </section>
 
       {/* FAQ */}
-      <FaqWithGuide title={`${post.title}: FAQs`} intro="Quick answers to the questions readers ask most about this topic." faqs={faqs.map(([q, a]) => ({ q, a }))} />
+      <FaqWithGuide title={`${post.title}: FAQs`} intro="Quick answers to the questions readers ask most about this topic." faqs={faqs} />
     </div>
   );
 }

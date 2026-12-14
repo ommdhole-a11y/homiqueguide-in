@@ -4,7 +4,7 @@ import BlogHero from "@/components/blog/BlogHero";
 import { FeaturedPost, PostCard, byNewest } from "@/components/blog/PostCard";
 import RelatedContent from "@/components/related/RelatedContent";
 import Reveal from "@/components/home/Reveal";
-import { getAllPosts } from "@/data/blog";
+import { getPosts } from "@/lib/blog";
 import { SITE_URL } from "@/lib/site";
 
 const title = "Real Estate News & Insights: Market Trends, RERA & Home Loans";
@@ -25,8 +25,10 @@ const GROUPS = [
   { title: "Home loans & finance", intro: "Interest rates, EMIs, eligibility and smart ways to pay less.", cats: ["home-loans", "home-loan-finance"], icon: Landmark },
 ];
 
-export default function NewsInsightsPage() {
-  const posts = byNewest(getAllPosts());
+export const revalidate = 60;
+
+export default async function NewsInsightsPage() {
+  const posts = byNewest(await getPosts());
   const insightCats = GROUPS.flatMap((g) => g.cats);
   const latest = posts.find((p) => insightCats.includes(p.category)) || posts[0];
 

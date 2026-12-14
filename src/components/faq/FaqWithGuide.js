@@ -94,17 +94,22 @@ export default function FaqWithGuide({ faqs = [], eyebrow = "FAQ", title = "Freq
         .faq-dots i:nth-child(2) { animation-delay: .15s; }
         .faq-dots i:nth-child(3) { animation-delay: .3s; }
         .faq-hello { overflow: hidden; max-height: 0; opacity: 0; animation: faqShow .45s ease-out 1.7s forwards; }
-        .faq-wave { transform-origin: 152px 150px; animation: faqWave 2.4s ease-in-out 1s infinite; }
-        .faq-blink { transform-origin: center 104px; animation: faqBlink 4s infinite; }
+        .faq-sway { transform-origin: 120px 290px; animation: faqSway 5s ease-in-out infinite; }
+        .faq-tilt { transform-origin: 120px 130px; animation: faqTilt 6s ease-in-out infinite; }
+        .faq-blink { transform-origin: 120px 99px; animation: faqBlink 4.5s infinite; }
+        .faq-lock { transform-origin: 120px 88px; animation: faqTilt 4s ease-in-out infinite reverse; }
+        .faq-twinkle { transform-box: fill-box; transform-origin: center; animation: faqTwinkle 2.2s ease-in-out infinite; }
         .faq-float { animation: floaty 6s ease-in-out infinite; }
         @keyframes faqPop { from { opacity: 0; transform: translateY(10px) scale(.8); } to { opacity: 1; transform: none; } }
         @keyframes faqDot { 0%,100% { transform: translateY(0); opacity: .5; } 50% { transform: translateY(-4px); opacity: 1; } }
         @keyframes faqHide { to { max-height: 0; opacity: 0; padding: 0; } }
         @keyframes faqShow { to { max-height: 80px; opacity: 1; } }
-        @keyframes faqWave { 0%,60%,100% { transform: rotate(0); } 10%,30%,50% { transform: rotate(-14deg); } 20%,40% { transform: rotate(8deg); } }
+        @keyframes faqSway { 0%,100% { transform: rotate(0); } 50% { transform: rotate(1.2deg); } }
+        @keyframes faqTilt { 0%,100% { transform: rotate(0); } 30% { transform: rotate(-3deg); } 60% { transform: rotate(2deg); } }
+        @keyframes faqTwinkle { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.6); opacity: .5; } }
         @keyframes faqBlink { 0%,92%,100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
         @media (prefers-reduced-motion: reduce) {
-          .faq-bubble,.faq-dots i,.faq-wave,.faq-blink,.faq-float { animation: none; }
+          .faq-bubble,.faq-dots i,.faq-sway,.faq-tilt,.faq-lock,.faq-twinkle,.faq-blink,.faq-float { animation: none; }
           .faq-dots { display: none; }
           .faq-hello { max-height: none; opacity: 1; animation: none; }
         }
@@ -113,51 +118,69 @@ export default function FaqWithGuide({ faqs = [], eyebrow = "FAQ", title = "Freq
   );
 }
 
-// Original flat illustration: a friendly support guide with a headset, waving.
+// Original illustration in a soft anime style: a friendly guide in a blue shirt
+// and black skirt, hands clasped. She sways gently, blinks and tilts her head.
 function HelperGirl() {
   return (
-    <svg viewBox="0 0 240 250" className="faq-float relative mx-auto -mt-2 h-60 w-auto" role="img" aria-label="Friendly HomiqueGuide helper waving">
-      <ellipse cx="120" cy="238" rx="70" ry="8" fill="#6633EC" opacity=".12" />
-      {/* hair back */}
-      <path d="M72 92c0-34 22-56 50-56s50 22 50 56v58c0 10-8 16-16 16H88c-9 0-16-6-16-16Z" fill="#1B1466" />
-      {/* body */}
-      <path d="M58 240c0-42 26-70 62-70s62 28 62 70Z" fill="#6633EC" />
-      <path d="M100 172h40l-6 22h-28Z" fill="#F1EBFE" />
-      <path d="M120 186l-10 54h20Z" fill="#372BD8" />
-      {/* left arm */}
-      <path d="M70 196c-12 10-16 28-14 44h18c0-12 2-22 8-30Z" fill="#5524D9" />
-      {/* waving right arm */}
-      <g className="faq-wave">
-        <path d="M168 196c10-12 12-30 6-46l-14 4c4 12 2 24-6 32Z" fill="#5524D9" />
-        <circle cx="168" cy="146" r="11" fill="#F6C9A8" />
-        <path d="M160 140v-12M166 137v-14M172 137v-13M177 141v-9" stroke="#F6C9A8" strokeWidth="5" strokeLinecap="round" />
+    <svg viewBox="0 0 240 300" className="faq-float relative mx-auto -mt-1 h-72 w-auto" role="img" aria-label="Friendly HomiqueGuide helper">
+      <defs>
+        <linearGradient id="hg-hair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8A5232" /><stop offset="1" stopColor="#5E3420" /></linearGradient>
+        <linearGradient id="hg-shirt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#C7D8F5" /><stop offset="1" stopColor="#9FB9E6" /></linearGradient>
+        <radialGradient id="hg-iris" cx=".5" cy=".6" r=".6"><stop offset="0" stopColor="#6FA0E8" /><stop offset="1" stopColor="#2C5AB0" /></radialGradient>
+      </defs>
+      <ellipse cx="120" cy="292" rx="62" ry="6" fill="#6633EC" opacity=".12" />
+      <g className="faq-sway">
+        {/* hair behind */}
+        <path d="M66 92c0-40 24-64 54-64s54 24 54 64c0 30 4 52 10 66-14 6-30 4-40-2H96c-10 6-26 8-40 2 6-14 10-36 10-66Z" fill="url(#hg-hair)" />
+        {/* skirt */}
+        <path d="M84 206h72l12 88H72Z" fill="#1F2433" />
+        <path d="M84 206h72v10H84Z" fill="#2B3245" />
+        {/* shirt body */}
+        <path d="M76 156c8-8 24-12 44-12s36 4 44 12l2 58H74Z" fill="url(#hg-shirt)" />
+        <path d="M108 146l12 26 12-26" fill="#F8D9C4" />
+        <path d="M104 146l16 30-10 4-12-28Z M136 146l-16 30 10 4 12-28Z" fill="#DDE8FA" />
+        <path d="M120 176v34" stroke="#8EA8D8" strokeWidth="1.5" />
+        <circle cx="120" cy="186" r="1.6" fill="#8EA8D8" /><circle cx="120" cy="199" r="1.6" fill="#8EA8D8" />
+        {/* sleeves and forearms to clasped hands */}
+        <path d="M76 156c-8 6-12 22-12 44l14 6c0-14 2-26 8-34Z" fill="url(#hg-shirt)" />
+        <path d="M164 156c8 6 12 22 12 44l-14 6c0-14-2-26-8-34Z" fill="url(#hg-shirt)" />
+        <path d="M63 198l16 7-2 8-16-6Z M177 198l-16 7 2 8 16-6Z" fill="#DDE8FA" />
+        <path d="M66 210c6 14 20 24 40 28l2-10c-14-4-26-12-30-22Z" fill="#F8D9C4" />
+        <path d="M174 210c-6 14-20 24-40 28l-2-10c14-4 26-12 30-22Z" fill="#F8D9C4" />
+        <ellipse cx="120" cy="234" rx="16" ry="10" fill="#F3CBB2" />
+        <path d="M110 230q10 6 20 0" stroke="#E0A98B" strokeWidth="1.5" fill="none" strokeLinecap="round" />
+        {/* neck */}
+        <path d="M110 128h20v20c-6 4-14 4-20 0Z" fill="#EFC3A6" />
+        {/* head */}
+        <g className="faq-tilt">
+          <path d="M84 92c0-26 16-44 36-44s36 18 36 44c0 24-14 42-36 42S84 116 84 92Z" fill="#F8D9C4" />
+          {/* eyes */}
+          <g className="faq-blink">
+            <ellipse cx="104" cy="98" rx="9" ry="10.5" fill="#fff" />
+            <ellipse cx="136" cy="98" rx="9" ry="10.5" fill="#fff" />
+            <ellipse cx="105" cy="100" rx="7" ry="8.5" fill="url(#hg-iris)" />
+            <ellipse cx="135" cy="100" rx="7" ry="8.5" fill="url(#hg-iris)" />
+            <ellipse cx="105" cy="101" rx="3.4" ry="4.2" fill="#13213F" />
+            <ellipse cx="135" cy="101" rx="3.4" ry="4.2" fill="#13213F" />
+            <circle cx="107.5" cy="96.5" r="2.4" fill="#fff" /><circle cx="137.5" cy="96.5" r="2.4" fill="#fff" />
+            <circle cx="103" cy="104" r="1.1" fill="#fff" /><circle cx="133" cy="104" r="1.1" fill="#fff" />
+          </g>
+          <path d="M94 90q10-8 20-2M126 88q10-6 20 2" stroke="#2A1A14" strokeWidth="2.6" fill="none" strokeLinecap="round" />
+          <path d="M96 79q8-4 15-1M129 78q7-3 15 1" stroke="#6B3F26" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+          <path d="M120 106l-1.5 6h3" stroke="#E2A98C" strokeWidth="1.4" fill="none" strokeLinecap="round" />
+          <ellipse cx="96" cy="112" rx="6" ry="3.5" fill="#F7A6A0" opacity=".55" />
+          <ellipse cx="144" cy="112" rx="6" ry="3.5" fill="#F7A6A0" opacity=".55" />
+          <path d="M113 119q7 6 14 0" stroke="#C9614F" strokeWidth="2.2" fill="#E98C7F" strokeLinecap="round" />
+          {/* fringe and side hair */}
+          <path d="M82 94c-2-34 18-52 40-52 24 0 40 18 38 48-6-10-12-18-20-22-2 8-8 14-16 16 2-6 2-12 0-16-8 10-22 18-42 26Z" fill="url(#hg-hair)" />
+          <path d="M84 88c-6 18-6 40 2 58 4-14 6-30 4-46Z" fill="url(#hg-hair)" className="faq-lock" />
+          <path d="M156 88c6 18 6 40-2 58-4-14-6-30-4-46Z" fill="url(#hg-hair)" className="faq-lock" />
+          <path d="M100 52q16-8 36 0" stroke="#A86A45" strokeWidth="3" fill="none" strokeLinecap="round" opacity=".7" />
+        </g>
       </g>
-      {/* neck + face */}
-      <rect x="110" y="140" width="20" height="24" rx="8" fill="#EDB592" />
-      <ellipse cx="120" cy="108" rx="36" ry="40" fill="#F6C9A8" />
-      {/* fringe */}
-      <path d="M84 100c4-30 22-44 40-44 20 0 34 14 36 40-14-2-30-12-38-24-6 14-20 24-38 28Z" fill="#1B1466" />
-      {/* eyes */}
-      <g className="faq-blink">
-        <ellipse cx="106" cy="104" rx="4" ry="5" fill="#0F172A" />
-        <ellipse cx="134" cy="104" rx="4" ry="5" fill="#0F172A" />
-        <circle cx="107.5" cy="102" r="1.3" fill="#fff" />
-        <circle cx="135.5" cy="102" r="1.3" fill="#fff" />
-      </g>
-      <path d="M100 94q6-4 12 0M128 94q6-4 12 0" stroke="#1B1466" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-      {/* cheeks + smile */}
-      <circle cx="98" cy="118" r="6" fill="#F59E8B" opacity=".45" />
-      <circle cx="142" cy="118" r="6" fill="#F59E8B" opacity=".45" />
-      <path d="M110 122q10 10 20 0" stroke="#B4533A" strokeWidth="3" fill="none" strokeLinecap="round" />
-      {/* headset */}
-      <path d="M82 108c0-26 17-44 38-44s38 18 38 44" stroke="#0F172A" strokeWidth="5" fill="none" strokeLinecap="round" />
-      <rect x="76" y="100" width="12" height="20" rx="6" fill="#372BD8" />
-      <rect x="152" y="100" width="12" height="20" rx="6" fill="#372BD8" />
-      <path d="M82 120c2 14 12 20 24 20" stroke="#0F172A" strokeWidth="3" fill="none" strokeLinecap="round" />
-      <circle cx="108" cy="140" r="4" fill="#0F172A" />
       {/* sparkles */}
-      <path d="M200 70l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#F59E0B" />
-      <path d="M36 120l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="#6633EC" opacity=".6" />
+      <path d="M206 64l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#F59E0B" className="faq-twinkle" />
+      <path d="M30 128l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="#6633EC" opacity=".6" className="faq-twinkle" />
     </svg>
   );
 }
