@@ -24,11 +24,18 @@ export const formatDate = (d) => (d ? new Date(d).toLocaleDateString("en-IN", { 
 export const byNewest = (list) => [...list].sort((a, b) => String(b.date).localeCompare(String(a.date)));
 
 // Cover: the post's own photo when it has one, otherwise a branded cover for its category.
-export function PostCover({ post, big = false }) {
+export function PostCover({ post, big = false, mini = false }) {
   const s = style(post.category);
   const Icon = s.icon;
   if (post.image) {
     return <img src={post.image} alt={post.imageAlt || post.title} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />;
+  }
+  if (mini) {
+    return (
+      <div className={`flex h-full w-full items-center justify-center bg-gradient-to-br ${s.from} ${s.to} text-white`}>
+        <Icon className="h-6 w-6 opacity-90" />
+      </div>
+    );
   }
   return (
     <div className={`relative flex h-full w-full flex-col justify-between overflow-hidden bg-gradient-to-br ${s.from} ${s.to} p-5 text-white`}>

@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { ArrowRight, BookOpen, Building2, MapPin, Calculator } from "lucide-react";
+import { ArrowRight, BookOpen, Building2, MapPin } from "lucide-react";
 import AutoSlider from "./AutoSlider";
+import CalculatorLinks from "./CalculatorLinks";
 import { createSiteApi, imageSmall, imageSrcSet } from "@/lib/api";
 import { shortInr } from "@/lib/utils";
 import { getAllPosts, blogCategories } from "@/data/blog";
-import { calculators } from "@/data/calculators";
 
 const api = createSiteApi("India");
 
@@ -28,7 +28,6 @@ export default async function RelatedContent({ purpose = "all", blog = [], curre
   const posts = [...all.filter((p) => blog.includes(p.category)), ...all.filter((p) => !blog.includes(p.category))].slice(0, 8);
   const catName = (slug) => blogCategories.find((c) => c.slug === slug)?.name || "Guide";
   const tab = purpose === "rent" ? "rent" : purpose === "buy" ? "buy" : "";
-  const others = calculators.filter((c) => c.slug !== current);
 
   const head = (eyebrow, title, href, linkText) => (
     <div className="mb-6 flex items-end justify-between gap-4">
@@ -113,20 +112,7 @@ export default async function RelatedContent({ purpose = "all", blog = [], curre
         </section>
       )}
 
-      {others.length > 0 && (
-        <nav aria-label="More calculators" className="mx-auto max-w-6xl">
-          <h2 className="text-lg font-bold text-heading">More property calculators</h2>
-          <ul className="mt-4 flex flex-wrap gap-2">
-            {others.map((c) => (
-              <li key={c.slug}>
-                <Link href={`/calculators/${c.slug}`} className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-heading transition hover:border-primary hover:text-primary">
-                  <Calculator className="h-4 w-4 text-primary" /> {c.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
+      <CalculatorLinks current={current} />
     </div>
   );
 }
