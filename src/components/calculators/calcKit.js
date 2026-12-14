@@ -54,7 +54,7 @@ export function Chip({ active, onClick, children }) {
   );
 }
 
-export function NumberInput({ id, label, value, onChange, helper, chips }) {
+export function NumberInput({ id, label, value, onChange, helper, chips, placeholder = "0" }) {
   return (
     <div>
       <label htmlFor={id} className="mb-2 block text-sm font-semibold text-heading">
@@ -67,7 +67,8 @@ export function NumberInput({ id, label, value, onChange, helper, chips }) {
           type="number"
           inputMode="numeric"
           min="0"
-          value={value}
+          value={value || ""}
+          placeholder={placeholder}
           onChange={(e) => onChange(Math.max(0, Number(e.target.value) || 0))}
           className="w-full bg-transparent py-3 pl-2 text-base font-bold text-heading outline-none"
         />

@@ -96,7 +96,8 @@ const faqs = [
 function HomeLoanPage() {
   const searchParams = useSearchParams();
 
-  const [price, setPrice] = useState(6000000);
+  // No made-up price: empty until the visitor types, or filled from a listing.
+  const [price, setPrice] = useState(0);
   const [downPct, setDownPct] = useState(20);
   const [rate, setRate] = useState(8.5);
   const [years, setYears] = useState(20);
@@ -221,7 +222,8 @@ function HomeLoanPage() {
                   label="Property price"
                   value={price}
                   onChange={setPrice}
-                  helper={price ? `${lakh(price)} · agreement value of the home` : undefined}
+                  placeholder="e.g. 6000000"
+                  helper={price ? `${lakh(price)} · agreement value of the home` : "Enter the price, or tap a quick amount"}
                   chips={[3000000, 5000000, 7500000, 10000000].map((v) => (
                     <Chip key={v} active={price === v} onClick={() => setPrice(v)}>
                       {lakh(v)}
@@ -261,6 +263,7 @@ function HomeLoanPage() {
                     <div className="relative flex items-start justify-between gap-3">
                       <div>
                         <p className="text-sm font-medium text-white/85">Monthly EMI</p>
+                        {!price && <p className="mt-1 text-xs text-white/75">Enter the property price to see your EMI.</p>}
                         <Money value={emi} className="mt-2 block text-3xl font-extrabold tracking-tight sm:text-[40px]" />
                         <p className="mt-1 text-xs text-white/75">for {years * 12} months at {rate}% a year</p>
                       </div>

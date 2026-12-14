@@ -55,8 +55,9 @@ const checks = [
 function RentCostPage() {
   const searchParams = useSearchParams();
 
-  const [rent, setRent] = useState(20000);
-  const [deposit, setDeposit] = useState(40000);
+  // No made-up numbers: empty until the visitor types, or filled from a listing.
+  const [rent, setRent] = useState(0);
+  const [deposit, setDeposit] = useState(0);
   const [maintenance, setMaintenance] = useState(0);
   const [brokerage, setBrokerage] = useState(0);
   const [months, setMonths] = useState(11);
@@ -69,11 +70,11 @@ function RentCostPage() {
     const urlDeposit = Number(searchParams.get("deposit"));
     const urlMaintenance = Number(searchParams.get("maintenance"));
     const hasRent = searchParams.has("rent") && Number.isFinite(urlRent) && urlRent > 0;
-    const initialRent = hasRent ? urlRent : 20000;
     setFromListing(hasRent);
-    setRent(initialRent);
-    setDeposit(searchParams.has("deposit") && Number.isFinite(urlDeposit) && urlDeposit >= 0 ? urlDeposit : initialRent * 2);
-    setMaintenance(searchParams.has("maintenance") && Number.isFinite(urlMaintenance) && urlMaintenance >= 0 ? urlMaintenance : 0);
+    if (!hasRent) return;
+    setRent(urlRent);
+    setDeposit(Number.isFinite(urlDeposit) && urlDeposit >= 0 ? urlDeposit : 0);
+    setMaintenance(Number.isFinite(urlMaintenance) && urlMaintenance >= 0 ? urlMaintenance : 0);
   }, [searchParams]);
 
   const monthlyCost = rent + maintenance;
@@ -180,7 +181,7 @@ function RentCostPage() {
 
                 <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-muted">Every month</h3>
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                  <NumberInput id="rc-rent" label="Monthly Rent" value={rent} onChange={setRent} />
+                  <NumberInput id="rc-rent" label="Monthly Rent" value={rent} onChange={setRent} placeholder="e.g. 25000" />
                   <NumberInput id="rc-maint" label="Monthly Maintenance" value={maintenance} onChange={setMaintenance} helper="Enter 0 if it is included in rent" />
                 </div>
 
@@ -239,6 +240,7 @@ function RentCostPage() {
                     <div className="relative flex items-start justify-between gap-3">
                       <div>
                         <p className="text-sm font-medium text-white/85">Money Needed to Move In</p>
+                        {!rent && <p className="mt-1 text-xs text-white/75">Enter the monthly rent to see your costs.</p>}
                         <Money value={moveInCost} className="mt-2 block text-3xl font-extrabold tracking-tight sm:text-[40px]" />
                       </div>
                       <div className="rounded-xl bg-white/15 p-3 backdrop-blur">
