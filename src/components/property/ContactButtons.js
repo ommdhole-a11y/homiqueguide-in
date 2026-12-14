@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { Phone, MessageSquareText, X, Loader2, ShieldCheck, UserRound, CalendarCheck } from "lucide-react";
 import EnquiryForm from "@/components/property/EnquiryForm";
 import { siteFetch } from "@/lib/account";
+import { trackEvent } from "@/lib/analytics";
 
 // WhatsApp's own green, used only for the WhatsApp button.
 const WA = "bg-[#25D366] hover:bg-[#1ebe5a] text-white";
@@ -65,6 +66,7 @@ export default function ContactButtons({ region, slug, title, price, size, place
   }, []);
 
   const go = (channel, c) => {
+    trackEvent(channel === "call" ? "contact_call" : "contact_whatsapp", { property_slug: slug });
     if (channel === "call") {
       window.location.href = `tel:${c.phone}`;
       return;

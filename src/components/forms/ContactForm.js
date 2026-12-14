@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Button from "@/components/ui/Button";
 import { createSiteApi } from "@/lib/api";
+import { trackEvent } from "@/lib/analytics";
 
 const api = createSiteApi("India");
 
@@ -26,6 +27,7 @@ export default function ContactForm() {
         message: form.get("message"),
         source: "contact",
       });
+      trackEvent("generate_lead", { lead_source: "contact_form" });
       setSubmitted(true);
     } catch (err) {
       setError(err.message || "Something went wrong. Please try again.");

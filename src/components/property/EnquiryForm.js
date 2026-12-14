@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { siteFetch } from "@/lib/account";
+import { trackEvent } from "@/lib/analytics";
 
 const input = "w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-heading outline-none focus:border-primary focus:ring-2 focus:ring-primary/20";
 
@@ -32,6 +33,7 @@ export default function EnquiryForm({ region, slug, ownerListing, hideTitle = fa
     setFields({});
     try {
       const r = await siteFetch(`/public/${region}/properties/${slug}/enquiry`, { method: "POST", body: f });
+      trackEvent("generate_lead", { lead_source: "property_enquiry", property_slug: slug, site_visit: !!f.wantsVisit });
       setDone(r.message);
       try {
         localStorage.setItem(VISITOR_KEY, JSON.stringify({ name: f.name, phone: f.phone }));
