@@ -12,7 +12,7 @@ const api = createSiteApi("India");
 // live listings and guides as auto sliders, plus links to the other calculators,
 // so every page links onward and is linked back (no orphan pages).
 //   <RelatedContent purpose="rent" blog={["renting"]} current="rent-cost" />
-export default async function RelatedContent({ purpose = "all", blog = [], current = "" }) {
+export default async function RelatedContent({ purpose = "all", blog = [], current = "", showBlog = true }) {
   let listings = [];
   try {
     const res = await api.getProperties();
@@ -82,7 +82,7 @@ export default async function RelatedContent({ purpose = "all", blog = [], curre
         </section>
       )}
 
-      {posts.length > 0 && (
+      {showBlog && posts.length > 0 && (
         <section className="mx-auto max-w-6xl">
           {head("From our blog", "Guides to help you decide", "/blog", "Read all guides")}
           <AutoSlider label="Blog guides" interval={4800}>

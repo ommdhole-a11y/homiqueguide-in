@@ -1,57 +1,79 @@
 import Link from "next/link";
-import PageHero from "@/components/ui/PageHero";
+import { ArrowRight, Calculator } from "lucide-react";
+import BlogHero from "@/components/blog/BlogHero";
+import BlogExplorer from "@/components/blog/BlogExplorer";
+import { FeaturedPost, byNewest } from "@/components/blog/PostCard";
+import RelatedContent from "@/components/related/RelatedContent";
+import Reveal from "@/components/home/Reveal";
 import { blogCategories, getAllPosts } from "@/data/blog";
+import { SITE_URL } from "@/lib/site";
+
+const title = "Real Estate Blog: Guides on Buying, Renting & Home Loans";
+const description =
+  "Simple, practical guides for Indian home buyers, tenants, sellers and investors: home loans, RERA, stamp duty, renting and market trends.";
 
 export const metadata = {
-  title: "Blog",
-  description:
-    "Expert articles on buying, selling, renting, home loans, RERA, and Indian real estate investment.",
+  title,
+  description,
+  alternates: { canonical: `${SITE_URL}/blog` },
+  openGraph: { title, description, url: `${SITE_URL}/blog`, type: "website" },
 };
 
 export default function BlogPage() {
-  const posts = getAllPosts();
+  const posts = byNewest(getAllPosts());
+  const [latest] = posts;
+  const count = (slug) => posts.filter((p) => p.category === slug).length;
 
   return (
-    <>
-      <PageHero
-        title="Blog"
-        subtitle="Expert insights for Indian home buyers, sellers, and investors."
-        compact
-      />
-      <section className="py-12 md:py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-10 flex flex-wrap gap-2">
-            {blogCategories.map((cat) => (
-              <Link
-                key={cat.slug}
-                href={`/blog/${cat.slug}`}
-                className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-medium text-body transition-colors hover:border-primary hover:text-primary"
-              >
-                {cat.name}
-              </Link>
-            ))}
-          </div>
+    <div className="w-full overflow-x-clip bg-white">
+      <BlogHero crumb="Blog" eyebrow="HOMIQUEGUIDE BLOG" title="Property guides that make" highlight="big decisions simple">
+        Clear, practical advice on buying, renting, selling and financing a home in India. No jargon, just what you need to know.
+      </BlogHero>
 
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {posts.map((post) => (
-              <Link
-                key={post.slug}
-                href={`/blog/${post.category}/${post.slug}`}
-                className="rounded-xl border border-slate-100 bg-white p-6 shadow-sm transition-shadow hover:shadow-md"
-              >
-                <p className="text-xs font-medium uppercase tracking-wider text-primary">
-                  {post.category.replace(/-/g, " ")}
-                </p>
-                <h2 className="mt-2 font-semibold text-heading">{post.title}</h2>
-                <p className="mt-2 text-sm text-body line-clamp-3">{post.excerpt}</p>
-                <p className="mt-4 text-xs text-muted">
-                  {post.date} · {post.author}
-                </p>
-              </Link>
-            ))}
-          </div>
+      <section className="relative -mt-6 px-4 sm:px-6">
+        <div className="mx-auto max-w-6xl">{latest && <FeaturedPost post={latest} />}</div>
+      </section>
+
+      <section className="px-4 py-14 sm:px-6 sm:py-16">
+        <div className="mx-auto max-w-6xl">
+          <Reveal className="mb-8">
+            <span className="text-xs font-bold uppercase tracking-[0.18em] text-primary">All guides</span>
+            <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-heading sm:text-3xl">Find the answer you need</h2>
+          </Reveal>
+          <BlogExplorer posts={posts} categories={blogCategories} />
         </div>
       </section>
-    </>
+
+      <section className="bg-slate-50 px-4 py-14 sm:px-6 sm:py-16">
+        <div className="mx-auto max-w-6xl">
+          <h2 className="text-2xl font-extrabold tracking-tight text-heading">Browse by topic</h2>
+          <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {blogCategories.map((c) => (
+              <li key={c.slug}>
+                <Link href={`/blog/${c.slug}`} className="group flex items-center justify-between rounded-2xl border border-slate-100 bg-white p-4 transition hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5">
+                  <span>
+                    <span className="block text-sm font-bold text-heading group-hover:text-primary">{c.name}</span>
+                    <span className="text-xs text-muted">{count(c.slug)} {count(c.slug) === 1 ? "guide" : "guides"}</span>
+                  </span>
+                  <ArrowRight className="h-4 w-4 text-primary transition group-hover:translate-x-1" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Link href="/calculators" className="mt-8 flex flex-col gap-4 rounded-3xl bg-gradient-to-r from-brand-deep via-primary to-secondary p-6 text-white transition hover:-translate-y-0.5 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+            <span className="flex items-center gap-4">
+              <span className="rounded-2xl bg-white/15 p-3"><Calculator className="h-6 w-6" /></span>
+              <span>
+                <span className="block text-lg font-extrabold">Put the numbers to work</span>
+                <span className="text-sm text-white/80">EMI, rent cost, stamp duty and more: free property calculators.</span>
+              </span>
+            </span>
+            <span className="inline-flex w-fit items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-primary">Open calculators <ArrowRight className="h-4 w-4" /></span>
+          </Link>
+        </div>
+      </section>
+
+      <RelatedContent showBlog={false} />
+    </div>
   );
 }
