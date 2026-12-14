@@ -159,6 +159,8 @@ export default async function PropertyDetailPage({ params }) {
   const perSqft = !isRent && !isProject && property.price && area && unit === "sq.ft" ? Math.round(property.price / area) : 0;
   // EMI estimate: 80% loan, 8.5% a year, 20 years. Shown with those terms.
   const emiValue = !isRent && property.price ? emi(property.price * 0.8, 8.5, 20) : 0;
+  // Sale listings and projects open the home loan calculator with the price filled in.
+  const emiCalcUrl = `/calculators/home-loan-emi?price=${property.price || ""}`;
   // Rentals open the rent cost calculator with this listing's figures filled in.
   const rentCalcUrl = `/calculators/rent-cost?${new URLSearchParams({ rent: String(property.price || 0), deposit: String(property.deposit || 0), maintenance: String(property.maintenance || 0) })}`;
 
@@ -260,7 +262,7 @@ export default async function PropertyDetailPage({ params }) {
       </div>
 
       {emiValue > 0 && (
-        <Link href="/calculators/home-loan-emi" className="group mt-3 flex items-center gap-3 rounded-2xl border border-slate-100 p-3.5 transition hover:border-primary/30 hover:shadow-sm">
+        <Link href={emiCalcUrl} className="group mt-3 flex items-center gap-3 rounded-2xl border border-slate-100 p-3.5 transition hover:border-primary/30 hover:shadow-sm">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-light text-primary"><Calculator className="h-5 w-5" /></span>
           <span className="min-w-0 flex-1">
             <span className="block text-[11px] font-bold uppercase tracking-wider text-muted">EMI starts at</span>
@@ -397,13 +399,25 @@ export default async function PropertyDetailPage({ params }) {
                     </div>
                   ) : null}
                   {emiValue > 0 && (
-                    <Link href="/calculators/home-loan-emi" className="flex items-center gap-3 rounded-2xl bg-slate-50 p-4 transition hover:bg-primary-light">
+                    <Link href={emiCalcUrl} className="flex items-center gap-3 rounded-2xl bg-slate-50 p-4 transition hover:bg-primary-light">
                       <Calculator className="h-5 w-5 text-primary" />
                       <div className="flex-1"><p className="text-xs text-muted">Estimated EMI</p><p className="font-bold text-heading">{formatCurrency(emiValue)} / month</p></div>
                       <ArrowRight className="h-4 w-4 text-primary" />
                     </Link>
                   )}
                 </div>
+                {!isRent && property.price > 0 && (
+                  <div className="mt-4">
+                    <Link href={emiCalcUrl} className="group flex items-center gap-3 rounded-2xl bg-primary p-4 text-white shadow-md shadow-primary/20 transition hover:bg-primary-hover">
+                      <Calculator className="h-6 w-6 shrink-0" />
+                      <span className="flex-1">
+                        <span className="block font-bold">Calculate EMI and total buying cost</span>
+                        <span className="block text-xs text-white/80">EMI, down payment, stamp duty and cash needed upfront</span>
+                      </span>
+                      <ArrowRight className="h-5 w-5 transition group-hover:translate-x-0.5" />
+                    </Link>
+                  </div>
+                )}
                 {isRent && property.price > 0 && (
                   <div className="mt-4">
                     <Link href={rentCalcUrl} className="group flex items-center gap-3 rounded-2xl bg-primary p-4 text-white shadow-md shadow-primary/20 transition hover:bg-primary-hover">

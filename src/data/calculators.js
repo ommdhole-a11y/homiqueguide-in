@@ -3,10 +3,10 @@ export const calculators = [
     slug: "home-loan-emi",
     name: "Home Loan EMI Calculator",
     description:
-      "Calculate your monthly EMI based on loan amount, interest rate, and tenure.",
-    metaTitle: "Home Loan EMI Calculator",
+      "Calculate your monthly EMI, total interest and the full cost of buying a home, including down payment and stamp duty.",
+    metaTitle: "Home Loan EMI Calculator: EMI, Down Payment & Buying Cost",
     metaDescription:
-      "Free home loan EMI calculator for India. Estimate monthly payments instantly.",
+      "Free home loan EMI calculator for India. Find your monthly EMI, total interest, down payment, stamp duty and the cash you need upfront to buy a house.",
     type: "emi",
   },
   {

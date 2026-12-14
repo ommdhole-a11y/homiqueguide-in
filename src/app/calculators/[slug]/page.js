@@ -6,8 +6,8 @@ import CalculatorWidget from "@/components/calculators/CalculatorWidget";
 import { calculators, getCalculatorBySlug } from "@/data/calculators";
 
 export async function generateStaticParams() {
-  // rent-cost has its own page (app/calculators/rent-cost).
-  return calculators.filter((calc) => calc.slug !== "rent-cost").map((calc) => ({ slug: calc.slug }));
+  // rent-cost and home-loan-emi have their own pages (app/calculators/…).
+  return calculators.filter((calc) => !["rent-cost", "home-loan-emi"].includes(calc.slug)).map((calc) => ({ slug: calc.slug }));
 }
 
 export async function generateMetadata({ params }) {
