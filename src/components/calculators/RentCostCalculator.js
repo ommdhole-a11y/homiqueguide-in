@@ -52,7 +52,7 @@ const checks = [
   { icon: Building2, title: "Confirm Maintenance Charges", detail: "Ask whether society maintenance, water charges, parking and other common expenses are included in rent or billed separately." },
 ];
 
-function RentCostPage() {
+function RentCostPage({ related }) {
   const searchParams = useSearchParams();
 
   // No made-up numbers: empty until the visitor types, or filled from a listing.
@@ -543,6 +543,9 @@ function RentCostPage() {
         </div>
       </section>
 
+      {/* Related listings and guides (server-rendered), above the FAQ */}
+      {related}
+
       {/* SECTION 7: FAQ */}
       <section className="bg-slate-50 px-4 py-16 sm:px-6 sm:py-20">
         <div className="mx-auto max-w-4xl">
@@ -595,10 +598,10 @@ function RentCostPage() {
 }
 
 // The page is pre-built; reading ?rent= from the address needs a Suspense boundary.
-export default function RentCostCalculator() {
+export default function RentCostCalculator({ related }) {
   return (
     <Suspense fallback={<div className="mx-auto my-16 h-96 max-w-6xl animate-pulse rounded-3xl bg-slate-50" />}>
-      <RentCostPage />
+      <RentCostPage related={related} />
     </Suspense>
   );
 }

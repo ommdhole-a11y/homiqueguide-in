@@ -93,7 +93,7 @@ const faqs = [
   },
 ];
 
-function HomeLoanPage() {
+function HomeLoanPage({ related }) {
   const searchParams = useSearchParams();
 
   // No made-up price: empty until the visitor types, or filled from a listing.
@@ -483,6 +483,9 @@ function HomeLoanPage() {
         </div>
       </section>
 
+      {/* Related listings and guides (server-rendered), above the FAQ */}
+      {related}
+
       {/* FAQ */}
       <section className="px-4 py-16 sm:px-6 sm:py-20">
         <div className="mx-auto max-w-4xl">
@@ -524,10 +527,10 @@ function HomeLoanPage() {
 }
 
 // The page is pre-built; reading ?price= from the address needs a Suspense boundary.
-export default function HomeLoanCalculator() {
+export default function HomeLoanCalculator({ related }) {
   return (
     <Suspense fallback={<div className="mx-auto my-16 h-96 max-w-6xl animate-pulse rounded-3xl bg-slate-50" />}>
-      <HomeLoanPage />
+      <HomeLoanPage related={related} />
     </Suspense>
   );
 }

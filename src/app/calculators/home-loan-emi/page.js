@@ -1,6 +1,7 @@
 import HomeLoanCalculator from "@/components/calculators/HomeLoanCalculator";
 import { getCalculatorBySlug } from "@/data/calculators";
 import { SITE_URL } from "@/lib/site";
+import RelatedContent from "@/components/related/RelatedContent";
 
 // Its own full page (heading, guide content, FAQ). Sale listings link here with ?price=.
 // Structured data (schema) will come from the site-wide dynamic schema system.
@@ -15,5 +16,5 @@ export const metadata = {
 };
 
 export default function HomeLoanEmiPage() {
-  return <HomeLoanCalculator />;
+  return <HomeLoanCalculator related={<RelatedContent purpose="buy" blog={["home-loans", "home-loan-finance", "buying"]} current="home-loan-emi" />} />;
 }
