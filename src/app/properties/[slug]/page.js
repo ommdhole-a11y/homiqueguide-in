@@ -253,6 +253,11 @@ export default async function PropertyDetailPage({ params }) {
         ) : null}
       </div>
 
+      {/* Call, WhatsApp and enquiry sit right under the price so they stay on screen. */}
+      <div className="mt-4">
+        <ContactButtons {...contactProps} variant="inline" />
+      </div>
+
       {emiValue > 0 && (
         <Link href="/calculators/home-loan-emi" className="group mt-3 flex items-center gap-3 rounded-2xl border border-slate-100 p-3.5 transition hover:border-primary/30 hover:shadow-sm">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-light text-primary"><Calculator className="h-5 w-5" /></span>
@@ -285,9 +290,6 @@ export default async function PropertyDetailPage({ params }) {
         </div>
       )}
 
-      <div className="mt-4">
-        <ContactButtons {...contactProps} variant="inline" />
-      </div>
     </div>
   );
 
