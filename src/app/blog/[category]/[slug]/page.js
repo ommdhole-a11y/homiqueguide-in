@@ -56,7 +56,11 @@ export default async function BlogPostPage({ params }) {
   const all = byNewest(await getPosts());
   const others = all.filter((p) => p.slug !== post.slug);
   const sameTopic = others.filter((p) => p.category === post.category);
-  const sidebarPosts = [...sameTopic, ...others.filter((p) => p.category !== post.category)].slice(0, 4);
+  // Longer articles get a longer sidebar: about one more property, guide and city
+  // for every 150 words (between 4 and 12 each), so the column fills as the text grows.
+  const perList = Math.min(12, Math.max(4, Math.round((post.words || 0) / 150)));
+  const sidebarPosts = [...sameTopic, ...others.filter((p) => p.category !== post.category)].slice(0, perList);
+  const sidebarCities = cities.slice(0, perList);
   const faqs = post.faqs || [];
 
   // Listings for the sidebar: rentals under renting guides, homes for sale elsewhere.
@@ -65,7 +69,7 @@ export default async function BlogPostPage({ params }) {
     const want = PURPOSE[post.category];
     homes = ((await createSiteApi(REGION).getProperties()).data || [])
       .filter((p) => (want === "rent" ? p.purpose === "rent" : want === "buy" ? p.purpose !== "rent" : true))
-      .slice(0, 3);
+      .slice(0, perList);
   } catch {
     homes = [];
   }
@@ -193,6 +197,30 @@ export default async function BlogPostPage({ params }) {
                 ))}
               </ul>
               <Link href="/blog" className="mt-5 inline-flex items-center gap-1 text-sm font-bold text-primary hover:gap-2">All guides <ArrowRight className="h-4 w-4" /></Link>
+            </Reveal>
+
+            {/* Last block follows the reader down if the article is still longer than the sidebar. */}
+            <Reveal className="rounded-3xl border border-slate-100 bg-white p-5 lg:sticky lg:top-24">
+              <div className="flex items-center justify-between">
+                <p className="text-sm font-extrabold uppercase tracking-wider text-heading">Explore cities</p>
+                <Link href="/cities" className="text-xs font-bold text-primary hover:underline">All cities</Link>
+              </div>
+              <ul className="mt-4 grid grid-cols-2 gap-3">
+                {sidebarCities.map((c) => (
+                  <li key={c.slug}>
+                    <Link href={`/cities/${c.slug}`} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-100 transition duration-300 hover:-translate-y-1 hover:border-primary/25 hover:shadow-lg hover:shadow-primary/10">
+                      <span className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-gradient-to-br from-primary via-secondary to-brand-deep text-white">
+                        <span className="absolute -right-4 -top-4 h-14 w-14 rounded-full bg-white/10 transition duration-500 group-hover:scale-150" />
+                        <MapPin className="h-7 w-7 transition duration-300 group-hover:scale-110" />
+                      </span>
+                      <span className="block p-2.5">
+                        <span className="block text-sm font-bold text-heading group-hover:text-primary">{c.name}</span>
+                        <span className="block truncate text-[11px] text-muted">{c.state}</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </Reveal>
           </aside>
         </div>
