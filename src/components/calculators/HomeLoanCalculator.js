@@ -1,8 +1,7 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import {
   Home,
   Landmark,
@@ -11,7 +10,6 @@ import {
   TrendingUp,
   ArrowRight,
   Info,
-  ChevronDown,
   CheckCircle2,
   Receipt,
   FileText,
@@ -26,6 +24,7 @@ import {
   Lightbulb,
 } from "lucide-react";
 import Reveal from "@/components/home/Reveal";
+import FaqWithGuide from "@/components/faq/FaqWithGuide";
 import { money, Money, Chip, NumberInput, Slider, SectionTitle } from "./calcKit";
 
 // Home loan EMI and home buying cost calculator. Sale listings link here with
@@ -94,7 +93,10 @@ const faqs = [
 ];
 
 function HomeLoanPage({ related }) {
-  const searchParams = useSearchParams();
+  // Read listing figures from the address after load, so the page itself stays
+  // fully pre-rendered (heading and guide text in the HTML for search engines).
+  const [searchParams, setSearchParams] = useState(null);
+  useEffect(() => setSearchParams(new URLSearchParams(window.location.search)), []);
 
   // No made-up price: empty until the visitor types, or filled from a listing.
   const [price, setPrice] = useState(0);
@@ -103,10 +105,10 @@ function HomeLoanPage({ related }) {
   const [years, setYears] = useState(20);
   const [stampPct, setStampPct] = useState(7);
   const [feePct, setFeePct] = useState(0.5);
-  const [openFaq, setOpenFaq] = useState(0);
   const [fromListing, setFromListing] = useState(false);
 
   useEffect(() => {
+    if (!searchParams) return;
     const p = Number(searchParams.get("price"));
     if (searchParams.has("price") && Number.isFinite(p) && p > 0) {
       setPrice(Math.round(p));
@@ -170,7 +172,7 @@ function HomeLoanPage({ related }) {
               EMI + FULL BUYING COST IN ONE PLACE
             </span>
             <h1 className="mt-5 text-3xl font-extrabold leading-[1.12] tracking-tight text-heading text-balance sm:text-5xl lg:text-[56px]">
-              <span className="bg-gradient-to-r from-primary via-secondary to-brand-blue bg-clip-text text-transparent">Home Loan EMI Calculator</span>
+              <span className="bg-gradient-to-r from-primary via-secondary to-brand-blue bg-clip-text text-transparent">Home Loan EMI Calculator</span>{" "}
               <span className="mt-2 block text-2xl font-bold text-heading sm:text-3xl lg:text-4xl">Plan the true cost of buying a home in India</span>
             </h1>
             <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-body sm:text-base">
@@ -487,50 +489,25 @@ function HomeLoanPage({ related }) {
       {related}
 
       {/* FAQ */}
-      <section className="px-4 py-16 sm:px-6 sm:py-20">
-        <div className="mx-auto max-w-4xl">
-          <Reveal className="mb-10">
-            <SectionTitle center eyebrow="Home loan guide" title="Home Loan EMI: Frequently Asked Questions" />
-          </Reveal>
-          <Reveal className="space-y-3">
-            {faqs.map((f, index) => {
-              const open = openFaq === index;
-              return (
-                <div key={f.q} className={`rounded-2xl border bg-white transition ${open ? "border-primary/30 shadow-lg shadow-primary/5" : "border-slate-100"}`}>
-                  <button type="button" onClick={() => setOpenFaq(open ? -1 : index)} aria-expanded={open} aria-controls={`hl-faq-${index}`} className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left sm:px-6">
-                    <h3 className={`text-sm font-semibold leading-6 sm:text-base ${open ? "text-primary" : "text-heading"}`}>{f.q}</h3>
-                    <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition ${open ? "rotate-180 bg-primary text-white" : "bg-primary-light text-primary"}`}>
-                      <ChevronDown size={17} />
-                    </span>
-                  </button>
-                  <div id={`hl-faq-${index}`} className={`grid transition-all duration-300 ease-out ${open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
-                    <div className="overflow-hidden">
-                      <p className="px-5 pb-5 text-sm leading-7 text-body sm:px-6">{f.a}</p>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </Reveal>
-          <div className="mt-8 flex items-start gap-3 rounded-2xl border border-slate-100 bg-slate-50 p-5">
-            <Info size={19} className="mt-0.5 shrink-0 text-primary" />
-            <p className="text-xs leading-6 text-muted">
-              <strong className="text-heading">Disclaimer:</strong> This calculator gives estimates for planning only. Interest rates, fees, stamp duty,
+      <FaqWithGuide
+        eyebrow="Home loan guide"
+        title="Home Loan EMI: Frequently Asked Questions"
+        intro="Straight answers on EMI, down payment, eligibility and tax benefits."
+        faqs={faqs}
+      >
+        <div className="flex items-start gap-3 rounded-2xl border border-slate-100 bg-slate-50 p-5">
+          <Info size={19} className="mt-0.5 shrink-0 text-primary" />
+          <p className="text-xs leading-6 text-muted">
+            <strong className="text-heading">Disclaimer:</strong> This calculator gives estimates for planning only. Interest rates, fees, stamp duty,
               loan eligibility and tax rules vary by lender and state and change over time. Confirm the final figures with your lender and your
               state&apos;s registration department before you pay.
-            </p>
-          </div>
+          </p>
         </div>
-      </section>
+      </FaqWithGuide>
     </div>
   );
 }
 
-// The page is pre-built; reading ?price= from the address needs a Suspense boundary.
 export default function HomeLoanCalculator({ related }) {
-  return (
-    <Suspense fallback={<div className="mx-auto my-16 h-96 max-w-6xl animate-pulse rounded-3xl bg-slate-50" />}>
-      <HomeLoanPage related={related} />
-    </Suspense>
-  );
+  return <HomeLoanPage related={related} />;
 }

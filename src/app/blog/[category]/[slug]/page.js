@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, CalendarDays, ChevronDown, ChevronRight, Clock, HelpCircle, MapPin, PenLine, Sparkles, UserRound } from "lucide-react";
+import { ArrowRight, BadgeCheck, CalendarDays, ChevronRight, Clock, MapPin, PenLine, Sparkles, UserRound } from "lucide-react";
 import { blogPosts, getCategoryBySlug, getPostBySlug } from "@/data/blog";
 import { blogFaqs } from "@/data/blogFaqs";
 import { cities } from "@/data/cities";
@@ -8,6 +8,7 @@ import { PostCard, PostCover, byNewest, formatDate, postUrl, readMinutes } from 
 import { BlogStatsBar, BlogComments } from "@/components/blog/BlogEngagement";
 import RelatedContent from "@/components/related/RelatedContent";
 import Reveal from "@/components/home/Reveal";
+import FaqWithGuide from "@/components/faq/FaqWithGuide";
 import { SITE_URL } from "@/lib/site";
 
 const REGION = "India";
@@ -50,7 +51,7 @@ export default function BlogPostPage({ params }) {
   return (
     <div className="w-full overflow-x-clip bg-white">
       {/* HEADER */}
-      <header className="relative isolate overflow-hidden px-4 pb-10 pt-8 sm:px-6 sm:pt-10">
+      <header className="relative isolate overflow-hidden px-4 pb-24 pt-6 sm:px-6">
         <div className="gradient-hero absolute inset-0 -z-10" />
         <div className="absolute -right-20 -top-20 -z-10 h-80 w-80 rounded-full bg-secondary/20 blur-3xl" />
         <div className="mx-auto max-w-6xl">
@@ -61,28 +62,29 @@ export default function BlogPostPage({ params }) {
             <ChevronRight size={13} />
             <Link href={`/blog/${category.slug}`} className="hover:text-primary">{category.name}</Link>
           </nav>
-          <div className="mt-6 max-w-3xl motion-safe:animate-[fadeUp_0.6s_ease-out_both]">
-            <Link href={`/blog/${category.slug}`} className="inline-flex rounded-full bg-white px-3 py-1 text-xs font-bold uppercase tracking-wider text-primary shadow-sm ring-1 ring-primary/10 hover:bg-primary hover:text-white">
-              {category.name}
-            </Link>
-            <h1 className="mt-4 text-3xl font-extrabold leading-[1.15] tracking-tight text-heading text-balance sm:text-4xl lg:text-5xl">{post.title}</h1>
-            <p className="mt-4 text-base leading-7 text-body sm:text-lg">{post.excerpt}</p>
-            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
-              <span className="flex items-center gap-1.5"><UserRound className="h-4 w-4 text-primary" /> {post.author}</span>
-              <span className="flex items-center gap-1.5"><CalendarDays className="h-4 w-4 text-primary" /> <time dateTime={post.date}>{formatDate(post.date)}</time></span>
-              <span className="flex items-center gap-1.5"><Clock className="h-4 w-4 text-primary" /> {readMinutes(post)} min read</span>
-            </div>
-          </div>
         </div>
       </header>
 
       {/* ARTICLE + SIDEBAR */}
-      <div className="px-4 pb-16 sm:px-6">
+      <div className="-mt-20 px-4 pb-16 sm:px-6">
         <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
           <article className="min-w-0">
             <div className="aspect-[16/8] overflow-hidden rounded-3xl shadow-[0_24px_60px_-24px_rgba(27,20,102,0.35)]">
               <PostCover post={post} big />
             </div>
+
+              <div className="mt-7">
+                <Link href={`/blog/${category.slug}`} className="inline-flex rounded-full bg-white px-3 py-1 text-xs font-bold uppercase tracking-wider text-primary shadow-sm ring-1 ring-primary/10 hover:bg-primary hover:text-white">
+                  {category.name}
+                </Link>
+                <h1 className="mt-4 text-3xl font-extrabold leading-[1.15] tracking-tight text-heading text-balance sm:text-4xl lg:text-5xl">{post.title}</h1>
+                <p className="mt-4 text-base leading-7 text-body sm:text-lg">{post.excerpt}</p>
+                <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
+                  <span className="flex items-center gap-1.5"><UserRound className="h-4 w-4 text-primary" /> {post.author}</span>
+                  <span className="flex items-center gap-1.5"><CalendarDays className="h-4 w-4 text-primary" /> <time dateTime={post.date}>{formatDate(post.date)}</time></span>
+                  <span className="flex items-center gap-1.5"><Clock className="h-4 w-4 text-primary" /> {readMinutes(post)} min read</span>
+                </div>
+              </div>
 
             <div className="mt-6"><BlogStatsBar {...engage} /></div>
 
@@ -181,27 +183,7 @@ export default function BlogPostPage({ params }) {
       </section>
 
       {/* FAQ */}
-      {faqs.length > 0 && (
-        <section className="px-4 py-16 sm:px-6">
-          <div className="mx-auto max-w-3xl">
-            <div className="text-center">
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.18em] text-primary"><HelpCircle className="h-4 w-4" /> FAQ</span>
-              <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-heading sm:text-3xl">Frequently asked questions</h2>
-            </div>
-            <div className="mt-8 space-y-3">
-              {faqs.map(([q, a], i) => (
-                <details key={q} open={i === 0} className="group rounded-2xl border border-slate-100 bg-white transition open:border-primary/30 open:shadow-lg open:shadow-primary/5">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 [&::-webkit-details-marker]:hidden">
-                    <h3 className="text-sm font-semibold leading-6 text-heading group-open:text-primary sm:text-base">{q}</h3>
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-light text-primary transition group-open:rotate-180 group-open:bg-primary group-open:text-white"><ChevronDown className="h-4 w-4" /></span>
-                  </summary>
-                  <p className="px-5 pb-5 text-sm leading-7 text-body">{a}</p>
-                </details>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
+      <FaqWithGuide title={`${post.title}: FAQs`} intro="Quick answers to the questions readers ask most about this topic." faqs={faqs.map(([q, a]) => ({ q, a }))} />
     </div>
   );
 }

@@ -1,8 +1,7 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import {
   Home,
   Wallet,
@@ -11,7 +10,6 @@ import {
   TrendingUp,
   ArrowRight,
   Info,
-  ChevronDown,
   CheckCircle2,
   Building2,
   Receipt,
@@ -25,6 +23,7 @@ import {
   Coins,
 } from "lucide-react";
 import Reveal from "@/components/home/Reveal";
+import FaqWithGuide from "@/components/faq/FaqWithGuide";
 import { money, Money, Chip, NumberInput, Slider, SectionTitle } from "./calcKit";
 import { rentCostFaqs as faqs } from "@/data/rentCostFaqs";
 
@@ -53,7 +52,10 @@ const checks = [
 ];
 
 function RentCostPage({ related }) {
-  const searchParams = useSearchParams();
+  // Read listing figures from the address after load, so the page itself stays
+  // fully pre-rendered (heading and guide text in the HTML for search engines).
+  const [searchParams, setSearchParams] = useState(null);
+  useEffect(() => setSearchParams(new URLSearchParams(window.location.search)), []);
 
   // No made-up numbers: empty until the visitor types, or filled from a listing.
   const [rent, setRent] = useState(0);
@@ -62,10 +64,10 @@ function RentCostPage({ related }) {
   const [brokerage, setBrokerage] = useState(0);
   const [months, setMonths] = useState(11);
   const [increase, setIncrease] = useState(5);
-  const [openFaq, setOpenFaq] = useState(0);
   const [fromListing, setFromListing] = useState(false);
 
   useEffect(() => {
+    if (!searchParams) return;
     const urlRent = Number(searchParams.get("rent"));
     const urlDeposit = Number(searchParams.get("deposit"));
     const urlMaintenance = Number(searchParams.get("maintenance"));
@@ -132,7 +134,7 @@ function RentCostPage({ related }) {
               FREE RENT CALCULATOR FOR INDIA
             </span>
             <h1 className="mt-5 text-3xl font-extrabold leading-[1.12] tracking-tight text-heading text-balance sm:text-5xl lg:text-[56px]">
-              <span className="bg-gradient-to-r from-primary via-secondary to-brand-blue bg-clip-text text-transparent">Rent Cost Calculator</span>
+              <span className="bg-gradient-to-r from-primary via-secondary to-brand-blue bg-clip-text text-transparent">Rent Cost Calculator</span>{" "}
               <span className="mt-2 block text-2xl font-bold text-heading sm:text-3xl lg:text-4xl">Know your total house renting cost in India</span>
             </h1>
             <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-body sm:text-base">
@@ -547,61 +549,26 @@ function RentCostPage({ related }) {
       {related}
 
       {/* SECTION 7: FAQ */}
-      <section className="bg-slate-50 px-4 py-16 sm:px-6 sm:py-20">
-        <div className="mx-auto max-w-4xl">
-          <Reveal className="mb-10">
-            <SectionTitle center eyebrow="Renting guide" title="Frequently Asked Questions About Renting a House in India">
-              Quick answers about house rent, security deposits, maintenance, brokerage and rental agreements.
-            </SectionTitle>
-          </Reveal>
-
-          <Reveal className="space-y-3">
-            {faqs.map((faq, index) => {
-              const open = openFaq === index;
-              return (
-                <div key={faq.question} className={`rounded-2xl border bg-white transition ${open ? "border-primary/30 shadow-lg shadow-primary/5" : "border-slate-100"}`}>
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaq(open ? -1 : index)}
-                    aria-expanded={open}
-                    aria-controls={`faq-${index}`}
-                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left sm:px-6"
-                  >
-                    <span className={`text-sm font-semibold leading-6 sm:text-base ${open ? "text-primary" : "text-heading"}`}>{faq.question}</span>
-                    <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition ${open ? "rotate-180 bg-primary text-white" : "bg-primary-light text-primary"}`}>
-                      <ChevronDown size={17} />
-                    </span>
-                  </button>
-                  {/* Smooth open/close */}
-                  <div id={`faq-${index}`} className={`grid transition-all duration-300 ease-out ${open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
-                    <div className="overflow-hidden">
-                      <p className="px-5 pb-5 text-sm leading-7 text-body sm:px-6">{faq.answer}</p>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </Reveal>
-
-          <div className="mt-8 flex items-start gap-3 rounded-2xl border border-slate-100 bg-white p-5">
-            <Info size={19} className="mt-0.5 shrink-0 text-primary" />
-            <p className="text-xs leading-6 text-muted">
-              <strong className="text-heading">Disclaimer:</strong> This calculator provides estimated rental expenses for budgeting purposes only.
+      <FaqWithGuide
+        className="bg-slate-50"
+        eyebrow="Renting guide"
+        title="Frequently Asked Questions About Renting a House in India"
+        intro="Quick answers about house rent, security deposits, maintenance, brokerage and rental agreements."
+        faqs={faqs.map((x) => ({ q: x.question, a: x.answer }))}
+      >
+        <div className="flex items-start gap-3 rounded-2xl border border-slate-100 bg-white p-5">
+          <Info size={19} className="mt-0.5 shrink-0 text-primary" />
+          <p className="text-xs leading-6 text-muted">
+            <strong className="text-heading">Disclaimer:</strong> This calculator provides estimated rental expenses for budgeting purposes only.
               Actual rent, deposits, brokerage, maintenance, stamp duty and registration requirements vary by location and agreement. Check local
               rules and your rental agreement before making payments.
-            </p>
-          </div>
+          </p>
         </div>
-      </section>
+      </FaqWithGuide>
     </div>
   );
 }
 
-// The page is pre-built; reading ?rent= from the address needs a Suspense boundary.
 export default function RentCostCalculator({ related }) {
-  return (
-    <Suspense fallback={<div className="mx-auto my-16 h-96 max-w-6xl animate-pulse rounded-3xl bg-slate-50" />}>
-      <RentCostPage related={related} />
-    </Suspense>
-  );
+  return <RentCostPage related={related} />;
 }

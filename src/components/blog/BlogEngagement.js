@@ -42,7 +42,9 @@ const SHARES = [
 
 function ShareButtons({ title, size = "md" }) {
   const [copied, setCopied] = useState(false);
-  const url = typeof window === "undefined" ? "" : window.location.href.split("#")[0];
+  // Read the address after mount: the server render has no window, and hydration keeps its links.
+  const [url, setUrl] = useState("");
+  useEffect(() => setUrl(window.location.href.split("#")[0].split("?")[0]), []);
   const box = size === "sm" ? "h-9 w-9" : "h-10 w-10";
   const copy = async () => {
     await navigator.clipboard?.writeText(url);
