@@ -1,4 +1,4 @@
-import { withSeo } from "@/lib/seo";
+import { withSeo, REGION_HOMES } from "@/lib/seo";
 import Link from "next/link";
 import {
   Calculator,
@@ -29,6 +29,7 @@ export const metadata = withSeo("/", {
   title: "HomiqueGuide India | Buy, Rent & Sell Property in India",
   description:
     "Search verified homes, new launches, commercial spaces and plots across India. Free property listing, city guides, EMI calculators and expert advice.",
+  languages: REGION_HOMES,
 });
 
 const TRUST = [

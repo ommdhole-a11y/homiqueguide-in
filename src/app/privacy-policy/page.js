@@ -23,7 +23,7 @@ const sections = [
     content: [
       "Information you provide: name, email address, phone number, city, property details, and message content when you use contact forms, post a property, or email us.",
       "Technical data: IP address, browser type, device information, referring pages, and usage data collected automatically when you browse the Service.",
-      "Cookies and similar technologies: we may use cookies or local storage to remember preferences and understand how the site is used. You can control cookies through your browser settings.",
+      "Cookies and similar technologies: we use one necessary cookie (hq_consent) to remember your cookie choice for 6 months. With your consent we use Google Analytics 4 cookies (_ga and _ga_*, kept for up to 2 years) to understand, in aggregate, which pages are visited and how the site is used; Google Analytics 4 does not store IP addresses. If you are in the UK, the EEA or Switzerland, analytics cookies are only set after you accept them. You can accept, reject or change your choice at any time with the “Cookie settings” link at the bottom of every page, or through your browser settings.",
     ],
   },
   {

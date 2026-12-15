@@ -20,13 +20,13 @@ export const absUrl = (path = "/") => (/^https?:\/\//.test(path) ? path : `${SIT
 
 // Metadata for a page: canonical URL plus matching Open Graph and Twitter tags.
 // `title` is the short title; the layout template adds "| HomiqueGuide India".
-export function pageMeta(path, { title, description = DEFAULT_DESCRIPTION, image, type = "website", noindex = false, absoluteTitle = false, ...rest } = {}) {
+export function pageMeta(path, { title, description = DEFAULT_DESCRIPTION, image, type = "website", noindex = false, absoluteTitle = false, languages, ...rest } = {}) {
   const full = absoluteTitle || !title ? title || SITE_TITLE : `${title} | ${SITE_TITLE}`;
   const images = image ? [{ url: absUrl(image) }] : undefined;
   return {
     ...(title ? { title: absoluteTitle ? { absolute: title } : title } : {}),
     description,
-    alternates: { canonical: path },
+    alternates: { canonical: path, ...(languages ? { languages } : {}) },
     openGraph: { title: full, description, url: path, siteName: SITE_TITLE, locale: "en_IN", type, ...(images ? { images } : {}) },
     twitter: { card: image ? "summary_large_image" : "summary", title: full, description, ...(images ? { images: images.map((i) => i.url) } : {}) },
     ...(noindex ? { robots: { index: false, follow: true } } : {}),
@@ -36,6 +36,14 @@ export function pageMeta(path, { title, description = DEFAULT_DESCRIPTION, image
 
 // Wraps an existing `{ title, description }` metadata object.
 export const withSeo = (path, meta) => pageMeta(path, meta);
+
+// The same brand in three markets. Used on the home pages as hreflang alternates.
+export const REGION_HOMES = {
+  "en-IN": "https://homiqueguide.com/",
+  "en-GB": "https://uk.homiqueguide.com/",
+  "en-US": "https://us.homiqueguide.com/",
+  "x-default": "https://homiqueguide.com/",
+};
 
 // ---- JSON-LD ----
 

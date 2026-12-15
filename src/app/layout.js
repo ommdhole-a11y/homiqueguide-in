@@ -1,7 +1,8 @@
 import { DM_Sans, Fraunces } from "next/font/google";
 import Script from "next/script";
 import { SITE_URL } from "@/lib/site";
-import { GA_ID, GSC_VERIFICATION } from "@/lib/analytics";
+import { GA_ID, GSC_VERIFICATION, CONSENT_DEFAULT_SCRIPT } from "@/lib/analytics";
+import CookieConsent from "@/components/consent/CookieConsent";
 import { JsonLd, organizationLd, websiteLd, DEFAULT_DESCRIPTION } from "@/lib/seo";
 import "./globals.css";
 import Header from "@/components/layout/Header";
@@ -36,6 +37,9 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en-IN">
+      <head>
+        <script id="consent-default" dangerouslySetInnerHTML={{ __html: CONSENT_DEFAULT_SCRIPT }} />
+      </head>
       <body
         className={`${dmSans.variable} ${fraunces.variable} font-sans antialiased`}
       >
@@ -44,6 +48,7 @@ export default function RootLayout({ children }) {
         <main className="min-h-screen">{children}</main>
         <Footer />
         <MobileTabBar />
+        <CookieConsent />
         {GA_ID && (
           <>
             <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />

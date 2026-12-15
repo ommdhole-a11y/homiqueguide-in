@@ -1,5 +1,6 @@
 import Link from "next/link";
 import RegionLinks from "./RegionLinks";
+import { CookieSettingsButton } from "@/components/consent/CookieConsent";
 import { footerLinks } from "@/data/navigation";
 
 export default function Footer() {
@@ -89,6 +90,7 @@ export default function Footer() {
                 {link.label}
               </Link>
             ))}
+            <CookieSettingsButton className="text-sm text-muted transition-colors hover:text-primary" />
           </div>
         </div>
       </div>
