@@ -1,5 +1,6 @@
 import { withSeo } from "@/lib/seo";
-import { UserPlus, ClipboardList, ShieldCheck, Users } from "lucide-react";
+import Link from "next/link";
+import { UserPlus, ClipboardList, ShieldCheck, Users, Mic, ArrowRight } from "lucide-react";
 import PageHero from "@/components/ui/PageHero";
 import PostPropertyGate from "@/components/property/PostPropertyGate";
 
@@ -27,6 +28,14 @@ export default function PostPropertyPage() {
       <section className="py-12 md:py-16">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <PostPropertyGate />
+          <Link href="/list-property-with-ai" className="group mt-6 flex items-center gap-4 rounded-2xl border border-primary/20 bg-gradient-to-r from-primary-light to-white p-5 transition hover:border-primary hover:shadow-md">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-white"><Mic className="h-5 w-5" /></span>
+            <span className="flex-1">
+              <span className="block font-bold text-heading">New: list your property by voice</span>
+              <span className="block text-sm text-body">Talk in Hindi or English instead of filling a form.</span>
+            </span>
+            <ArrowRight className="h-5 w-5 text-primary transition group-hover:translate-x-1" />
+          </Link>
           <h2 className="mb-4 mt-12 text-center text-lg font-bold text-heading">How it works</h2>
           <ol className="grid gap-4 sm:grid-cols-2">
             {STEPS.map(({ Icon, title, text }, i) => (

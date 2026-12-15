@@ -17,6 +17,7 @@ export const STATIC = [
   ["/calculators", "monthly", 0.7],
   ["/advisor", "monthly", 0.6],
   ["/post-property", "monthly", 0.6],
+  ["/list-property-with-ai", "monthly", 0.6],
   ["/news-insights", "weekly", 0.6],
   ["/7-12", "monthly", 0.6],
   ["/safety-guide", "monthly", 0.5],
