@@ -1,3 +1,6 @@
+import { getPosts } from "@/lib/blog";
+import { assetUrl } from "@/lib/api";
+
 // News & Insights: dated news stories written in the admin panel (News &
 // Insights section), served by /api/public/:region/news. Kept separate from
 // the blog, which holds evergreen guides.
@@ -9,20 +12,12 @@ export const NEWS = {
   timeZone: "Asia/Kolkata",
   heroLead: "Indian property news",
   heroHighlight: "that moves your money",
-  heroText:
-    "RBI rate decisions, housing sales, tax and RERA changes, reported from the source and explained in plain words so you know what they mean for your EMI, rent or next purchase.",
-  // Headline figures for the hero card. Each names its source and date.
-  snapshot: [
-    { label: "RBI repo rate", value: "6.00%", change: "+0.50 pts", trend: "up", note: "RBI, 4 Dec 2026", icon: "Landmark" },
-    { label: "Retail inflation", value: "6.09%", change: "Above 6% limit", trend: "up", note: "October 2026", icon: "Activity" },
-    { label: "Top 7 city home sales", value: "1.00 lakh", change: "+3% a year", trend: "up", note: "ANAROCK, Q3 2026", icon: "Building2" },
-    { label: "Average home prices", value: "+7%", change: "year on year", trend: "up", note: "ANAROCK, Q3 2026", icon: "TrendingUp" },
-  ],
+  heroShort: "RBI rates, home prices, tax and RERA updates, from the source and in plain words.",
   explainers: [
-    { title: "Home loan interest rates explained", href: "/blog/home-loans/home-loan-interest-rates-2026" },
-    { title: "Tax benefits on a home loan", href: "/blog/home-loan-finance/tax-benefits-home-loan" },
-    { title: "How to file a RERA complaint", href: "/blog/rera/rera-complaint-process" },
-    { title: "First-time home buyer checklist", href: "/blog/buying/first-time-home-buyer-checklist" },
+    { title: "Home loan interest rates explained", href: "/blog/home-loans/home-loan-interest-rates-2026", topic: "rates" },
+    { title: "Tax benefits on a home loan", href: "/blog/home-loan-finance/tax-benefits-home-loan", topic: "policy" },
+    { title: "How to file a RERA complaint", href: "/blog/rera/rera-complaint-process", topic: "policy" },
+    { title: "First-time home buyer checklist", href: "/blog/buying/first-time-home-buyer-checklist", topic: "guides" },
   ],
   tools: [
     { title: "Home loan EMI calculator", href: "/calculators/home-loan-emi" },
@@ -31,6 +26,16 @@ export const NEWS = {
   ],
   email: "contact@homiqueguide.com",
 };
+
+// Blog explainers for the sidebar, with the post's cover photo when it has one
+// and a topic illustration otherwise.
+export async function explainerCards() {
+  const posts = await getPosts();
+  return NEWS.explainers.map((e) => {
+    const p = posts.find((x) => `/blog/${x.category}/${x.slug}` === e.href);
+    return { ...e, image: p?.coverUrl ? assetUrl(p.coverUrl) : `/news/${e.topic}.svg`, excerpt: p?.excerpt || "" };
+  });
+}
 
 // ---- Shared below this line (same on the India, UK and US sites) ----
 

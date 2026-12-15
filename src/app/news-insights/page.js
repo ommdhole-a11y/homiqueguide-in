@@ -1,14 +1,12 @@
 import Link from "next/link";
 import { ArrowRight, BookOpen, Newspaper } from "lucide-react";
 import { JsonLd, breadcrumbLd, itemListLd, pageMeta } from "@/lib/seo";
-import { NEWS, agoLabel, arrangeNews, getNewsList, newsUrl } from "@/lib/news";
+import { NEWS, agoLabel, arrangeNews, explainerCards, getNewsList, newsUrl } from "@/lib/news";
 import NewsHero from "@/components/news/NewsHero";
 import NewsTicker from "@/components/news/NewsTicker";
 import NewsExplorer from "@/components/news/NewsExplorer";
 import { NewsSidebar } from "@/components/news/NewsParts";
 import RelatedContent from "@/components/related/RelatedContent";
-import FaqWithGuide from "@/components/faq/FaqWithGuide";
-import { pageFaqs } from "@/data/pageFaqs";
 
 const title = `${NEWS.heroLead}: rates, prices, policy and renting`;
 const description = `The latest ${NEWS.country} property news, from interest rate decisions and house prices to tax and renting rules, with the source named on every story and what it means for you.`;
@@ -20,6 +18,7 @@ export const revalidate = 60;
 export default async function NewsInsightsPage() {
   const list = (await getNewsList()).map((n) => ({ ...n, ago: agoLabel(n.date) }));
   const { lead, rest, all } = arrangeNews(list);
+  const explainers = await explainerCards();
 
   return (
     <div className="w-full overflow-x-clip bg-slate-50/60">
@@ -28,7 +27,7 @@ export default async function NewsInsightsPage() {
       <NewsTicker stories={all} />
 
       {all.length ? (
-        <NewsExplorer lead={lead} stories={rest} sidebar={<NewsSidebar />} />
+        <NewsExplorer lead={lead} stories={rest} sidebar={<NewsSidebar explainers={explainers} />} />
       ) : (
         <section className="mx-auto max-w-3xl px-4 py-20 text-center">
           <Newspaper className="mx-auto mb-4 h-10 w-10 text-primary" />
@@ -43,7 +42,7 @@ export default async function NewsInsightsPage() {
       <RelatedContent blog={["market-trends", "home-loans", "home-loan-finance", "rera"]} />
 
       <section className="px-4 pb-16 pt-4 sm:px-6 lg:px-8">
-        <div className="news-shine mx-auto flex max-w-7xl flex-col items-start justify-between gap-5 overflow-hidden rounded-3xl bg-gradient-to-r from-[#0a0f24] via-primary to-secondary p-6 text-white sm:flex-row sm:items-center sm:p-10">
+        <div className="news-shine mx-auto flex max-w-7xl flex-col items-start justify-between gap-5 overflow-hidden rounded-3xl bg-gradient-to-r from-primary via-secondary to-fuchsia-600 p-6 text-white sm:flex-row sm:items-center sm:p-10">
           <div className="flex items-start gap-4">
             <span className="news-float flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/25">
               <BookOpen className="h-6 w-6" />
@@ -58,7 +57,6 @@ export default async function NewsInsightsPage() {
           </Link>
         </div>
       </section>
-      <FaqWithGuide faqs={pageFaqs.news} />
     </div>
   );
 }

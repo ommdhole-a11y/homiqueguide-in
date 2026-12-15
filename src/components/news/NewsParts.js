@@ -1,27 +1,5 @@
 import Link from "next/link";
-import {
-  Activity,
-  ArrowRight,
-  ArrowUpRight,
-  BadgeCheck,
-  BookOpen,
-  Building2,
-  Calculator,
-  CalendarDays,
-  Clock,
-  Construction,
-  KeyRound,
-  Landmark,
-  LineChart,
-  Minus,
-  Percent,
-  Radio,
-  Scale,
-  ShieldCheck,
-  TrendingDown,
-  TrendingUp,
-  Zap,
-} from "lucide-react";
+import { ArrowRight, BookOpen, Calculator, Clock, Construction, KeyRound, LineChart, Percent, Radio, Scale, ShieldCheck, Zap } from "lucide-react";
 import { NEWS, agoLabel, formatNewsDate, newsCategory, newsImage, newsUrl, readMins } from "@/lib/news";
 
 // Look of each news category: icon, cover gradient and badge colours.
@@ -33,8 +11,6 @@ export const CATEGORY_STYLE = {
   development: { icon: Construction, cover: "from-rose-500 via-fuchsia-600 to-purple-700", badge: "bg-rose-50 text-rose-700 ring-rose-200", dot: "bg-rose-500" },
 };
 export const styleOf = (slug) => CATEGORY_STYLE[slug] || CATEGORY_STYLE.market;
-
-const SNAPSHOT_ICONS = { Activity, BadgeCheck, Building2, CalendarDays, Landmark, Percent, TrendingDown, TrendingUp };
 
 export function CategoryBadge({ slug, className = "" }) {
   const s = styleOf(slug);
@@ -56,34 +32,27 @@ export function BreakingBadge({ className = "" }) {
   );
 }
 
-// A photo if the story has one, otherwise a designed cover for its category.
+// A photo if the story has one, otherwise an illustration for its category.
 export function NewsCover({ story, size = "md", className = "" }) {
   const s = styleOf(story.category);
   const Icon = s.icon;
-  const img = newsImage(story.coverUrl);
-  if (img) {
-    return (
-      <div className={`relative overflow-hidden bg-slate-100 ${className}`}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={img} alt={story.coverAlt || story.title} className="h-full w-full object-cover transition duration-700 group-hover:scale-105" loading={size === "lg" ? "eager" : "lazy"} />
-      </div>
-    );
-  }
-  const big = size === "lg";
+  const photo = newsImage(story.coverUrl);
+  const src = photo || `/news/${CATEGORY_STYLE[story.category] ? story.category : "market"}.svg`;
   return (
-    <div className={`news-shine relative overflow-hidden bg-gradient-to-br ${s.cover} ${className}`} aria-hidden="true">
-      <div className="news-cover-pattern absolute inset-0" />
-      <div className="absolute -right-10 -top-10 h-48 w-48 rounded-full bg-white/10 blur-2xl" />
-      <div className="absolute inset-0 flex items-center justify-center">
-        <span className={`news-cover-ring absolute rounded-full border-2 border-white/40 ${big ? "h-40 w-40" : "h-24 w-24"}`} />
-        <span className={`news-cover-ring absolute rounded-full border-2 border-white/30 ${big ? "h-40 w-40" : "h-24 w-24"}`} style={{ animationDelay: "2.5s" }} />
-        <span className={`news-cover-icon relative flex items-center justify-center rounded-3xl bg-white/15 shadow-2xl ring-1 ring-white/30 backdrop-blur ${big ? "h-24 w-24" : "h-16 w-16"}`}>
-          <Icon className={`${big ? "h-12 w-12" : "h-8 w-8"} text-white`} strokeWidth={1.8} />
+    <div className={`news-shine relative overflow-hidden bg-slate-100 ${className}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt={photo ? story.coverAlt || story.title : ""}
+        className="news-kenburns absolute inset-0 h-full w-full object-cover"
+        loading={size === "lg" ? "eager" : "lazy"}
+      />
+      {!photo && (
+        <span className={`absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em] text-heading shadow-sm backdrop-blur`}>
+          <Icon className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+          {newsCategory(story.category).name}
         </span>
-      </div>
-      <span className="absolute bottom-3 left-3 rounded-full bg-black/25 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white/90 backdrop-blur">
-        {newsCategory(story.category).name}
-      </span>
+      )}
     </div>
   );
 }
@@ -184,64 +153,30 @@ export function NewsCard({ story }) {
   );
 }
 
-// The headline figures card in the hero.
-export function SnapshotCard() {
+// Sidebar: picture cards for the latest stories, blog explainers and tools.
+function SideHeading({ icon: Icon, children, tone = "text-primary" }) {
   return (
-    <div className="news-glow rounded-3xl">
-      <div className="rounded-3xl bg-[#0d1330]/90 p-5 backdrop-blur-xl sm:p-6">
-        <div className="mb-4 flex items-center justify-between">
-          <p className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.2em] text-white">
-            <Activity className="h-4 w-4 text-emerald-400" aria-hidden="true" /> Market snapshot
-          </p>
-          <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white/70">{NEWS.country}</span>
-        </div>
-        <ul className="space-y-3">
-          {NEWS.snapshot.map((row, i) => {
-            const Icon = SNAPSHOT_ICONS[row.icon] || Activity;
-            const Trend = row.trend === "up" ? TrendingUp : row.trend === "down" ? TrendingDown : Minus;
-            const tone = row.trend === "up" ? "text-emerald-300 bg-emerald-400/10" : row.trend === "down" ? "text-rose-300 bg-rose-400/10" : "text-slate-300 bg-white/10";
-            return (
-              <li key={row.label} className="news-rise flex items-center gap-3 rounded-2xl bg-white/[0.04] p-3 ring-1 ring-white/10" style={{ animationDelay: `${300 + i * 120}ms` }}>
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500/40 to-blue-500/30 text-white">
-                  <Icon className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-xs text-white/60">{row.label}</span>
-                  <span className="block text-lg font-extrabold leading-tight text-white">{row.value}</span>
-                </span>
-                <span className="text-right">
-                  <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${tone}`}>
-                    <Trend className="h-3 w-3" aria-hidden="true" /> {row.change}
-                  </span>
-                  <span className="mt-1 block text-[10px] text-white/45">{row.note}</span>
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-        <p className="mt-4 text-[11px] leading-5 text-white/45">Latest published figures from the named sources.</p>
-      </div>
-    </div>
+    <p className="mb-3 flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.2em] text-heading">
+      <Icon className={`h-4 w-4 ${tone}`} aria-hidden="true" /> {children}
+    </p>
   );
 }
 
-// Sidebar blocks: background reading, tools and how stories are reported.
-export function NewsSidebar({ latest = [] }) {
+export function NewsSidebar({ latest = [], explainers = [] }) {
+  const [first, ...more] = explainers;
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {latest.length > 0 && (
-        <div className="rounded-3xl border border-slate-200 bg-white p-5">
-          <p className="mb-3 flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.2em] text-heading">
-            <Radio className="h-4 w-4 text-red-500" aria-hidden="true" /> Latest news
-          </p>
+        <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm">
+          <SideHeading icon={Radio} tone="text-red-500">Latest news</SideHeading>
           <ul className="space-y-3">
             {latest.map((n) => (
               <li key={n.slug}>
-                <Link href={newsUrl(n)} className="group flex gap-3">
-                  <span className={`mt-2 h-2 w-2 shrink-0 rounded-full ${styleOf(n.category).dot}`} aria-hidden="true" />
-                  <span>
-                    <span className="block text-sm font-semibold leading-snug text-heading group-hover:text-primary">{n.title}</span>
-                    <span className="text-xs text-muted">{n.ago || agoLabel(n.date)}</span>
+                <Link href={newsUrl(n)} className="group flex gap-3 rounded-2xl p-1.5 transition hover:bg-slate-50">
+                  <NewsCover story={n} className="h-16 w-24 shrink-0 rounded-xl" />
+                  <span className="min-w-0">
+                    <span className="line-clamp-2 text-sm font-bold leading-snug text-heading group-hover:text-primary">{n.title}</span>
+                    <span className="mt-1 block text-xs text-muted">{n.ago || agoLabel(n.date)}</span>
                   </span>
                 </Link>
               </li>
@@ -249,45 +184,64 @@ export function NewsSidebar({ latest = [] }) {
           </ul>
         </div>
       )}
-      <div className="rounded-3xl bg-gradient-to-br from-primary to-secondary p-5 text-white shadow-lg shadow-primary/20">
-        <p className="mb-1 flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.2em]">
-          <BookOpen className="h-4 w-4" aria-hidden="true" /> Explainers from our blog
-        </p>
-        <p className="mb-3 text-sm text-white/80">News tells you what changed. These guides explain what to do about it.</p>
-        <ul className="space-y-1">
-          {NEWS.explainers.map((e) => (
-            <li key={e.href}>
-              <Link href={e.href} className="group flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition hover:bg-white/15">
-                {e.title}
-                <ArrowUpRight className="h-4 w-4 shrink-0 opacity-70 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <Link href="/blog" className="mt-3 inline-flex items-center gap-1 px-3 text-sm font-bold underline-offset-4 hover:underline">
-          All guides <ArrowRight className="h-4 w-4" />
-        </Link>
+
+      {first && (
+        <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm">
+          <SideHeading icon={BookOpen}>Explainers from our blog</SideHeading>
+          <Link href={first.href} className="group block overflow-hidden rounded-2xl border border-slate-100">
+            <div className="news-shine relative aspect-[16/9] overflow-hidden bg-slate-100">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={first.image} alt="" loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+              <span className="absolute left-3 top-3 rounded-full bg-primary px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-white">Guide</span>
+            </div>
+            <div className="p-3">
+              <p className="font-bold leading-snug text-heading group-hover:text-primary">{first.title}</p>
+              {first.excerpt && <p className="mt-1 line-clamp-2 text-xs leading-5 text-body">{first.excerpt}</p>}
+            </div>
+          </Link>
+          <ul className="mt-3 space-y-2">
+            {more.map((e) => (
+              <li key={e.href}>
+                <Link href={e.href} className="group flex items-center gap-3 rounded-2xl p-1.5 transition hover:bg-slate-50">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={e.image} alt="" loading="lazy" className="h-14 w-20 shrink-0 rounded-xl object-cover" />
+                  <span className="text-sm font-semibold leading-snug text-heading group-hover:text-primary">{e.title}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Link href="/blog" className="mt-3 inline-flex items-center gap-1 px-1.5 text-sm font-bold text-primary hover:gap-2">
+            All guides <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      )}
+
+      <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+        <div className="relative aspect-[16/7] overflow-hidden">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/news/tools.svg" alt="" loading="lazy" className="news-kenburns h-full w-full object-cover" />
+        </div>
+        <div className="p-4">
+          <SideHeading icon={Calculator}>Run your numbers</SideHeading>
+          <ul className="space-y-1">
+            {NEWS.tools.map((t) => (
+              <li key={t.href}>
+                <Link href={t.href} className="flex items-center justify-between rounded-xl px-3 py-2 text-sm font-semibold text-heading transition hover:bg-primary-light hover:text-primary">
+                  {t.title} <ArrowRight className="h-4 w-4" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
-      <div className="rounded-3xl border border-slate-200 bg-white p-5">
-        <p className="mb-3 flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.2em] text-heading">
-          <Calculator className="h-4 w-4 text-primary" aria-hidden="true" /> Run your numbers
-        </p>
-        <ul className="space-y-1">
-          {NEWS.tools.map((t) => (
-            <li key={t.href}>
-              <Link href={t.href} className="flex items-center justify-between rounded-xl px-3 py-2 text-sm font-semibold text-heading transition hover:bg-primary-light hover:text-primary">
-                {t.title} <ArrowRight className="h-4 w-4" />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div className="rounded-3xl border border-dashed border-slate-300 bg-slate-50 p-5">
-        <p className="mb-2 flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.2em] text-heading">
-          <ShieldCheck className="h-4 w-4 text-emerald-600" aria-hidden="true" /> How we report
-        </p>
+
+      <div className="flex gap-3 rounded-3xl border border-emerald-200 bg-emerald-50/60 p-4">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white">
+          <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+        </span>
         <p className="text-sm leading-6 text-body">
-          Every story names its source, such as a central bank, government department or research report, and links to it. Spotted an error? Email{" "}
+          <strong className="block text-heading">How we report</strong>
+          Every story names its source and links to it. Spotted an error? Email{" "}
           <a href={`mailto:${NEWS.email}`} className="font-semibold text-primary underline">{NEWS.email}</a>.
         </p>
       </div>

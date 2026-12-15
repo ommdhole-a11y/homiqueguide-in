@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fef3c7"/><stop offset="1" stop-color="#fed7aa"/></linearGradient>
+    <linearGradient id="dome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fb923c"/><stop offset="1" stop-color="#ea580c"/></linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#sky)"/>
+  <circle cx="680" cy="80" r="140" fill="#fdba74" opacity=".35"/>
+  <g transform="translate(40 120)">
+    <rect x="140" y="30" width="8" height="40" fill="#9a3412"/>
+    <polygon points="148,30 186,40 148,50" fill="#ef4444"/>
+    <path d="M74 150 A70 70 0 0 1 214 150 Z" fill="url(#dome)"/>
+    <rect x="60" y="150" width="168" height="16" fill="#9a3412"/>
+    <rect x="0" y="166" width="288" height="18" fill="#c2410c"/>
+    <g fill="#fff7ed" stroke="#fed7aa" stroke-width="2"><rect x="18" y="184" width="26" height="110"/><rect x="74" y="184" width="26" height="110"/><rect x="130" y="184" width="26" height="110"/><rect x="186" y="184" width="26" height="110"/><rect x="242" y="184" width="26" height="110"/></g>
+    <rect x="-14" y="294" width="316" height="22" fill="#9a3412"/>
+  </g>
+  <g transform="translate(420 70) rotate(4)">
+    <rect width="260" height="320" rx="16" fill="#ffffff" stroke="#fdba74" stroke-width="4"/>
+    <rect x="30" y="36" width="140" height="16" rx="8" fill="#f97316"/>
+    <g fill="#fed7aa"><rect x="30" y="80" width="200" height="10" rx="5"/><rect x="30" y="104" width="180" height="10" rx="5"/><rect x="30" y="128" width="200" height="10" rx="5"/><rect x="30" y="152" width="150" height="10" rx="5"/><rect x="30" y="196" width="200" height="10" rx="5"/><rect x="30" y="220" width="120" height="10" rx="5"/></g>
+    <circle cx="190" cy="262" r="38" fill="none" stroke="#dc2626" stroke-width="6"/>
+    <circle cx="190" cy="262" r="28" fill="none" stroke="#dc2626" stroke-width="2"/>
+    <path d="M174 262 l12 12 l22 -24" fill="none" stroke="#dc2626" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(640 300) rotate(-30)">
+    <rect x="-10" y="0" width="20" height="120" rx="8" fill="#92400e"/>
+    <rect x="-50" y="-40" width="100" height="44" rx="10" fill="#b45309"/>
+  </g>
+  <rect y="420" width="800" height="30" fill="#fdba74"/>
+</svg>

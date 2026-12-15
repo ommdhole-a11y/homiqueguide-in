@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ede9fe"/><stop offset="1" stop-color="#c7d2fe"/></linearGradient>
+    <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e0e7ff"/></linearGradient>
+    <linearGradient id="coin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fcd34d"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+    <linearGradient id="arrow" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#4f46e5"/></linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#sky)"/>
+  <circle cx="120" cy="90" r="160" fill="#a78bfa" opacity=".18"/>
+  <circle cx="720" cy="380" r="200" fill="#818cf8" opacity=".18"/>
+  <g transform="translate(90 110)">
+    <polygon points="0,90 190,10 380,90" fill="#4338ca"/>
+    <polygon points="30,84 190,22 350,84" fill="#6366f1"/>
+    <rect x="0" y="90" width="380" height="22" fill="#312e81"/>
+    <g fill="url(#stone)" stroke="#c7d2fe" stroke-width="2">
+      <rect x="25" y="112" width="34" height="150"/><rect x="95" y="112" width="34" height="150"/><rect x="165" y="112" width="34" height="150"/><rect x="235" y="112" width="34" height="150"/><rect x="305" y="112" width="34" height="150"/>
+    </g>
+    <rect x="-10" y="262" width="400" height="20" fill="#312e81"/>
+    <rect x="-25" y="282" width="430" height="20" fill="#4338ca"/>
+    <circle cx="190" cy="58" r="18" fill="#fcd34d"/>
+    <text x="180" y="66" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#92400e">%</text>
+  </g>
+  <g transform="translate(540 160)">
+    <g fill="url(#coin)" stroke="#d97706" stroke-width="3">
+      <ellipse cx="80" cy="230" rx="70" ry="18"/><rect x="10" y="190" width="140" height="40"/><ellipse cx="80" cy="190" rx="70" ry="18"/>
+      <rect x="10" y="150" width="140" height="40"/><ellipse cx="80" cy="150" rx="70" ry="18"/>
+      <rect x="10" y="110" width="140" height="40"/><ellipse cx="80" cy="110" rx="70" ry="18"/>
+    </g>
+    <circle cx="80" cy="40" r="50" fill="#ffffff" stroke="#7c3aed" stroke-width="8"/>
+    <text x="52" y="58" font-family="Arial, sans-serif" font-size="50" font-weight="800" fill="#7c3aed">%</text>
+  </g>
+  <g transform="translate(470 60)">
+    <rect x="0" y="40" width="26" height="110" rx="13" fill="url(#arrow)"/>
+    <polygon points="-22,48 13,0 48,48" fill="url(#arrow)"/>
+  </g>
+  <rect y="412" width="800" height="38" fill="#c7d2fe"/>
+</svg>

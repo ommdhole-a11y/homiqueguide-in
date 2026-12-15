@@ -2,10 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarDays, CheckCircle2, ChevronRight, Clock, ExternalLink, Home, Radio, RefreshCw, ShieldCheck } from "lucide-react";
 import { BRAND, JsonLd, absUrl, breadcrumbLd, pageMeta } from "@/lib/seo";
-import { NEWS, agoLabel, formatNewsDate, getNewsList, getNewsStory, newsCategory, newsImage, newsUrl, readMins } from "@/lib/news";
+import { NEWS, agoLabel, explainerCards, formatNewsDate, getNewsList, getNewsStory, newsCategory, newsImage, newsUrl, readMins } from "@/lib/news";
 import { BreakingBadge, CategoryBadge, NewsCard, NewsCover, NewsSidebar } from "@/components/news/NewsParts";
-import FaqWithGuide from "@/components/faq/FaqWithGuide";
-import { newsStoryFaqs } from "@/data/pageFaqs";
 
 export const revalidate = 60;
 
@@ -48,6 +46,7 @@ export default async function NewsStoryPage({ params }) {
   const others = (await getNewsList()).filter((n) => n.slug !== story.slug).map((n) => ({ ...n, ago: agoLabel(n.date) }));
   const related = [...others.filter((n) => n.category === story.category), ...others.filter((n) => n.category !== story.category)].slice(0, 3);
   const cat = newsCategory(story.category);
+  const explainers = await explainerCards();
   const updated = String(story.updatedAt || "").slice(0, 10);
   const showUpdated = updated && updated > story.date;
 
@@ -147,7 +146,7 @@ export default async function NewsStoryPage({ params }) {
         </article>
 
         <aside className="lg:sticky lg:top-24 lg:self-start">
-          <NewsSidebar latest={others.slice(0, 5)} />
+          <NewsSidebar latest={others.slice(0, 4)} explainers={explainers} />
         </aside>
       </div>
 
@@ -164,7 +163,6 @@ export default async function NewsStoryPage({ params }) {
           </div>
         </section>
       )}
-      <FaqWithGuide faqs={newsStoryFaqs(newsCategory(story.category).name)} />
     </div>
   );
 }

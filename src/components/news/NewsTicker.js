@@ -12,18 +12,18 @@ export default function NewsTicker({ stories }) {
   const Item = ({ n, hidden }) => {
     const Icon = styleOf(n.category).icon;
     return (
-      <Link href={newsUrl(n)} tabIndex={hidden ? -1 : undefined} className="group inline-flex shrink-0 items-center gap-2.5 px-6 text-sm font-semibold text-white/90 hover:text-white">
-        <Icon className="h-4 w-4 text-amber-300" aria-hidden="true" />
-        {n.breaking && <span className="rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider">Breaking</span>}
+      <Link href={newsUrl(n)} tabIndex={hidden ? -1 : undefined} className="group inline-flex shrink-0 items-center gap-2.5 px-6 text-sm font-semibold text-heading hover:text-primary">
+        <Icon className="h-4 w-4 text-primary" aria-hidden="true" />
+        {n.breaking && <span className="rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">Breaking</span>}
         <span className="group-hover:underline group-hover:underline-offset-4">{n.title}</span>
-        <span className="pl-4 text-white/25" aria-hidden="true">◆</span>
+        <span className="pl-4 text-slate-300" aria-hidden="true">◆</span>
       </Link>
     );
   };
   return (
-    <div className="relative z-10 border-y border-white/10 bg-[#070b1c]">
+    <div className="relative z-10 border-y border-slate-200 bg-white shadow-sm">
       <div className="mx-auto flex max-w-7xl items-stretch">
-        <p className={`flex shrink-0 items-center gap-2 px-4 py-3 text-xs font-extrabold uppercase tracking-[0.2em] text-white sm:px-5 ${hasBreaking ? "bg-red-600" : "bg-primary"}`}>
+        <p className={`flex shrink-0 items-center gap-2 px-4 py-3 text-xs font-extrabold uppercase tracking-[0.2em] text-white sm:px-5 ${hasBreaking ? "bg-red-600" : "bg-gradient-to-r from-primary to-secondary"}`}>
           <span className="news-live text-white" aria-hidden="true" />
           {hasBreaking ? "Breaking" : "Latest"}
         </p>
