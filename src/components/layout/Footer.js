@@ -1,4 +1,5 @@
 import Link from "next/link";
+import RegionLinks from "./RegionLinks";
 import { footerLinks } from "@/data/navigation";
 
 export default function Footer() {
@@ -71,6 +72,8 @@ export default function Footer() {
             </ul>
           </div>
         </div>
+
+        <RegionLinks />
 
         <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-slate-200 pt-8 sm:flex-row">
           <p className="text-sm text-muted">
