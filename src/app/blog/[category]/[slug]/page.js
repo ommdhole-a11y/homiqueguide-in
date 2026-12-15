@@ -126,7 +126,7 @@ export default async function BlogPostPage({ params }) {
                 <Link href={`/blog/${category.slug}`} className="inline-flex rounded-full bg-white px-3 py-1 text-xs font-bold uppercase tracking-wider text-primary shadow-sm ring-1 ring-primary/10 hover:bg-primary hover:text-white">
                   {category.name}
                 </Link>
-                <h1 className="mt-4 text-3xl font-extrabold leading-[1.15] tracking-tight text-heading text-balance sm:text-4xl lg:text-5xl">{post.title}</h1>
+                <h1 className="mt-4 text-2xl font-extrabold leading-tight tracking-tight text-heading text-balance sm:text-3xl lg:text-[2.25rem]">{post.title}</h1>
                 <p className="mt-4 text-base leading-7 text-body sm:text-lg">{post.excerpt}</p>
                 <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
                   <span className="flex items-center gap-1.5"><UserRound className="h-4 w-4 text-primary" /> {post.author}</span>

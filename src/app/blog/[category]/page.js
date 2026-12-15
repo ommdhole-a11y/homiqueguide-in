@@ -2,7 +2,7 @@ import { JsonLd, breadcrumbLd, itemListLd } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import BlogHero from "@/components/blog/BlogHero";
+import BlogSearchHero from "@/components/blog/BlogSearchHero";
 import { PostCard, byNewest } from "@/components/blog/PostCard";
 import RelatedContent from "@/components/related/RelatedContent";
 import Reveal from "@/components/home/Reveal";
@@ -35,9 +35,14 @@ export default async function BlogCategoryPage({ params }) {
   return (
     <div className="w-full overflow-x-clip bg-white">
       <JsonLd data={[breadcrumbLd([["Blog", "/blog"], [category.name, `/blog/${category.slug}`]]), itemListLd(posts.map((p) => [p.title, `/blog/${p.category}/${p.slug}`]))]} />
-      <BlogHero crumb={category.name} eyebrow="BLOG TOPIC" title={category.name} highlight="guides">
-        Clear, practical articles about {category.name.toLowerCase()} in Indian real estate.
-      </BlogHero>
+      <BlogSearchHero
+        crumbs={[["Blog", "/blog"], [category.name]]}
+        title={`${category.name} Guides`}
+        subtitle={`Clear, practical articles about ${category.name.toLowerCase()} in Indian real estate, written for buyers, tenants, sellers and investors.`}
+        image={(posts.find((p) => p.coverUrl) || all.find((p) => p.coverUrl))?.coverUrl}
+        categories={blogCategories.filter((c) => count(c.slug))}
+        active={category.slug}
+      />
 
       <section className="px-4 py-14 sm:px-6">
         <div className="mx-auto max-w-6xl">

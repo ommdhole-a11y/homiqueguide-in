@@ -1,7 +1,7 @@
 import { JsonLd, breadcrumbLd, itemListLd } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight, Calculator } from "lucide-react";
-import BlogHero from "@/components/blog/BlogHero";
+import BlogSearchHero from "@/components/blog/BlogSearchHero";
 import BlogExplorer from "@/components/blog/BlogExplorer";
 import { FeaturedPost, byNewest } from "@/components/blog/PostCard";
 import RelatedContent from "@/components/related/RelatedContent";
@@ -31,15 +31,19 @@ export default async function BlogPage() {
   return (
     <div className="w-full overflow-x-clip bg-white">
       <JsonLd data={[breadcrumbLd([["Blog", "/blog"]]), itemListLd(posts.map((p) => [p.title, `/blog/${p.category}/${p.slug}`]))]} />
-      <BlogHero crumb="Blog" eyebrow="HOMIQUEGUIDE BLOG" title="Property guides that make" highlight="big decisions simple">
-        Clear, practical advice on buying, renting, selling and financing a home in India. No jargon, just what you need to know.
-      </BlogHero>
+      <BlogSearchHero
+        crumbs={[["Blog"]]}
+        title="HomiqueGuide Real Estate Blog"
+        subtitle="Practical guides on buying, renting, selling and financing a home in India, with clear answers on home loans, RERA, taxes and market trends."
+        image={latest?.coverUrl}
+        categories={blogCategories.filter((c) => count(c.slug))}
+      />
 
-      <section className="relative -mt-6 px-4 sm:px-6">
+      <section className="px-4 pt-12 sm:px-6 sm:pt-14">
         <div className="mx-auto max-w-6xl">{latest && <FeaturedPost post={latest} />}</div>
       </section>
 
-      <section className="px-4 py-14 sm:px-6 sm:py-16">
+      <section id="guides" className="scroll-mt-24 px-4 py-14 sm:px-6 sm:py-16">
         <div className="mx-auto max-w-6xl">
           <Reveal className="mb-8">
             <span className="text-xs font-bold uppercase tracking-[0.18em] text-primary">All guides</span>

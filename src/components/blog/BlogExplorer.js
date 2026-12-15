@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
 import { PostCard } from "./PostCard";
 
@@ -9,6 +9,15 @@ import { PostCard } from "./PostCard";
 export default function BlogExplorer({ posts, categories }) {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("");
+
+  // The header search box sends readers here as /blog?q=...
+  useEffect(() => {
+    const fromUrl = new URLSearchParams(window.location.search).get("q");
+    if (fromUrl) {
+      setQ(fromUrl.slice(0, 100));
+      document.getElementById("guides")?.scrollIntoView({ behavior: "smooth" });
+    }
+  }, []);
 
   const shown = useMemo(() => {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
