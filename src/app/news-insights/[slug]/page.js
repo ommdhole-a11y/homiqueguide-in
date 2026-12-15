@@ -4,6 +4,8 @@ import { ArrowLeft, CalendarDays, CheckCircle2, ChevronRight, Clock, ExternalLin
 import { BRAND, JsonLd, absUrl, breadcrumbLd, pageMeta } from "@/lib/seo";
 import { NEWS, agoLabel, formatNewsDate, getNewsList, getNewsStory, newsCategory, newsImage, newsUrl, readMins } from "@/lib/news";
 import { BreakingBadge, CategoryBadge, NewsCard, NewsCover, NewsSidebar } from "@/components/news/NewsParts";
+import FaqWithGuide from "@/components/faq/FaqWithGuide";
+import { newsStoryFaqs } from "@/data/pageFaqs";
 
 export const revalidate = 60;
 
@@ -162,6 +164,7 @@ export default async function NewsStoryPage({ params }) {
           </div>
         </section>
       )}
+      <FaqWithGuide faqs={newsStoryFaqs(newsCategory(story.category).name)} />
     </div>
   );
 }

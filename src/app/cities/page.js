@@ -3,6 +3,8 @@ import Link from "next/link";
 import { MapPin } from "lucide-react";
 import PageHero from "@/components/ui/PageHero";
 import { cities } from "@/data/cities";
+import FaqWithGuide from "@/components/faq/FaqWithGuide";
+import { indexFaqs } from "@/data/pageFaqs";
 
 export const metadata = withSeo("/cities", {
   title: "City Guides",
@@ -47,6 +49,7 @@ export default function CitiesPage() {
           </div>
         </div>
       </section>
+      <FaqWithGuide faqs={indexFaqs.cities()} />
     </>
   );
 }

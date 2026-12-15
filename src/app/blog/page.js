@@ -9,6 +9,8 @@ import Reveal from "@/components/home/Reveal";
 import { blogCategories } from "@/data/blog";
 import { getPosts } from "@/lib/blog";
 import { SITE_URL } from "@/lib/site";
+import FaqWithGuide from "@/components/faq/FaqWithGuide";
+import { indexFaqs } from "@/data/pageFaqs";
 
 const title = "Real Estate Blog: Guides on Buying, Renting & Home Loans";
 const description =
@@ -83,6 +85,7 @@ export default async function BlogPage() {
       </section>
 
       <RelatedContent showBlog={false} />
+      <FaqWithGuide faqs={indexFaqs.blog()} />
     </div>
   );
 }

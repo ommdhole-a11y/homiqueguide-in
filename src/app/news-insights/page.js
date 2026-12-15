@@ -7,6 +7,8 @@ import NewsTicker from "@/components/news/NewsTicker";
 import NewsExplorer from "@/components/news/NewsExplorer";
 import { NewsSidebar } from "@/components/news/NewsParts";
 import RelatedContent from "@/components/related/RelatedContent";
+import FaqWithGuide from "@/components/faq/FaqWithGuide";
+import { pageFaqs } from "@/data/pageFaqs";
 
 const title = `${NEWS.heroLead}: rates, prices, policy and renting`;
 const description = `The latest ${NEWS.country} property news, from interest rate decisions and house prices to tax and renting rules, with the source named on every story and what it means for you.`;
@@ -56,6 +58,7 @@ export default async function NewsInsightsPage() {
           </Link>
         </div>
       </section>
+      <FaqWithGuide faqs={pageFaqs.news} />
     </div>
   );
 }

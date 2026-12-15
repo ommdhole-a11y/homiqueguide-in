@@ -5,6 +5,8 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import FeatureGrid from "@/components/ui/FeatureGrid";
 import CtaBanner from "@/components/ui/CtaBanner";
 import { advisorTopics } from "@/data/advisors";
+import FaqWithGuide from "@/components/faq/FaqWithGuide";
+import { pageFaqs } from "@/data/pageFaqs";
 
 export const metadata = withSeo("/advisor", {
   title: "Property Advisor",
@@ -38,6 +40,7 @@ export default function AdvisorPage() {
           />
         </div>
       </section>
+      <FaqWithGuide faqs={pageFaqs.advisor} />
       <CtaBanner
         title="Need personalised advice?"
         subtitle="Our team can help you navigate complex property decisions."

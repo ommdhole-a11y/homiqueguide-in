@@ -5,6 +5,8 @@ import PageHero from "@/components/ui/PageHero";
 import CalculatorShell from "@/components/ui/CalculatorShell";
 import CalculatorWidget from "@/components/calculators/CalculatorWidget";
 import { calculators, getCalculatorBySlug } from "@/data/calculators";
+import FaqWithGuide from "@/components/faq/FaqWithGuide";
+import { calculatorFaqs } from "@/data/pageFaqs";
 
 export async function generateStaticParams() {
   // rent-cost and home-loan-emi have their own pages (app/calculators/…).
@@ -37,6 +39,7 @@ export default function CalculatorDetailPage({ params }) {
           </div>
         </div>
       </section>
+      <FaqWithGuide faqs={calculatorFaqs(calc)} />
     </>
   );
 }

@@ -9,6 +9,8 @@ import Reveal from "@/components/home/Reveal";
 import { blogCategories, getCategoryBySlug } from "@/data/blog";
 import { getPosts } from "@/lib/blog";
 import { SITE_URL } from "@/lib/site";
+import FaqWithGuide from "@/components/faq/FaqWithGuide";
+import { blogCategoryFaqs } from "@/data/pageFaqs";
 
 export const revalidate = 60;
 
@@ -75,6 +77,7 @@ export default async function BlogCategoryPage({ params }) {
       </section>
 
       <RelatedContent showBlog={false} />
+      <FaqWithGuide faqs={blogCategoryFaqs(category, posts.length)} />
     </div>
   );
 }

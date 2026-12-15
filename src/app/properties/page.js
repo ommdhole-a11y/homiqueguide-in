@@ -4,6 +4,8 @@ import Reveal from "@/components/home/Reveal";
 import { createSiteApi, imageSmall, imageSrcSet } from "@/lib/api";
 import { priceLabel, shortInr } from "@/lib/utils";
 import { SITE_URL } from "@/lib/site";
+import FaqWithGuide from "@/components/faq/FaqWithGuide";
+import { pageFaqs } from "@/data/pageFaqs";
 
 export const dynamic = "force-dynamic";
 
@@ -325,6 +327,7 @@ export default async function PropertiesPage({ searchParams = {} }) {
           </div>
         </div>
       </section>
+      <FaqWithGuide faqs={pageFaqs.properties} />
     </>
   );
 }

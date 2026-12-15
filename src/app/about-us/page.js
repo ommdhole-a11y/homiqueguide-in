@@ -2,6 +2,8 @@ import { withSeo } from "@/lib/seo";
 import PageHero from "@/components/ui/PageHero";
 import SectionHeading from "@/components/ui/SectionHeading";
 import CtaBanner from "@/components/ui/CtaBanner";
+import FaqWithGuide from "@/components/faq/FaqWithGuide";
+import { pageFaqs } from "@/data/pageFaqs";
 
 export const metadata = withSeo("/about-us", {
   title: "About Us",
@@ -50,6 +52,7 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+      <FaqWithGuide faqs={pageFaqs.about} />
       <CtaBanner />
     </>
   );

@@ -2,6 +2,8 @@ import { withSeo } from "@/lib/seo";
 import PageHero from "@/components/ui/PageHero";
 import SectionHeading from "@/components/ui/SectionHeading";
 import CtaBanner from "@/components/ui/CtaBanner";
+import FaqWithGuide from "@/components/faq/FaqWithGuide";
+import { pageFaqs } from "@/data/pageFaqs";
 
 export const metadata = withSeo("/7-12", {
   title: "7/12 Extract Guide",
@@ -55,6 +57,7 @@ export default function SevenTwelvePage() {
           </div>
         </div>
       </section>
+      <FaqWithGuide faqs={pageFaqs.sevenTwelve} />
       <CtaBanner />
     </>
   );

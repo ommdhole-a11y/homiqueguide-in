@@ -2,6 +2,8 @@ import { withSeo } from "@/lib/seo";
 import PageHero from "@/components/ui/PageHero";
 import SectionHeading from "@/components/ui/SectionHeading";
 import ContactForm from "@/components/forms/ContactForm";
+import FaqWithGuide from "@/components/faq/FaqWithGuide";
+import { pageFaqs } from "@/data/pageFaqs";
 
 export const metadata = withSeo("/write-for-us", {
   title: "Write for Us",
@@ -46,6 +48,7 @@ export default function WriteForUsPage() {
           </div>
         </div>
       </section>
+      <FaqWithGuide faqs={pageFaqs.writeForUs} />
     </>
   );
 }

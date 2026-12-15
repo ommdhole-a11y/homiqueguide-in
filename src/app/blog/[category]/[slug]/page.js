@@ -294,7 +294,7 @@ export default async function BlogPostPage({ params }) {
       </section>
 
       {/* FAQ */}
-      <FaqWithGuide title={`${post.title}: FAQs`} intro="Quick answers to the questions readers ask most about this topic." faqs={faqs} />
+      <FaqWithGuide intro="Quick answers to the questions readers ask most about this topic." faqs={faqs} />
     </div>
   );
 }

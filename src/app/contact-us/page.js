@@ -1,6 +1,8 @@
 import { withSeo, BRAND, JsonLd, breadcrumbLd } from "@/lib/seo";
 import PageHero from "@/components/ui/PageHero";
 import ContactForm from "@/components/forms/ContactForm";
+import FaqWithGuide from "@/components/faq/FaqWithGuide";
+import { pageFaqs } from "@/data/pageFaqs";
 
 export const metadata = withSeo("/contact-us", {
   title: "Contact Us",
@@ -43,6 +45,7 @@ export default function ContactPage() {
           </div>
         </div>
       </section>
+      <FaqWithGuide faqs={pageFaqs.contact} />
     </>
   );
 }

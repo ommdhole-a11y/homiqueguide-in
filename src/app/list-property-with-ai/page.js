@@ -1,6 +1,8 @@
 import { withSeo, breadcrumbLd, JsonLd } from "@/lib/seo";
 import VoiceHero from "@/components/voice/VoiceHero";
 import VoiceListing from "@/components/voice/VoiceListing";
+import FaqWithGuide from "@/components/faq/FaqWithGuide";
+import { pageFaqs } from "@/data/pageFaqs";
 
 export const metadata = withSeo("/list-property-with-ai", {
   title: "List Your Property by Voice",
@@ -16,6 +18,7 @@ export default function ListPropertyWithAiPage() {
       <section id="voice-start" className="scroll-mt-20 py-10 md:py-14">
         <VoiceListing />
       </section>
+      <FaqWithGuide faqs={pageFaqs.voiceListing} />
     </>
   );
 }

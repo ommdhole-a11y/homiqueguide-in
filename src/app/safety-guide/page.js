@@ -2,6 +2,8 @@ import { withSeo } from "@/lib/seo";
 import PageHero from "@/components/ui/PageHero";
 import SectionHeading from "@/components/ui/SectionHeading";
 import CtaBanner from "@/components/ui/CtaBanner";
+import FaqWithGuide from "@/components/faq/FaqWithGuide";
+import { pageFaqs } from "@/data/pageFaqs";
 
 export const metadata = withSeo("/safety-guide", {
   title: "Safety Guide",
@@ -70,6 +72,7 @@ export default function SafetyGuidePage() {
           </div>
         </div>
       </section>
+      <FaqWithGuide faqs={pageFaqs.safety} />
       <CtaBanner
         title="Need help verifying a property?"
         subtitle="Contact our team for guidance on due diligence and documentation."

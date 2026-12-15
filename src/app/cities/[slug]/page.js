@@ -5,6 +5,8 @@ import PageHero from "@/components/ui/PageHero";
 import Button from "@/components/ui/Button";
 import CtaBanner from "@/components/ui/CtaBanner";
 import { cities, getCityBySlug } from "@/data/cities";
+import FaqWithGuide from "@/components/faq/FaqWithGuide";
+import { cityFaqs } from "@/data/pageFaqs";
 
 export async function generateStaticParams() {
   return cities.map((city) => ({ slug: city.slug }));
@@ -58,6 +60,7 @@ export default function CityDetailPage({ params }) {
           </div>
         </div>
       </section>
+      <FaqWithGuide faqs={cityFaqs(city)} />
       <CtaBanner />
     </>
   );

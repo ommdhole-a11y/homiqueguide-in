@@ -551,8 +551,6 @@ function RentCostPage({ related }) {
       {/* SECTION 7: FAQ */}
       <FaqWithGuide
         className="bg-slate-50"
-        eyebrow="Renting guide"
-        title="Frequently Asked Questions About Renting a House in India"
         intro="Quick answers about house rent, security deposits, maintenance, brokerage and rental agreements."
         faqs={faqs.map((x) => ({ q: x.question, a: x.answer }))}
       >

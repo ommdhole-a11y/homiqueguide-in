@@ -490,8 +490,6 @@ function HomeLoanPage({ related }) {
 
       {/* FAQ */}
       <FaqWithGuide
-        eyebrow="Home loan guide"
-        title="Home Loan EMI: Frequently Asked Questions"
         intro="Straight answers on EMI, down payment, eligibility and tax benefits."
         faqs={faqs}
       >

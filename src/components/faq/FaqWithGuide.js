@@ -10,7 +10,8 @@ import Reveal from "@/components/home/Reveal";
 // and a "How can I help?" bubble types itself in. Answers stay in the HTML for
 // search engines; only the open/close is done in the browser.
 // faqs: [{ q, a }]. children: anything under the list (e.g. a disclaimer).
-export default function FaqWithGuide({ faqs = [], eyebrow = "FAQ", title = "Frequently asked questions", intro, children, className = "" }) {
+// Every FAQ on the site uses this one design, always titled "Frequently Asked Questions".
+export default function FaqWithGuide({ faqs = [], intro, children, className = "" }) {
   const [open, setOpen] = useState(0);
   if (!faqs.length) return null;
 
@@ -49,13 +50,13 @@ export default function FaqWithGuide({ faqs = [], eyebrow = "FAQ", title = "Freq
         {/* Questions */}
         <div>
           <Reveal>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-light px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-primary">
-              <MessageCircleQuestion className="h-4 w-4" /> {eyebrow}
-            </span>
-            <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-heading text-balance sm:text-3xl lg:text-4xl">{title}</h2>
-            {intro && <p className="mt-3 max-w-2xl text-sm leading-7 text-body sm:text-base">{intro}</p>}
+            <h2 className="flex items-center gap-2.5 text-xl font-extrabold tracking-tight text-heading sm:text-2xl">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary-light text-primary"><MessageCircleQuestion className="h-5 w-5" /></span>
+              Frequently Asked Questions
+            </h2>
+            {intro && <p className="mt-2 max-w-2xl text-sm leading-6 text-body">{intro}</p>}
           </Reveal>
-          <div className="mt-8 space-y-3">
+          <div className="mt-6 space-y-3">
             {faqs.map((f, i) => {
               const isOpen = open === i;
               return (

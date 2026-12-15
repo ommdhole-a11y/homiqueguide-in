@@ -13,7 +13,7 @@ import {
 import HeroSearch from "@/components/home/HeroSearch";
 import LaunchShowcase from "@/components/home/LaunchShowcase";
 import ExploreSection from "@/components/home/ExploreSection";
-import FaqAccordion from "@/components/home/FaqAccordion";
+import FaqWithGuide from "@/components/faq/FaqWithGuide";
 import VoiceListingBanner from "@/components/home/VoiceListingBanner";
 import { cities } from "@/data/cities";
 import { getPosts } from "@/lib/blog";
@@ -181,7 +181,7 @@ export default async function HomePage() {
         </div>
       </Section>
 
-      <FaqAccordion faqs={faqs} />
+      <FaqWithGuide intro="Quick answers about buying, renting and listing with HomiqueGuide." faqs={faqs.slice(0, 6).map((f) => ({ q: f.question, a: f.answer }))} />
 
       {/* Post property CTA */}
       <section className="py-14 md:py-20">

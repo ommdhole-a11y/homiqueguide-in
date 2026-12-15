@@ -3,6 +3,8 @@ import Link from "next/link";
 import { UserPlus, ClipboardList, ShieldCheck, Users, Mic, ArrowRight } from "lucide-react";
 import PageHero from "@/components/ui/PageHero";
 import PostPropertyGate from "@/components/property/PostPropertyGate";
+import FaqWithGuide from "@/components/faq/FaqWithGuide";
+import { pageFaqs } from "@/data/pageFaqs";
 
 export const metadata = withSeo("/post-property", {
   title: "Post Property",
@@ -53,6 +55,7 @@ export default function PostPropertyPage() {
           </ol>
         </div>
       </section>
+      <FaqWithGuide faqs={pageFaqs.postProperty} />
     </>
   );
 }

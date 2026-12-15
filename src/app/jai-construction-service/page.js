@@ -4,6 +4,8 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import FeatureGrid from "@/components/ui/FeatureGrid";
 import Button from "@/components/ui/Button";
 import CtaBanner from "@/components/ui/CtaBanner";
+import FaqWithGuide from "@/components/faq/FaqWithGuide";
+import { pageFaqs } from "@/data/pageFaqs";
 
 export const metadata = withSeo("/jai-construction-service", {
   title: "Jai Construction Service",
@@ -58,6 +60,7 @@ export default function JaiConstructionPage() {
           </div>
         </div>
       </section>
+      <FaqWithGuide faqs={pageFaqs.construction} />
       <CtaBanner
         title="Planning a construction project?"
         subtitle="Get a free consultation from the Jai Construction team."

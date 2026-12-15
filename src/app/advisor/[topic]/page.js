@@ -4,6 +4,8 @@ import Link from "next/link";
 import PageHero from "@/components/ui/PageHero";
 import CtaBanner from "@/components/ui/CtaBanner";
 import { advisorTopics, getAdvisorBySlug } from "@/data/advisors";
+import FaqWithGuide from "@/components/faq/FaqWithGuide";
+import { advisorFaqs } from "@/data/pageFaqs";
 
 export async function generateStaticParams() {
   return advisorTopics.map((topic) => ({ topic: topic.slug }));
@@ -45,6 +47,7 @@ export default function AdvisorTopicPage({ params }) {
           </div>
         </div>
       </section>
+      <FaqWithGuide faqs={advisorFaqs(advisor)} />
       <CtaBanner />
     </>
   );

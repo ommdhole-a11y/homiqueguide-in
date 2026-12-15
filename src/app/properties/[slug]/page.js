@@ -16,6 +16,8 @@ import RecordView from "@/components/property/RecordView";
 import { createSiteApi, assetUrl, imageSmall, API_BASE } from "@/lib/api";
 import { formatCurrency, priceLabel, shortInr, emi } from "@/lib/utils";
 import { SITE_URL } from "@/lib/site";
+import FaqWithGuide from "@/components/faq/FaqWithGuide";
+import { propertyFaqs } from "@/data/pageFaqs";
 
 export const dynamic = "force-dynamic";
 
@@ -546,6 +548,7 @@ export default async function PropertyDetailPage({ params }) {
         </div>
       </div>
 
+      <FaqWithGuide faqs={propertyFaqs({ title: property.title, price: priceLabel(property), priceTitle, place, status, isRent, isProject })} />
       <CtaBanner />
       <RecordView property={{ slug: property.slug, title: property.title, price: priceLabel(property), place, cover: property.coverUrl || "", purpose: property.purpose }} />
     </>
