@@ -5,6 +5,7 @@ import { SITE_URL } from "@/lib/site";
 import { createSiteApi, assetUrl } from "@/lib/api";
 import { blogCategories } from "@/data/blog";
 import { getPosts } from "@/lib/blog";
+import { getNewsList } from "@/lib/news";
 import { cities } from "@/data/cities";
 import { calculators } from "@/data/calculators";
 import { advisorTopics } from "@/data/advisors";
@@ -76,6 +77,7 @@ export const SECTIONS = {
       .filter((c) => posts.some((p) => p.category === c.slug))
       .map((c) => ({ path: `/blog/${c.slug}`, lastmod: day(posts.filter((p) => p.category === c.slug).map((p) => p.updatedAt || p.date).sort().pop()), changefreq: "weekly", priority: 0.5 }));
   },
+  news: async () => (await getNewsList()).map((n) => ({ path: `/news-insights/${n.slug}`, lastmod: day(n.updatedAt || n.date), changefreq: "weekly", priority: 0.6 })),
   cities: async () => cities.map((c) => ({ path: `/cities/${c.slug}`, changefreq: "weekly", priority: 0.7 })),
   properties: async () =>
     (await listings()).map((p) => ({ path: `/properties/${p.slug}`, lastmod: day(p.updatedAt), changefreq: "weekly", priority: 0.8 })),

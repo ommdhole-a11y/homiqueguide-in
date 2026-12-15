@@ -1,0 +1,205 @@
+/* News & Insights: newsroom look and motion. Every looping animation stops
+   for readers who ask for reduced motion. */
+
+.news-hero {
+  background:
+    radial-gradient(60rem 30rem at 85% -10%, rgba(124, 58, 237, 0.45), transparent 60%),
+    radial-gradient(40rem 24rem at -10% 110%, rgba(37, 99, 235, 0.35), transparent 60%),
+    #0a0f24;
+}
+.news-grid-lines {
+  background-image: linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at 60% 40%, #000 30%, transparent 75%);
+  animation: newsGridPan 24s linear infinite;
+}
+@keyframes newsGridPan {
+  to { background-position: 44px 44px, 44px 44px; }
+}
+
+.news-blob {
+  animation: newsBlob 16s ease-in-out infinite alternate;
+}
+@keyframes newsBlob {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(40px, -30px) scale(1.12); }
+  100% { transform: translate(-30px, 20px) scale(0.95); }
+}
+
+.news-float {
+  animation: newsFloat 6s ease-in-out infinite;
+}
+@keyframes newsFloat {
+  0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+  50% { transform: translateY(-14px) rotate(calc(var(--r, 0deg) * -1)); }
+}
+
+.news-gradient-text {
+  background: linear-gradient(90deg, #fbbf24, #f472b6, #a78bfa, #60a5fa, #fbbf24);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: newsHue 8s linear infinite;
+}
+@keyframes newsHue {
+  to { background-position: 300% 0; }
+}
+
+/* Live dot: a solid centre with a ring that keeps expanding. */
+.news-live {
+  position: relative;
+  display: inline-flex;
+  height: 0.6rem;
+  width: 0.6rem;
+}
+.news-live::before,
+.news-live::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: currentColor;
+}
+.news-live::before {
+  animation: newsPing 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes newsPing {
+  75%, 100% { transform: scale(2.6); opacity: 0; }
+}
+
+/* Headline ticker: the list is rendered twice and slides by half its width. */
+.news-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: newsTicker var(--ticker-speed, 60s) linear infinite;
+}
+.news-ticker:hover .news-ticker-track,
+.news-ticker:focus-within .news-ticker-track {
+  animation-play-state: paused;
+}
+@keyframes newsTicker {
+  to { transform: translateX(-50%); }
+}
+.news-ticker-fade {
+  mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+}
+
+/* Snapshot card: a slowly turning glow behind the border. */
+.news-glow {
+  position: relative;
+  isolation: isolate;
+}
+.news-glow::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  background: conic-gradient(from var(--news-angle, 0deg), rgba(167, 139, 250, 0.9), rgba(96, 165, 250, 0.1), rgba(244, 114, 182, 0.8), rgba(96, 165, 250, 0.1), rgba(167, 139, 250, 0.9));
+  animation: newsSpin 8s linear infinite;
+}
+@property --news-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes newsSpin {
+  to { --news-angle: 360deg; }
+}
+
+/* Light sweep across a card or cover. */
+.news-shine {
+  position: relative;
+  overflow: hidden;
+}
+.news-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.22) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: newsSweep 5.5s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes newsSweep {
+  60%, 100% { transform: translateX(120%); }
+}
+
+/* Designed covers for stories without a photo. */
+.news-cover-pattern {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.18) 1px, transparent 1.4px);
+  background-size: 18px 18px;
+}
+.news-cover-icon {
+  animation: newsBob 7s ease-in-out infinite;
+}
+@keyframes newsBob {
+  0%, 100% { transform: translateY(0) rotate(-6deg); }
+  50% { transform: translateY(-10px) rotate(4deg); }
+}
+.news-cover-ring {
+  animation: newsRing 5s ease-out infinite;
+}
+@keyframes newsRing {
+  0% { transform: scale(0.6); opacity: 0.55; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+/* Entrance used on first paint. */
+.news-rise {
+  animation: newsRise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes newsRise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Timeline dot on the newest story. */
+.news-timeline-dot {
+  animation: newsDot 2.2s ease-in-out infinite;
+}
+@keyframes newsDot {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
+  50% { box-shadow: 0 0 0 7px rgba(239, 68, 68, 0); }
+}
+
+/* Reading progress bar on story pages. */
+.news-progress {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  .news-progress {
+    display: block;
+    transform-origin: 0 50%;
+    animation: newsProgress linear both;
+    animation-timeline: scroll(root);
+  }
+}
+@keyframes newsProgress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .news-grid-lines,
+  .news-blob,
+  .news-float,
+  .news-gradient-text,
+  .news-live::before,
+  .news-glow::before,
+  .news-shine::after,
+  .news-cover-icon,
+  .news-cover-ring,
+  .news-rise,
+  .news-timeline-dot {
+    animation: none !important;
+  }
+  .news-ticker-track {
+    animation: none !important;
+  }
+  .news-ticker {
+    overflow-x: auto;
+  }
+}
