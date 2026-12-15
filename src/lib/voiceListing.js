@@ -13,6 +13,11 @@ const NUMBER_WORDS = {
   ek: 1, do: 2, teen: 3, tin: 3, char: 4, chaar: 4, paanch: 5, panch: 5, chhe: 6, che: 6, saat: 7, sat: 7, aath: 8, nau: 9, das: 10,
   "एक": 1, "दो": 2, "तीन": 3, "चार": 4, "पांच": 5, "पाँच": 5, "छह": 6, "छः": 6, "सात": 7, "आठ": 8, "नौ": 9, "दस": 10,
   "ग्यारह": 11, "बारह": 12, "पंद्रह": 15, "बीस": 20, "पच्चीस": 25, "तीस": 30, "चालीस": 40, "पचास": 50, "साठ": 60, "सत्तर": 70, "अस्सी": 80, "नब्बे": 90,
+  "तेरह": 13, "चौदह": 14, "सोलह": 16, "सत्रह": 17, "अठारह": 18, "उन्नीस": 19, "इक्कीस": 21, "बाईस": 22, "तेईस": 23, "चौबीस": 24, "पैंतीस": 35, "पैंतालीस": 45, "पचपन": 55, "पैंसठ": 65, "पचहत्तर": 75, "पचासी": 85, "पंचानवे": 95,
+  // ordinals: "तीसरी मंज़िल"
+  "पहली": 1, "पहला": 1, "दूसरी": 2, "दूसरा": 2, "तीसरी": 3, "तीसरा": 3, "चौथी": 4, "चौथा": 4, "पाँचवीं": 5, "पांचवीं": 5, "पाँचवा": 5, "छठी": 6, "छठा": 6, "सातवीं": 7, "आठवीं": 8, "नौवीं": 9, "दसवीं": 10,
+  pehli: 1, pahli: 1, doosri: 2, dusri: 2, teesri: 3, tisri: 3, chauthi: 4, first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8, ninth: 9, tenth: 10,
+  thirteen: 13, fourteen: 14, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, sixty: 60, seventy: 70, eighty: 80, ninety: 90,
   "डेढ़": 1.5, dedh: 1.5, "ढाई": 2.5, dhai: 2.5, "आधा": 0.5,
 };
 
@@ -32,9 +37,33 @@ function wordNumber(t) {
   return null;
 }
 
+const HUNDRED = /^(sau|सौ|hundred)$/;
+const THOUSAND = /^(hazar|hazaar|हजार|हज़ार|thousand)$/;
+function wordsToNumber(t) {
+  let total = 0;
+  let cur = 0;
+  let found = false;
+  for (const w of t.split(/[\s,.]+/)) {
+    const n = /^\d+(\.\d+)?$/.test(w) ? Number(w) : NUMBER_WORDS[w];
+    if (n != null) {
+      cur += n;
+      found = true;
+    } else if (HUNDRED.test(w)) {
+      cur = (cur || 1) * 100;
+      found = true;
+    } else if (THOUSAND.test(w)) {
+      total += (cur || 1) * 1000;
+      cur = 0;
+      found = true;
+    }
+  }
+  return found ? total + cur : null;
+}
+
 // First plain number in the answer (digits or a number word).
 export function parseNumber(text) {
   const t = normalize(text);
+  if (/(^|\s)(sau|सौ|hundred|hazar|hazaar|हजार|हज़ार|thousand)(\s|$)/.test(t)) return wordsToNumber(t);
   const m = t.match(/\d+(\.\d+)?/);
   if (m) return Number(m[0]);
   return wordNumber(t);
@@ -165,9 +194,10 @@ export function parseAmenities(text) {
 
 const TYPE_WORDS = {
   residential: [
-    ["Apartment", ["flat", "apartment", "फ्लैट", "अपार्टमेंट"]], ["Independent House", ["house", "ghar", "makan", "bungalow", "घर", "मकान", "बंगला"]],
-    ["Villa", ["villa", "विला"]], ["Builder Floor", ["builder floor", "floor", "बिल्डर फ्लोर"]], ["Penthouse", ["penthouse", "पेंटहाउस"]],
-    ["Studio", ["studio", "rk", "स्टूडियो"]], ["Row House", ["row house", "रो हाउस"]],
+    ["Row House", ["row house", "रो हाउस", "रो-हाउस"]], ["Penthouse", ["penthouse", "पेंटहाउस", "पेंट हाउस"]], ["Builder Floor", ["builder floor", "builder", "बिल्डर फ्लोर", "बिल्डर"]],
+    ["Apartment", ["flat", "apartment", "फ्लैट", "अपार्टमेंट"]], ["Independent House", ["independent", "house", "ghar", "makan", "bungalow", "kothi", "इंडिपेंडेंट", "हाउस", "घर", "मकान", "बंगला", "कोठी"]],
+    ["Villa", ["villa", "विला"]],
+    ["Studio", ["studio", "rk", "स्टूडियो"]],
   ],
   commercial: [
     ["Office", ["office", "ऑफिस", "दफ्तर"]], ["Shop", ["shop", "dukan", "dukaan", "दुकान", "शॉप"]], ["Showroom", ["showroom", "शोरूम"]],
@@ -250,7 +280,7 @@ export const STEPS = [
     show: (d) => (d.bhk ? `${d.bhk} BHK` : ""),
   },
   {
-    id: "bathrooms", label: "Bathrooms", when: (d) => !isLand(d),
+    id: "bathrooms", label: "Bathrooms", when: (d) => isRes(d) || d.type === "Office",
     hi: "कितने बाथरूम हैं?", en: "How many bathrooms are there?",
     parse: (t) => {
       const n = parseNumber(t);
@@ -287,8 +317,8 @@ export const STEPS = [
     hi: "सिक्योरिटी डिपॉज़िट कितना है?", en: "How much is the security deposit?",
     parse: (t) => {
       const n = normalize(t);
-      if (has(n, ["no deposit", "koi nahi", "zero", "कोई नहीं", "नहीं है"])) return { deposit: 0 };
       const deposit = parseMoney(t);
+      if (has(n, ["no deposit", "koi nahi", "zero", "कोई नहीं", "नहीं है", "none"]) || (deposit == null && has(n, ["नहीं", "nahi", "no"]))) return { deposit: 0 };
       return deposit != null ? { deposit } : null;
     },
     show: (d) => (d.deposit != null ? inr(d.deposit) : ""),
@@ -382,3 +412,185 @@ export function toListingBody(d) {
 }
 
 export const ROOMS = ["Living room", "Bedroom", "Kitchen", "Bathroom", "Balcony", "Exterior", "Building", "Parking", "Other"];
+
+// ---------------------------------------------------------------- conversation
+// Makes the assistant sound like a person: spoken values, varied replies,
+// several facts from one sentence, corrections ("नहीं, 90 लाख"), hints.
+
+const byId = Object.fromEntries(STEPS.map((s) => [s.id, s]));
+
+export function spokenMoney(n, lang) {
+  const hi = lang === "hi";
+  const parts = [];
+  const cr = Math.floor(n / 1e7);
+  const lk = Math.round((n % 1e7) / 1e5 * 100) / 100;
+  if (n >= 1e7) {
+    parts.push(`${cr} ${hi ? "करोड़" : "crore"}`);
+    if (lk) parts.push(`${lk} ${hi ? "लाख" : "lakh"}`);
+  } else if (n >= 1e5) parts.push(`${+(n / 1e5).toFixed(2)} ${hi ? "लाख" : "lakh"}`);
+  else if (n >= 1e3 && n % 1e3 === 0) parts.push(`${n / 1e3} ${hi ? "हज़ार" : "thousand"}`);
+  else parts.push(String(n));
+  return `${parts.join(" ")} ${hi ? "रुपये" : "rupees"}`;
+}
+
+const UNIT_WORD = { sqft: ["स्क्वायर फीट", "square feet"], sqm: ["स्क्वायर मीटर", "square metres"], sqyd: ["गज", "square yards"], acre: ["एकड़", "acres"] };
+const FURN = { full: ["फुली फर्निश्ड", "fully furnished"], semi: ["सेमी फर्निश्ड", "semi furnished"], unfurnished: ["अनफर्निश्ड", "unfurnished"] };
+const CAT = { residential: ["रहने वाली प्रॉपर्टी", "a residential property"], commercial: ["कमर्शियल प्रॉपर्टी", "a commercial property"], land: ["प्लॉट या ज़मीन", "a plot of land"] };
+const TYPE_HI = { Apartment: "फ्लैट", "Independent House": "इंडिपेंडेंट हाउस", Villa: "विला", "Builder Floor": "बिल्डर फ्लोर", Penthouse: "पेंटहाउस", Studio: "स्टूडियो", "Row House": "रो हाउस", Office: "ऑफिस", Shop: "दुकान", Showroom: "शोरूम", Warehouse: "गोदाम", "Co-working": "को-वर्किंग स्पेस", "Residential Plot": "रेसिडेंशियल प्लॉट", "Commercial Plot": "कमर्शियल प्लॉट", "Agricultural Land": "खेती की ज़मीन", "Industrial Plot": "इंडस्ट्रियल प्लॉट" };
+const L = (lang, hi, en) => (lang === "hi" ? hi : en);
+
+// How each answer is read back, as a short natural phrase.
+const SAYS = {
+  purpose: (d, l) => (d.purpose === "rent" ? L(l, "आप प्रॉपर्टी किराये पर देना चाहते हैं", "you want to rent it out") : L(l, "आप प्रॉपर्टी बेचना चाहते हैं", "you want to sell")),
+  category: (d, l) => L(l, CAT[d.category]?.[0], CAT[d.category]?.[1]),
+  type: (d, l) => L(l, TYPE_HI[d.type] || d.type, d.type?.toLowerCase()),
+  city: (d) => d.city,
+  locality: (d) => d.locality,
+  bhk: (d, l) => (d.bhk ? L(l, `${d.bhk} BHK`, `${d.bhk} BHK`) : ""),
+  bathrooms: (d, l) => (d.bathrooms != null ? L(l, `${d.bathrooms} बाथरूम`, `${d.bathrooms} bathrooms`) : ""),
+  area: (d, l) => {
+    const v = d.plotArea || d.carpetArea;
+    return v ? `${v} ${L(l, UNIT_WORD[d.areaUnit || "sqft"][0], UNIT_WORD[d.areaUnit || "sqft"][1])}` : "";
+  },
+  price: (d, l) => (d.price ? spokenMoney(d.price, l) + (d.purpose === "rent" ? L(l, " महीना", " a month") : "") : ""),
+  deposit: (d, l) => (d.deposit === 0 ? L(l, "कोई डिपॉज़िट नहीं", "no deposit") : d.deposit ? L(l, `डिपॉज़िट ${spokenMoney(d.deposit, l)}`, `a deposit of ${spokenMoney(d.deposit, l)}`) : ""),
+  furnishing: (d, l) => (d.furnishing ? L(l, FURN[d.furnishing][0], FURN[d.furnishing][1]) : ""),
+  floorNo: (d, l) => (d.floorNo === 0 ? L(l, "ग्राउंड फ्लोर", "ground floor") : d.floorNo != null ? L(l, `${d.floorNo} नंबर फ्लोर`, `floor ${d.floorNo}`) : ""),
+  totalFloors: (d, l) => (d.totalFloors ? L(l, `कुल ${d.totalFloors} मंज़िलें`, `${d.totalFloors} floors in total`) : ""),
+  possession: (d, l) => (d.possession === "ready" ? L(l, "रेडी टू मूव", "ready to move") : d.possession ? L(l, "अभी बन रही है", "under construction") : ""),
+  amenities: (d, l) => (d.amenities?.length ? d.amenities.join(", ") : ""),
+};
+export const sayValue = (id, d, lang) => SAYS[id]?.(d, lang) || "";
+
+// Examples, used when an answer was not understood.
+const HINTS = {
+  purpose: ["बस इतना बोलिए — बेचना है, या किराये पर देना है.", "Just say sell, or rent."],
+  category: ["जैसे — घर, फ्लैट, दुकान, ऑफिस या प्लॉट.", "For example: flat, house, shop, office or plot."],
+  type: ["जैसे — फ्लैट, विला, इंडिपेंडेंट हाउस.", "For example: flat, villa or independent house."],
+  city: ["सिर्फ शहर का नाम बोलिए, जैसे पुणे या नागपुर.", "Just the city name, like Pune or Nagpur."],
+  locality: ["एरिया का नाम बोलिए, जैसे बानेर या वाकड.", "The area name, like Baner or Wakad."],
+  bhk: ["जैसे — दो BHK, या तीन BHK.", "For example: two BHK or three BHK."],
+  bathrooms: ["बस गिनती बोलिए, जैसे दो.", "Just the number, like two."],
+  area: ["जैसे — 1200 स्क्वायर फीट, या 100 गज.", "For example: 1200 square feet, or 100 square yards."],
+  price: ["जैसे — 45 लाख, या 1 करोड़ 20 लाख. किराये के लिए — 25 हज़ार.", "For example: 45 lakh, or 1 crore 20 lakh. For rent: 25 thousand."],
+  deposit: ["जैसे — 1 लाख, या कोई डिपॉज़िट नहीं.", "For example: 1 lakh, or no deposit."],
+  furnishing: ["फर्निश्ड, सेमी-फर्निश्ड या अनफर्निश्ड — इनमें से एक.", "Furnished, semi-furnished or unfurnished."],
+  floorNo: ["जैसे — तीसरी मंज़िल, या ग्राउंड फ्लोर.", "For example: third floor, or ground floor."],
+  totalFloors: ["बिल्डिंग की कुल मंज़िलें, जैसे दस.", "Total floors in the building, like ten."],
+  possession: ["रेडी टू मूव, या अंडर कंस्ट्रक्शन.", "Ready to move, or under construction."],
+  amenities: ["जैसे — लिफ्ट, पार्किंग, सिक्योरिटी. कुछ नहीं है तो आगे बोलिए.", "Like lift, parking, security. Say skip if none."],
+};
+const RENT_HINT = ["जैसे — 15 हज़ार, या 25 हज़ार महीना.", "For example: 15 thousand, or 25 thousand a month."];
+const SALE_HINT = ["जैसे — 45 लाख, या 1 करोड़ 20 लाख.", "For example: 45 lakh, or 1 crore 20 lakh."];
+export const hintFor = (id, lang, d = {}) => {
+  const i = lang === "hi" ? 0 : 1;
+  if (id === "price") return (d.purpose === "rent" ? RENT_HINT : SALE_HINT)[i];
+  return HINTS[id]?.[i] || "";
+};
+
+const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
+export const ackWord = (lang) =>
+  pickOne(lang === "hi" ? ["बढ़िया!", "अच्छा जी,", "ठीक है,", "समझ गई,", "बहुत अच्छे!", "जी, नोट कर लिया,"] : ["Great!", "Got it,", "Perfect,", "Okay, noted,", "Lovely,", "Alright,"]);
+export const missLine = (lang, n) =>
+  lang === "hi"
+    ? pickOne(n > 1 ? ["माफ़ कीजिए, अब भी साफ़ नहीं सुन पाई.", "सॉरी, एक बार और बताइए."] : ["माफ़ कीजिए, ठीक से समझ नहीं पाई.", "सॉरी, ये मुझे समझ नहीं आया."])
+    : pickOne(n > 1 ? ["Sorry, I still didn't catch that.", "Sorry, one more time please."] : ["Sorry, I didn't quite get that.", "Sorry, I missed that."]);
+
+// Sale price said without a unit ("85") almost always means lakh; rent ("25") thousand.
+const _priceParse = byId.price.parse;
+byId.price.parse = (t, d) => {
+  const n = normalize(t);
+  const hasUnit = /(crore|cr|करोड़|करोड|lakh|lac|लाख|hazar|thousand|हजार|हज़ार|\d{3,})/.test(n);
+  if (!hasUnit) {
+    const x = parseNumber(t);
+    if (x && x < 1000) return { price: Math.round(x * (d.purpose === "rent" ? 1e3 : 1e5)) };
+  }
+  return _priceParse(t, d);
+};
+
+// Steps that can safely be picked out of any sentence (each needs its own keyword).
+const GREEDY = {
+  purpose: (t, d) => byId.purpose.parse(t, d),
+  category: (t, d) => byId.category.parse(t, d),
+  // "घर" alone does not say which kind of home, so it is not enough here.
+  type: (t, d) => (d.category ? byId.type.parse(normalize(t).replace(/(^|\s)(ghar|घर|makan|मकान|home)(?=\s|$)/g, " "), d) : null),
+  city: (t) => {
+    const n = normalize(t);
+    const hit = Object.entries(CITY_ALIASES).find(([, a]) => a.some((w) => (/^[a-z ]+$/.test(w) ? new RegExp(`(^|[^a-z])${w}($|[^a-z])`).test(n) : n.includes(w))));
+    return hit ? { city: hit[0] } : null;
+  },
+  bhk: (t, d) => {
+    const n = normalize(t);
+    const m = n.match(/(\d+(?:\.\d)?|[a-zऀ-ॿ]+)\s*(bhk|बीएचके|बी एच के|बीएचके)/);
+    if (!m) return null;
+    const v = /^\d/.test(m[1]) ? Number(m[1]) : NUMBER_WORDS[m[1]];
+    return v ? { bhk: Math.round(v), ...(d.category ? {} : { category: "residential" }) } : null;
+  },
+  area: (t, d) => (/(sq|square|स्क्वायर|वर्ग|फीट|feet|ft|गज|gaj|yard|एकड़|acre)/.test(normalize(t)) ? byId.area.parse(t, d) : null),
+  price: (t, d) => (/(crore|करोड़|करोड|lakh|lac|लाख|hazar|thousand|हजार|हज़ार)/.test(normalize(t)) && !/(deposit|डिपॉज़िट|डिपॉजिट)/.test(normalize(t)) ? _priceParse(t, d) : null),
+  furnishing: (t, d) => byId.furnishing.parse(t, d),
+  possession: (t, d) => byId.possession.parse(t, d),
+};
+
+// The order matters: purpose/category first so type and BHK can use them.
+const GREEDY_ORDER = ["purpose", "category", "type", "city", "bhk", "area", "price", "furnishing", "possession"];
+
+// Reads every safe fact in one answer. `include` = steps it may (re)fill.
+export function extractMany(text, draft, include) {
+  let d = { ...draft };
+  const got = [];
+  for (const id of GREEDY_ORDER) {
+    if (!include(id)) continue;
+    const st = byId[id];
+    if (st.when && !st.when(d)) continue;
+    const patch = GREEDY[id](text, d);
+    if (patch) {
+      d = { ...d, ...patch };
+      got.push(id);
+    }
+  }
+  return { draft: d, got };
+}
+
+const CORRECTION = ["nahi", "nahin", "galat", "wrong", "actually", "sorry", "badal", "change", "नहीं", "गलत", "बदल", "असल में", "सॉरी"];
+export const isCorrection = (text) => has(normalize(text), CORRECTION);
+export const isRepeat = (text) => has(normalize(text), ["repeat", "again", "phir se", "fir se", "dobara", "kya bola", "samajh nahi", "फिर से", "दोबारा", "क्या बोला", "क्या पूछा", "समझ नहीं आया", "सुनाई नहीं"]);
+export const isWait = (text) => has(normalize(text), ["wait", "ruko", "rukiye", "ek minute", "hold on", "रुको", "रुकिए", "एक मिनट", "एक सेकंड"]);
+
+// The full read-back before saving.
+export function summaryLine(d, lang) {
+  const hi = lang === "hi";
+  const where = [d.locality, d.city].filter(Boolean).join(hi ? ", " : ", ");
+  const what = [d.bhk ? `${d.bhk} BHK` : "", sayValue("type", d, lang)].filter(Boolean).join(" ");
+  const bits = [sayValue("area", d, lang), sayValue("furnishing", d, lang), sayValue("possession", d, lang)].filter(Boolean).join(", ");
+  const dep = d.purpose === "rent" ? sayValue("deposit", d, lang) : "";
+  const price = sayValue("price", d, lang) + (dep ? ", " + dep : "");
+  return hi
+    ? `तो एक बार दोहरा देती हूँ — ${where} में ${what}, ${bits ? bits + ", " : ""}${d.purpose === "rent" ? "किराया" : "कीमत"} ${price}. क्या सब सही है?`
+    : `Let me read that back: a ${what} in ${where}${bits ? `, ${bits}` : ""}, ${d.purpose === "rent" ? "rent" : "price"} ${price}. Is everything correct?`;
+}
+
+// "उम्म", "hmm", "आ..." — thinking sounds, not answers.
+export function isFiller(text) {
+  const t = normalize(text).replace(/[.,…-]/g, " ").trim();
+  if (!t) return true;
+  return t.split(/\s+/).every((w) => /^(u+m+|h+m+|a+h*|uh+|e+r+m*|o+h*|hmm+|अ+ं*|अं+|उ+(म्?)+|उ+ं*|ह(म्?)+|ह्म+|हूँ*|हुं|आ+|एं+|अ(म्?)+|ओ+|ऊँ+)$/.test(w));
+}
+
+// Names the recogniser may have misheard; the assistant checks them back.
+export const needsNameCheck = (id, d) => id === "locality" || (id === "city" && !Object.keys(CITY_ALIASES).includes(d.city));
+
+
+// Answers a person would double-check ("12 square feet?").
+export function isOdd(id, d) {
+  const sale = d.purpose !== "rent";
+  if (id === "area") {
+    if (d.category === "land") return d.areaUnit === "sqft" && d.plotArea < 100;
+    return (d.areaUnit || "sqft") === "sqft" && (d.carpetArea < 100 || d.carpetArea > 50000);
+  }
+  if (id === "price") return sale ? d.price < 1e5 || d.price > 5e9 : d.price < 1000 || d.price > 5e6;
+  if (id === "bhk") return d.bhk > 8;
+  if (id === "bathrooms") return d.bathrooms > (d.bhk || 4) + 3;
+  if (id === "totalFloors") return d.floorNo != null && d.totalFloors < d.floorNo;
+  return false;
+}

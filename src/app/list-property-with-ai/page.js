@@ -1,5 +1,5 @@
 import { withSeo, breadcrumbLd, JsonLd } from "@/lib/seo";
-import PageHero from "@/components/ui/PageHero";
+import VoiceHero from "@/components/voice/VoiceHero";
 import VoiceListing from "@/components/voice/VoiceListing";
 
 export const metadata = withSeo("/list-property-with-ai", {
@@ -12,12 +12,8 @@ export default function ListPropertyWithAiPage() {
   return (
     <>
       <JsonLd data={breadcrumbLd([["Post Property", "/post-property"], ["List by voice", "/list-property-with-ai"]])} />
-      <PageHero
-        title="List Your Property by Voice"
-        subtitle="Just talk. Answer a few simple questions in Hindi or English, add photos, and submit. No long forms."
-        compact
-      />
-      <section className="py-10 md:py-14">
+      <VoiceHero />
+      <section id="voice-start" className="scroll-mt-20 py-10 md:py-14">
         <VoiceListing />
       </section>
     </>

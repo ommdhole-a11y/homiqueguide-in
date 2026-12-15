@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  ArrowLeft, ArrowRight, Bot, Check, Clock, ExternalLink, ImagePlus, Keyboard, Languages, Loader2, Mic, MicOff,
+  ArrowLeft, ArrowRight, Volume2, Bot, Check, Clock, ExternalLink, ImagePlus, Keyboard, Languages, Loader2, Mic, MicOff,
   Pencil, Phone, PhoneOff, RotateCcw, Send, ShieldCheck, Sparkles, Trash2, Upload,
 } from "lucide-react";
 import { API_BASE, assetUrl } from "@/lib/api";
@@ -10,9 +10,11 @@ import { siteFetch, loginUrl, DASHBOARD_URL } from "@/lib/account";
 import { trackEvent } from "@/lib/analytics";
 import {
   STEPS, activeSteps, nextStep, textOf, isSkip, isBack, parseYesNo, toListingBody, ROOMS, inr,
+  extractMany, sayValue, hintFor, ackWord, missLine, isCorrection, isRepeat, isWait, summaryLine, isFiller, needsNameCheck, isOdd,
 } from "@/lib/voiceListing";
 import { listen, speak, stopSpeaking, voicesReady, recognitionSupported, speechSupported } from "./speech";
 
+const byId = (id) => STEPS.find((st) => st.id === id);
 const MAX_CALL_SECONDS = 10 * 60;
 const MAX_PHOTOS = 20;
 const STORE = "hq-voice-listing";
@@ -24,24 +26,46 @@ const LANGS = {
 
 const SAY = {
   hi: {
-    hello: "नमस्ते! मैं होमिक गाइड का ऑटोमेटेड वॉइस असिस्टेंट हूँ. मैं कुछ आसान सवाल पूछूँगा और आपकी प्रॉपर्टी की लिस्टिंग तैयार करूँगा. आप कभी भी पीछे बोलकर पिछला सवाल बदल सकते हैं.",
-    ok: "ठीक है",
-    again: "माफ़ कीजिए, मैं समझ नहीं पाया. एक बार फिर बताइए, या नीचे टाइप कर दीजिए.",
-    skipNo: "ये ज़रूरी है, कृपया बताइए.",
-    summary: "बहुत बढ़िया, सारी जानकारी मिल गई. स्क्रीन पर देखकर बताइए, क्या सब सही है?",
-    photos: "बहुत बढ़िया! अब अपनी प्रॉपर्टी की फ़ोटो अपलोड कर दीजिए. आप लिविंग रूम, बेडरूम, किचन, बालकनी और बाहर की फ़ोटो डाल सकते हैं.",
-    fix: "कोई बात नहीं. स्क्रीन पर जो गलत है उसे बदल दीजिए.",
+    hello: (n) => `नमस्ते${n ? ` ${n} जी` : ""}! मैं होमिक गाइड की वॉइस असिस्टेंट हूँ, एक ऑटोमेटेड असिस्टेंट. आपकी प्रॉपर्टी की लिस्टिंग बनाने में मदद करूँगी. बस कुछ आसान सवाल पूछूँगी, आप आराम से जवाब दीजिए. एक बार में कई बातें भी बता सकते हैं. चलिए, शुरू करते हैं!`,
+    repeat: "ज़रूर, फिर से पूछती हूँ.",
+    think: "कोई बात नहीं, आराम से सोच लीजिए.",
+    good: "बढ़िया.",
+    heardRight: (v) => `${v}, सही सुना मैंने?`,
+    oddCheck: (v) => `${v}? ये थोड़ा अलग लग रहा है, क्या सही है?`,
+    sayAgain: "ओह, माफ़ कीजिए. एक बार फिर बताइए.",
+    wait: "ज़रूर, आराम से. जब तैयार हों, बता दीजिए.",
+    stillThere: "हैलो, क्या आप मुझे सुन पा रहे हैं?",
+    stillThere2: "कोई जल्दी नहीं है. चाहें तो नीचे टाइप भी कर सकते हैं.",
+    skipOk: "कोई बात नहीं, आगे चलते हैं.",
+    skipNo: "ये जानकारी ज़रूरी है, इसके बिना लिस्टिंग नहीं बन पाएगी.",
+    back: "ठीक है, पिछला सवाल फिर से.",
+    changed: "ठीक है, बदल दिया.",
+    whatWrong: "कोई बात नहीं. बताइए, क्या बदलना है? जैसे, कीमत 90 लाख है.",
+    fix: "ठीक है. स्क्रीन पर जो गलत है, उसे वहीं बदल दीजिए.",
+    photos: "बहुत बढ़िया, आपकी डिटेल्स सेव हो गई हैं! अब बस प्रॉपर्टी की कुछ फ़ोटो डाल दीजिए, लिविंग रूम, बेडरूम, किचन और बाहर की. दिन की रोशनी वाली साफ़ फ़ोटो सबसे अच्छी रहती हैं. धन्यवाद!",
     timeUp: "कॉल का समय पूरा हो गया. बाकी जानकारी स्क्रीन पर भर दीजिए.",
+    saveFail: "माफ़ कीजिए, सेव करने में दिक्कत आई. स्क्रीन पर देखकर दोबारा कोशिश कीजिए.",
   },
   en: {
-    hello: "Hello! I'm HomiqueGuide's automated voice assistant. I'll ask a few simple questions and prepare your property listing. Say back at any time to change the previous answer.",
-    ok: "Got it",
-    again: "Sorry, I didn't catch that. Please say it again, or type it below.",
-    skipNo: "This one is needed, please tell me.",
-    summary: "Great, I have everything. Please check the details on screen. Is everything correct?",
-    photos: "Great! Now please upload photos of your property: living room, bedrooms, kitchen, balcony and outside.",
-    fix: "No problem. Please correct anything that is wrong on the screen.",
+    hello: (n) => `Hi${n ? ` ${n}` : ""}! I'm HomiqueGuide's voice assistant, an automated assistant. I'll help you create your property listing. I'll ask a few simple questions, so take your time. You can also tell me several things at once. Let's begin!`,
+    repeat: "Sure, let me ask again.",
+    think: "No problem, take your time.",
+    good: "Great.",
+    heardRight: (v) => `${v}, did I get that right?`,
+    oddCheck: (v) => `${v}? That sounds a bit unusual, is that right?`,
+    sayAgain: "Oh, sorry about that. Please tell me once more.",
+    wait: "Of course, take your time. Tell me when you're ready.",
+    stillThere: "Hello, can you hear me?",
+    stillThere2: "No rush at all. You can also type below if that's easier.",
+    skipOk: "No problem, let's move on.",
+    skipNo: "I need this one, the listing can't be created without it.",
+    back: "Okay, the previous question again.",
+    changed: "Okay, changed that.",
+    whatWrong: "No problem. What should I change? For example, the price is 90 lakh.",
+    fix: "Okay. Please correct anything that's wrong on the screen.",
+    photos: "Wonderful, your details are saved! Now just add some photos: living room, bedrooms, kitchen and outside. Clear daylight photos work best. Thank you!",
     timeUp: "The call time is over. Please fill in the rest on screen.",
+    saveFail: "Sorry, I couldn't save that. Please check the screen and try again.",
   },
 };
 
@@ -218,6 +242,7 @@ export default function VoiceListing() {
         recRef.current?.stop();
         resolve(t);
       };
+      let silent = 0;
       answerRef.current = finish;
       setHeard("");
       if (queuedRef.current) {
@@ -240,7 +265,12 @@ export default function VoiceListing() {
           .then((t) => {
             if (finished) return;
             if (t) finish(t);
-            else if (live.current) setTimeout(hear, 250); // silence: keep listening
+            else if (live.current) {
+              // silence: keep listening a while, then let the assistant check in
+              silent++;
+              if (silent >= 3) finish("");
+              else setTimeout(hear, 250);
+            }
           })
           .catch(() => {
             setError("Microphone access is blocked. Allow it in the browser, or type your answers.");
@@ -254,76 +284,184 @@ export default function VoiceListing() {
     });
   }
 
+  // The conversation. `lead` is what is said before the next question (an
+  // acknowledgement, "sorry", etc.) so the assistant flows like a person.
   async function runCall() {
     const s = SAY[lang];
-    await say(s.hello);
+    const first = (account?.name || "").trim().split(/\s+/)[0] || "";
+    await say(s.hello(/^[\p{L}]{2,20}$/u.test(first) ? first : ""));
     let misses = 0;
+    let quiet = 0;
+    let lead = "";
+    let override = null;
     while (live.current) {
       const step = nextStep(draftRef.current, doneRef.current);
       if (!step) break;
       const q = textOf(lang === "hi" ? step.hi : step.en, draftRef.current);
-      await say(misses ? `${s.again} ${q}` : q);
+      await say(override ?? [lead, q].filter(Boolean).join(" "));
+      lead = "";
+      override = null;
       if (!live.current) return;
       const answer = await getAnswer(step);
       if (!live.current) return;
+
+      if (!answer) {
+        quiet++;
+        override = quiet >= 2 ? s.stillThere2 : `${s.stillThere} ${q}`;
+        continue;
+      }
+      quiet = 0;
       setMode("thinking");
       setHeard(answer);
+
+      if (isFiller(answer)) {
+        lead = s.think;
+        continue;
+      }
+      if (isRepeat(answer)) {
+        lead = s.repeat;
+        continue;
+      }
+      if (isWait(answer)) {
+        override = s.wait;
+        continue;
+      }
       if (isBack(answer) && historyRef.current.length) {
         const prev = historyRef.current.pop();
         doneRef.current = new Set([...doneRef.current].filter((id) => id !== prev));
         setDone(new Set(doneRef.current));
+        lead = s.back;
         misses = 0;
         continue;
       }
       if (isSkip(answer)) {
         if (step.required) {
-          await say(s.skipNo);
+          lead = s.skipNo;
           continue;
         }
         historyRef.current.push(step.id);
         update({}, step.id);
+        lead = s.skipOk;
         misses = 0;
         continue;
       }
+
+      // The answer to this question, plus anything else said in the same breath.
       const patch = step.parse(answer, draftRef.current);
-      if (!patch) {
-        misses++;
-        if (misses >= 3 && !step.required) {
-          historyRef.current.push(step.id);
-          update({}, step.id);
-          misses = 0;
+      const base = { ...draftRef.current, ...(patch || {}) };
+      const more = extractMany(answer, base, (id) => id !== step.id && !doneRef.current.has(id));
+      const got = [...(patch ? [step.id] : []), ...more.got];
+
+      if (got.length) {
+        misses = 0;
+        if (step.id === "category" && draftRef.current.category && patch && draftRef.current.category !== patch.category) {
+          doneRef.current = new Set([...doneRef.current].filter((id) => ["purpose", "category"].includes(id)));
+        }
+        historyRef.current.push(...got);
+        draftRef.current = more.draft;
+        doneRef.current = new Set([...doneRef.current, ...got]);
+        setDraft(draftRef.current);
+        setDone(new Set(doneRef.current));
+        // "फ्लैट" already says it is residential: don't read both.
+        const checkId = got.find((id) => needsNameCheck(id, draftRef.current) || isOdd(id, draftRef.current));
+        // The value being checked is said once, in the check question.
+        const spoken = got.filter((id) => id !== checkId && !(id === "category" && got.includes("type")));
+        const said = spoken.map((id) => sayValue(id, draftRef.current, lang)).filter(Boolean).join(", ");
+        lead = said ? `${ackWord(lang)} ${said}.` : "";
+
+        // Names are easy to mishear, and some numbers sound wrong: check them
+        // back the way a person would ("12 square feet? Is that right?").
+        let tries = 0;
+        while (checkId && live.current && tries++ < 3) {
+          const value = sayValue(checkId, draftRef.current, lang);
+          const odd = isOdd(checkId, draftRef.current);
+          await say([lead, odd ? s.oddCheck(value) : s.heardRight(value)].filter(Boolean).join(" "));
+          lead = "";
+          const reply = await getAnswer(byId(checkId));
+          if (!live.current) return;
+          if (!reply || isFiller(reply)) continue;
+          setHeard(reply);
+          const yn = parseYesNo(reply);
+          if (yn === true && !isCorrection(reply)) {
+            lead = s.good;
+            break;
+          }
+          // "नहीं, वाकड" / "नहीं, 1200": the right value straight away
+          const cleaned = reply.replace(/^(nahi|nahin|no|नहीं|ना|गलत|galat)[\s,.]*/i, "").trim();
+          const fresh = cleaned && yn !== true && parseYesNo(cleaned) === null && !isFiller(cleaned) ? byId(checkId).parse(cleaned, draftRef.current) : null;
+          if (fresh) {
+            update(fresh);
+            lead = `${ackWord(lang)} ${sayValue(checkId, draftRef.current, lang)}.`;
+            if (isOdd(checkId, draftRef.current)) continue;
+            break;
+          }
+          // plain "no": ask that question again
+          doneRef.current = new Set([...doneRef.current].filter((id) => id !== checkId));
+          setDone(new Set(doneRef.current));
+          historyRef.current = historyRef.current.filter((id) => id !== checkId);
+          lead = s.sayAgain;
+          break;
         }
         continue;
       }
-      misses = 0;
-      historyRef.current.push(step.id);
-      // Changing sell/rent or the kind of property resets answers that depend on it.
-      if (step.id === "category" && draftRef.current.category && draftRef.current.category !== patch.category) {
-        doneRef.current = new Set([...doneRef.current].filter((id) => ["purpose", "category"].includes(id)));
+
+      // "नहीं, कीमत 90 लाख है": a fix to something already answered.
+      if (isCorrection(answer)) {
+        const fixed = extractMany(answer, draftRef.current, (id) => doneRef.current.has(id));
+        const changed = fixed.got.filter((id) => sayValue(id, fixed.draft, lang) !== sayValue(id, draftRef.current, lang));
+        if (changed.length) {
+          update(fixed.draft);
+          lead = `${s.changed} ${changed.map((id) => sayValue(id, draftRef.current, lang)).join(", ")}.`;
+          continue;
+        }
       }
-      update(patch, step.id);
-      const shown = step.show(draftRef.current);
-      if (shown) await say(`${s.ok}, ${shown}.`);
+
+      misses++;
+      if (misses >= 3 && !step.required) {
+        historyRef.current.push(step.id);
+        update({}, step.id);
+        lead = s.skipOk;
+        misses = 0;
+        continue;
+      }
+      override = `${missLine(lang, misses)} ${hintFor(step.id, lang, draftRef.current)}`;
     }
     if (!live.current) return;
-    await say(s.summary);
-    const yes = parseYesNo(await getAnswer(null));
+
+    // Read everything back; allow a couple of spoken fixes.
+    for (let round = 0; round < 3 && live.current; round++) {
+      await say([round === 0 ? lead : "", summaryLine(draftRef.current, lang)].filter(Boolean).join(" "));
+      let reply = await getAnswer(null);
+      if (!live.current) return;
+      if (!reply) continue;
+      setHeard(reply);
+      const yes = parseYesNo(reply);
+      if (yes === true && !isCorrection(reply)) {
+        const ok = await saveDraft();
+        await say(ok ? s.photos : s.saveFail);
+        endCall();
+        setStage(ok ? "photos" : "review");
+        return;
+      }
+      // "नहीं, कीमत 90 लाख है" can come in the same breath.
+      let fixed = extractMany(reply, draftRef.current, () => true);
+      let changed = fixed.got.filter((id) => sayValue(id, fixed.draft, lang) !== sayValue(id, draftRef.current, lang));
+      if (!changed.length) {
+        await say(s.whatWrong);
+        reply = await getAnswer(null);
+        if (!live.current) return;
+        setHeard(reply);
+        fixed = extractMany(reply, draftRef.current, () => true);
+        changed = fixed.got.filter((id) => sayValue(id, fixed.draft, lang) !== sayValue(id, draftRef.current, lang));
+      }
+      if (!changed.length) break;
+      update(fixed.draft);
+      await say(`${s.changed} ${changed.map((id) => sayValue(id, draftRef.current, lang)).join(", ")}.`);
+    }
     if (!live.current) return;
-    if (yes === false) {
-      await say(s.fix);
-      endCall();
-      setStage("review");
-      return;
-    }
-    const ok = await saveDraft();
-    if (ok) {
-      await say(s.photos);
-      endCall();
-      setStage("photos");
-    } else {
-      endCall();
-      setStage("review");
-    }
+    await say(s.fix);
+    endCall();
+    setStage("review");
   }
 
   async function startCall() {
@@ -565,6 +703,17 @@ function Intro({ account, lang, setLang, canHear, onStart, resume, onResume, onD
             </button>
           ))}
         </div>
+
+        <button
+          type="button"
+          onClick={async () => {
+            await voicesReady();
+            speak(lang === "hi" ? "नमस्ते! मैं होमिक गाइड की वॉइस असिस्टेंट हूँ. आपकी प्रॉपर्टी लिस्ट करने में मदद करूँगी." : "Hi! I am HomiqueGuide's voice assistant. I will help you list your property.", LANGS[lang].speak);
+          }}
+          className="mt-3 inline-flex items-center gap-2 rounded-full bg-slate-50 px-4 py-2 text-sm font-semibold text-primary ring-1 ring-slate-200 transition hover:bg-primary-light"
+        >
+          <Volume2 className="h-4 w-4" /> {lang === "hi" ? "आवाज़ सुनिए" : "Hear the voice"}
+        </button>
 
         <ol className="mt-6 grid gap-3 text-sm text-body sm:grid-cols-3">
           {[["1", "Talk", "Answer a few questions"], ["2", "Photos", "Upload from phone or computer"], ["3", "Review", "Check and submit"]].map(([n, t, d]) => (

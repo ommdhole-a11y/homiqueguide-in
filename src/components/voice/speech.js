@@ -9,16 +9,29 @@ export const recognitionSupported = () =>
 
 export const speechSupported = () => typeof window !== "undefined" && "speechSynthesis" in window;
 
-function pickVoice(lang) {
-  const voices = window.speechSynthesis.getVoices();
+// Female voices by name across Chrome (Google), Edge/Windows (Microsoft),
+// Apple and Android. Known male voices are never picked.
+const FEMALE = /(google हिन्दी|google hindi|swara|kalpana|heera|neerja|aarohi|ananya|lekha|veena|kajal|isha|female|woman|hi-in-x-hia|hi-in-x-hie|en-in-x-ena|en-in-x-enc|zira|aria|jenny|samantha)/i;
+const MALE = /(hemant|ravi|madhur|prabhat|rishi|aarav|kunal|\bmale|hi-in-x-hid|hi-in-x-hic|en-in-x-ene|en-in-x-end|david|mark|guy)/i;
+
+export function pickVoice(lang) {
   const base = lang.split("-")[0];
-  return (
-    voices.find((v) => v.lang === lang && /female|google/i.test(v.name)) ||
-    voices.find((v) => v.lang === lang) ||
-    voices.find((v) => v.lang.startsWith(base)) ||
-    null
-  );
+  const score = (v) => {
+    let n = 0;
+    if (v.lang.replace("_", "-") === lang) n += 20;
+    else if (v.lang.startsWith(base)) n += 10;
+    else return -1;
+    if (FEMALE.test(v.name)) n += 30;
+    if (MALE.test(v.name) && !/female/i.test(v.name)) n -= 40;
+    if (/natural|online|neural|enhanced|premium/i.test(v.name)) n += 8;
+    if (/google/i.test(v.name)) n += 4;
+    return n;
+  };
+  const ranked = window.speechSynthesis.getVoices().map((v) => [score(v), v]).filter(([n]) => n >= 0).sort((x, y) => y[0] - x[0]);
+  return ranked[0]?.[1] || null;
 }
+
+export const voiceIsFemale = (v) => Boolean(v && FEMALE.test(v.name));
 
 // Voices load late in Chrome; wait for them once.
 export function voicesReady() {
@@ -38,7 +51,10 @@ export function speak(text, lang) {
     u.lang = lang;
     const v = pickVoice(lang);
     if (v) u.voice = v;
-    u.rate = lang.startsWith("hi") ? 0.95 : 1;
+    // A calm, friendly pace. If only an unnamed/default voice exists, a
+    // slightly higher pitch keeps it soft.
+    u.rate = lang.startsWith("hi") ? 0.97 : 1;
+    u.pitch = voiceIsFemale(v) ? 1.05 : 1.2;
     u.onend = resolve;
     u.onerror = resolve;
     window.speechSynthesis.cancel();
