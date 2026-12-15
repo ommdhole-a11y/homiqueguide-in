@@ -49,7 +49,7 @@ export default async function BlogPage() {
             <span className="text-xs font-bold uppercase tracking-[0.18em] text-primary">All guides</span>
             <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-heading sm:text-3xl">Find the answer you need</h2>
           </Reveal>
-          <BlogExplorer posts={posts} categories={blogCategories} />
+          <BlogExplorer posts={posts} />
         </div>
       </section>
 

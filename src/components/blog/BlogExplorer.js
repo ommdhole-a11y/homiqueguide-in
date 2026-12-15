@@ -4,11 +4,10 @@ import { useEffect, useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
 import { PostCard } from "./PostCard";
 
-// Search box and topic filter for the blog list. Every post is in the page HTML
+// Search box for the blog list (topics are linked in the page header). Every post is in the page HTML
 // (good for search engines); filtering only hides cards in the browser.
-export default function BlogExplorer({ posts, categories }) {
+export default function BlogExplorer({ posts }) {
   const [q, setQ] = useState("");
-  const [cat, setCat] = useState("");
 
   // The header search box sends readers here as /blog?q=...
   useEffect(() => {
@@ -22,30 +21,15 @@ export default function BlogExplorer({ posts, categories }) {
   const shown = useMemo(() => {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
     return posts.filter((p) => {
-      if (cat && p.category !== cat) return false;
       const text = `${p.title} ${p.excerpt} ${p.category}`.toLowerCase();
       return words.every((w) => text.includes(w));
     });
-  }, [posts, q, cat]);
-
-  const used = categories.filter((c) => posts.some((p) => p.category === c.slug));
-  const tab = (active) =>
-    `shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${active ? "bg-primary text-white shadow-md shadow-primary/25" : "bg-white text-body ring-1 ring-slate-200 hover:text-primary hover:ring-primary/40"}`;
+  }, [posts, q]);
 
   return (
     <div>
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Filter by topic">
-          <button type="button" role="tab" aria-selected={!cat} onClick={() => setCat("")} className={tab(!cat)}>
-            All guides
-          </button>
-          {used.map((c) => (
-            <button key={c.slug} type="button" role="tab" aria-selected={cat === c.slug} onClick={() => setCat(c.slug)} className={tab(cat === c.slug)}>
-              {c.name}
-            </button>
-          ))}
-        </div>
-        <label className="relative block w-full lg:w-80">
+      <div>
+        <label className="relative block w-full sm:max-w-md">
           <span className="sr-only">Search guides</span>
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
           <input
@@ -77,7 +61,7 @@ export default function BlogExplorer({ posts, categories }) {
       ) : (
         <div className="mt-4 rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-10 text-center">
           <p className="font-semibold text-heading">No guides match your search.</p>
-          <button type="button" onClick={() => { setQ(""); setCat(""); }} className="mt-3 text-sm font-bold text-primary hover:underline">
+          <button type="button" onClick={() => setQ("")} className="mt-3 text-sm font-bold text-primary hover:underline">
             Show all guides
           </button>
         </div>
