@@ -1,5 +1,7 @@
 "use client";
 
+import { API_BASE } from "@/lib/api";
+
 // Browser speech (free, no API key): speechSynthesis to talk, SpeechRecognition
 // to listen. Chrome sends recognised audio to its own speech service; the page
 // says so before a call starts.
@@ -44,7 +46,81 @@ export function voicesReady() {
   });
 }
 
+// ---------------------------------------------------------------- natural voice
+// Neural female voice from our own server (Kokoro, free and self-hosted).
+// Sentences are fetched one after another and played in order, so speech
+// starts after the first sentence. Any failure falls back to browser speech.
+
+
+let neuralOk = true; // switched off for the page after a failure
+let current = null; // { audio, cancelled }
+
+const cache = new Map();
+function fetchClip(text, lang) {
+  const key = `${lang}|${text}`;
+  if (!cache.has(key)) {
+    const p = fetch(`${API_BASE}/app/voice/tts`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json", "X-HQ-Client": "1" },
+      body: JSON.stringify({ text, lang: lang.startsWith("hi") ? "hi" : "en" }),
+    }).then((r) => {
+      if (!r.ok) throw new Error("tts");
+      return r.blob();
+    }).then((b) => URL.createObjectURL(b));
+    p.catch(() => cache.delete(key));
+    cache.set(key, p);
+  }
+  return cache.get(key);
+}
+
+// Say Latin abbreviations the Hindi way so the Hindi voice reads them clearly.
+const forVoice = (text, lang) =>
+  lang.startsWith("hi") ? text.replace(/\bBHK\b/g, "बी एच के").replace(/\bRK\b/g, "आर के").replace(/₹/g, "") : text;
+
+const sentences = (text) => text.match(/[^.?!।]+[.?!।]*/g)?.map((x) => x.trim()).filter(Boolean) || [text];
+
+// Warm the cache for a line that is about to be said.
+export const prepare = (text, lang) => {
+  if (neuralOk && text) sentences(forVoice(text, lang)).slice(0, 1).forEach((t) => fetchClip(t, lang).catch(() => {}));
+};
+
+async function speakNeural(text, lang) {
+  const job = { cancelled: false, audio: null };
+  current = job;
+  const parts = sentences(forVoice(text, lang));
+  const clips = [];
+  // fetch in order (the server makes one at a time anyway)
+  let chain = Promise.resolve();
+  for (const p of parts) {
+    chain = chain.then(() => fetchClip(p, lang));
+    clips.push(chain);
+  }
+  for (const clip of clips) {
+    const url = await clip; // throws -> caller falls back
+    if (job.cancelled) return;
+    await new Promise((resolve) => {
+      const a = new Audio(url);
+      job.audio = a;
+      a.onended = resolve;
+      a.onerror = resolve;
+      a.play().catch(resolve);
+    });
+    if (job.cancelled) return;
+  }
+}
+
 export function speak(text, lang) {
+  if (neuralOk && text) {
+    return speakNeural(text, lang).catch(() => {
+      neuralOk = false;
+      return speakBrowser(text, lang);
+    });
+  }
+  return speakBrowser(text, lang);
+}
+
+function speakBrowser(text, lang) {
   return new Promise((resolve) => {
     if (!speechSupported() || !text) return resolve();
     const u = new SpeechSynthesisUtterance(text);
@@ -62,7 +138,14 @@ export function speak(text, lang) {
   });
 }
 
-export const stopSpeaking = () => speechSupported() && window.speechSynthesis.cancel();
+export const stopSpeaking = () => {
+  if (current) {
+    current.cancelled = true;
+    current.audio?.pause();
+    current.audio?.dispatchEvent(new Event("ended"));
+  }
+  if (speechSupported()) window.speechSynthesis.cancel();
+};
 
 // Listens for one answer. onInterim shows live captions. Resolves with the
 // final text, or "" when nothing was heard. Returns { promise, stop }.

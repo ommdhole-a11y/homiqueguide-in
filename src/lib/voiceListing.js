@@ -490,7 +490,8 @@ export const hintFor = (id, lang, d = {}) => {
 
 const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
 export const ackWord = (lang) =>
-  pickOne(lang === "hi" ? ["बढ़िया!", "अच्छा जी,", "ठीक है,", "समझ गई,", "बहुत अच्छे!", "जी, नोट कर लिया,"] : ["Great!", "Got it,", "Perfect,", "Okay, noted,", "Lovely,", "Alright,"]);
+  // Each ends a sentence, so it plays at once (pre-made) while the rest is made.
+  pickOne(lang === "hi" ? ["बढ़िया!", "अच्छा जी.", "ठीक है.", "समझ गई.", "बहुत अच्छे!", "जी, नोट कर लिया."] : ["Great!", "Got it.", "Perfect.", "Okay, noted.", "Lovely.", "Alright."]);
 export const missLine = (lang, n) =>
   lang === "hi"
     ? pickOne(n > 1 ? ["माफ़ कीजिए, अब भी साफ़ नहीं सुन पाई.", "सॉरी, एक बार और बताइए."] : ["माफ़ कीजिए, ठीक से समझ नहीं पाई.", "सॉरी, ये मुझे समझ नहीं आया."])
