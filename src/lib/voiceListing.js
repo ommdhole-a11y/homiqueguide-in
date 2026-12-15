@@ -106,6 +106,24 @@ export function parseArea(text) {
   return { value: n, unit };
 }
 
+const MONTHS = [["jan", "जनवरी"], ["feb", "फरवरी"], ["mar", "मार्च"], ["apr", "अप्रैल"], ["may", "मई"], ["jun", "जून"], ["jul", "जुलाई"], ["aug", "अगस्त"], ["sep", "सितंबर"], ["oct", "अक्टूबर"], ["nov", "नवंबर"], ["dec", "दिसंबर"]];
+const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+// "अभी", "अगले महीने", "15 जनवरी", "March" -> YYYY-MM-DD (never in the past)
+export function parseDate(text, today = new Date()) {
+  const t = normalize(text);
+  const base = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  if (/(abhi|turant|immediately|right now|now|ready|अभी|तुरंत|फौरन|आज)/.test(t)) return ymd(base);
+  if (/(next month|agle mahine|अगले महीने)/.test(t)) return ymd(new Date(base.getFullYear(), base.getMonth() + 1, 1));
+  if (/(next week|agle hafte|अगले हफ्ते|अगले सप्ताह)/.test(t)) return ymd(new Date(base.getFullYear(), base.getMonth(), base.getDate() + 7));
+  const mi = MONTHS.findIndex(([en, hi]) => t.includes(en) || t.includes(hi));
+  if (mi < 0) return null;
+  const day = Math.min(31, Math.max(1, parseNumber(t.replace(/20\d\d/, "")) || 1));
+  let d = new Date(base.getFullYear(), mi, day);
+  if (d < base) d = new Date(base.getFullYear() + 1, mi, day);
+  return ymd(d);
+}
+
 export function parseYesNo(text) {
   const t = normalize(text);
   if (has(t, ["nahi", "nahin", "no", "nope", "galat", "wrong", "नहीं", "नही", "गलत"])) return false;
@@ -151,6 +169,10 @@ export function toLatin(text) {
 // Clean a spoken name (city, locality): Latin title case, extra words removed.
 export function parseName(text) {
   let t = String(text || "").trim();
+  // "हाँ", "नहीं", "umm" are answers, not place names
+  t = t.replace(/^(haan|han|haa|hanji|yes|ji|जी|हाँ|हां|हा)[\s,.]+/i, "");
+  if (parseYesNo(t) !== null && t.split(/\s+/).length <= 2) return null;
+  if (isFiller(t)) return null;
   t = t.replace(/^(mera|meri|hamara|it is|it's|its|in|at|है|में|मेरा|मेरी)\s+/i, "");
   // Drop trailing filler words: "हिंजवडी में है" -> "हिंजवडी"
   let prev;
@@ -365,6 +387,85 @@ export const STEPS = [
     },
     show: (d) => ({ ready: "Ready to move", under_construction: "Under construction" })[d.possession] || "",
   },
+  // ---- detailed mode (asked only when the user picks "detailed") ----
+  {
+    id: "propertyAge", label: "Property age", detailed: true,
+    when: (d) => d.detailedMode && !isLand(d) && d.possession !== "under_construction",
+    hi: "प्रॉपर्टी कितने साल पुरानी है? नई हो तो नई बोलिए.", en: "How old is the property? Say new if it is brand new.",
+    parse: (t) => {
+      const n = normalize(t);
+      if (has(n, ["new", "brand new", "nayi", "naya", "नई", "नया", "बिल्कुल नई"]) && parseNumber(t) == null) return { propertyAge: "new" };
+      const y = parseNumber(t);
+      if (y == null || y > 150) return null;
+      return { propertyAge: y < 1 ? "0-1" : y <= 5 ? "1-5" : y <= 10 ? "5-10" : "10+" };
+    },
+    show: (d) => ({ new: "New", "0-1": "Under 1 year", "1-5": "1–5 years", "5-10": "5–10 years", "10+": "10+ years" })[d.propertyAge] || "",
+  },
+  {
+    id: "facing", label: "Facing", detailed: true, when: (d) => d.detailedMode,
+    hi: "प्रॉपर्टी किस दिशा में खुलती है? जैसे पूर्व, पश्चिम, उत्तर या दक्षिण.", en: "Which direction does it face? East, west, north or south.",
+    parse: (t) => {
+      const n = normalize(t);
+      const N = has(n, ["north", "uttar", "उत्तर", "नॉर्थ"]), S = has(n, ["south", "dakshin", "दक्षिण", "साउथ"]);
+      const E = has(n, ["east", "purv", "poorv", "पूर्व", "पूरब", "ईस्ट"]), W = has(n, ["west", "paschim", "पश्चिम", "वेस्ट"]);
+      const v = N && E ? "north-east" : N && W ? "north-west" : S && E ? "south-east" : S && W ? "south-west" : N ? "north" : S ? "south" : E ? "east" : W ? "west" : null;
+      return v ? { facing: v } : null;
+    },
+    show: (d) => (d.facing ? d.facing.replace(/(^|-)\w/g, (c) => c.toUpperCase()) : ""),
+  },
+  {
+    id: "balconies", label: "Balconies", detailed: true, when: (d) => d.detailedMode && isRes(d),
+    hi: "कितनी बालकनी हैं?", en: "How many balconies are there?",
+    parse: (t) => {
+      if (has(normalize(t), ["koi nahi", "none", "no balcony", "कोई नहीं", "नहीं है"])) return { balconies: 0 };
+      const n = parseNumber(t);
+      return n != null && n <= 10 ? { balconies: Math.round(n) } : null;
+    },
+    show: (d) => (d.balconies != null ? String(d.balconies) : ""),
+  },
+  {
+    id: "maintenance", label: "Maintenance / month", detailed: true, when: (d) => d.detailedMode && !isLand(d),
+    hi: "हर महीने का मेंटेनेंस कितना है? न हो तो नहीं बोलिए.", en: "What is the monthly maintenance? Say none if there isn't any.",
+    parse: (t) => {
+      const m = parseMoney(t) ?? (parseNumber(t) >= 100 ? parseNumber(t) : null);
+      if (m != null) return { maintenance: m };
+      return has(normalize(t), ["nahi", "none", "no", "zero", "नहीं", "कोई नहीं"]) ? { maintenance: 0 } : null;
+    },
+    show: (d) => (d.maintenance === 0 ? "None" : d.maintenance ? inr(d.maintenance) : ""),
+  },
+  {
+    id: "priceNegotiable", label: "Negotiable", detailed: true, when: (d) => d.detailedMode && !isRent(d),
+    hi: "क्या कीमत में थोड़ी बातचीत हो सकती है?", en: "Is the price negotiable?",
+    parse: (t) => {
+      const yn = parseYesNo(t);
+      if (has(normalize(t), ["fixed", "fix", "फिक्स", "फिक्स्ड"])) return { priceNegotiable: false };
+      if (has(normalize(t), ["negotiable", "नेगोशिएबल", "बात हो सकती"])) return { priceNegotiable: true };
+      return yn == null ? null : { priceNegotiable: yn };
+    },
+    show: (d) => (d.priceNegotiable == null ? "" : d.priceNegotiable ? "Negotiable" : "Fixed"),
+  },
+  {
+    id: "preferredTenants", label: "Preferred tenants", detailed: true, when: (d) => d.detailedMode && isRent(d) && isRes(d),
+    hi: "किसे किराये पर देना पसंद करेंगे? फैमिली, बैचलर्स, कंपनी, या कोई भी?", en: "Who would you prefer as tenants? Family, bachelors, company, or anyone?",
+    parse: (t) => {
+      const n = normalize(t);
+      if (has(n, ["anyone", "any", "koi bhi", "sab", "कोई भी", "सभी"])) return { preferredTenants: "any" };
+      if (has(n, ["family", "families", "parivar", "फैमिली", "परिवार"])) return { preferredTenants: "family" };
+      if (has(n, ["bachelor", "bachelors", "students", "बैचलर", "बैचलर्स", "स्टूडेंट"])) return { preferredTenants: "bachelors" };
+      if (has(n, ["company", "corporate", "कंपनी", "कॉर्पोरेट"])) return { preferredTenants: "company" };
+      return null;
+    },
+    show: (d) => ({ any: "Anyone", family: "Family", bachelors: "Bachelors", company: "Company lease" })[d.preferredTenants] || "",
+  },
+  {
+    id: "availableFrom", label: "Available from", detailed: true, when: (d) => d.detailedMode && isRent(d),
+    hi: "प्रॉपर्टी कब से खाली है? जैसे अभी से, अगले महीने से, या कोई तारीख.", en: "From when is it available? For example now, next month, or a date.",
+    parse: (t) => {
+      const date = parseDate(t);
+      return date ? { availableFrom: date } : null;
+    },
+    show: (d) => (d.availableFrom ? new Date(`${d.availableFrom}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : ""),
+  },
   {
     id: "amenities", label: "Amenities", when: (d) => !isLand(d),
     hi: "कौन सी सुविधाएँ हैं? जैसे लिफ्ट, पार्किंग, सिक्योरिटी, पावर बैकअप, जिम. कोई नहीं हो तो आगे बोलिए.",
@@ -408,6 +509,14 @@ export function toListingBody(d) {
     ...(d.totalFloors ? { totalFloors: d.totalFloors } : {}),
     ...(d.possession ? { possession: d.possession } : {}),
     ...(d.amenities?.length ? { amenities: d.amenities } : {}),
+    ...(d.propertyAge ? { propertyAge: d.propertyAge } : {}),
+    ...(d.facing ? { facing: d.facing } : {}),
+    ...(d.balconies != null ? { balconies: d.balconies } : {}),
+    ...(d.maintenance != null ? { maintenance: d.maintenance } : {}),
+    ...(d.priceNegotiable != null ? { priceNegotiable: d.priceNegotiable } : {}),
+    ...(d.preferredTenants ? { preferredTenants: d.preferredTenants } : {}),
+    ...(d.availableFrom ? { availableFrom: d.availableFrom } : {}),
+    ...(d.description ? { description: d.description } : {}),
   };
 }
 
@@ -459,6 +568,13 @@ const SAYS = {
   totalFloors: (d, l) => (d.totalFloors ? L(l, `कुल ${d.totalFloors} मंज़िलें`, `${d.totalFloors} floors in total`) : ""),
   possession: (d, l) => (d.possession === "ready" ? L(l, "रेडी टू मूव", "ready to move") : d.possession ? L(l, "अभी बन रही है", "under construction") : ""),
   amenities: (d, l) => (d.amenities?.length ? d.amenities.join(", ") : ""),
+  propertyAge: (d, l) => (d.propertyAge === "new" ? L(l, "बिल्कुल नई प्रॉपर्टी", "a brand new property") : d.propertyAge ? L(l, `${d.propertyAge.replace("-", " से ").replace("+", " से ज़्यादा")} साल पुरानी`, `${d.propertyAge.replace("-", " to ").replace("+", " plus")} years old`) : ""),
+  facing: (d, l) => (d.facing ? L(l, `${{ north: "उत्तर", south: "दक्षिण", east: "पूर्व", west: "पश्चिम", "north-east": "उत्तर-पूर्व", "north-west": "उत्तर-पश्चिम", "south-east": "दक्षिण-पूर्व", "south-west": "दक्षिण-पश्चिम" }[d.facing]} मुखी`, `${d.facing.replace("-", " ")} facing`) : ""),
+  balconies: (d, l) => (d.balconies != null ? L(l, d.balconies ? `${d.balconies} बालकनी` : "कोई बालकनी नहीं", d.balconies ? `${d.balconies} balcon${d.balconies > 1 ? "ies" : "y"}` : "no balcony") : ""),
+  maintenance: (d, l) => (d.maintenance === 0 ? L(l, "कोई मेंटेनेंस नहीं", "no maintenance") : d.maintenance ? L(l, `मेंटेनेंस ${spokenMoney(d.maintenance, l)} महीना`, `maintenance ${spokenMoney(d.maintenance, l)} a month`) : ""),
+  priceNegotiable: (d, l) => (d.priceNegotiable == null ? "" : d.priceNegotiable ? L(l, "कीमत में बातचीत हो सकती है", "price is negotiable") : L(l, "कीमत फिक्स है", "price is fixed")),
+  preferredTenants: (d, l) => L(l, { any: "कोई भी किरायेदार", family: "फैमिली", bachelors: "बैचलर्स", company: "कंपनी लीज़" }[d.preferredTenants], { any: "any tenant", family: "families", bachelors: "bachelors", company: "company lease" }[d.preferredTenants]) || "",
+  availableFrom: (d, l) => (d.availableFrom ? L(l, `${new Date(d.availableFrom + "T00:00:00").toLocaleDateString("hi-IN", { day: "numeric", month: "long" })} से खाली`, `available from ${new Date(d.availableFrom + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "long" })}`) : ""),
 };
 export const sayValue = (id, d, lang) => SAYS[id]?.(d, lang) || "";
 
@@ -479,6 +595,13 @@ const HINTS = {
   totalFloors: ["बिल्डिंग की कुल मंज़िलें, जैसे दस.", "Total floors in the building, like ten."],
   possession: ["रेडी टू मूव, या अंडर कंस्ट्रक्शन.", "Ready to move, or under construction."],
   amenities: ["जैसे — लिफ्ट, पार्किंग, सिक्योरिटी. कुछ नहीं है तो आगे बोलिए.", "Like lift, parking, security. Say skip if none."],
+  propertyAge: ["जैसे — नई, या पाँच साल पुरानी.", "For example: new, or five years old."],
+  facing: ["जैसे — पूर्व, या उत्तर-पूर्व.", "For example: east, or north east."],
+  balconies: ["बस गिनती बोलिए, जैसे दो.", "Just the number, like two."],
+  maintenance: ["जैसे — दो हज़ार, या नहीं.", "For example: two thousand, or none."],
+  priceNegotiable: ["हाँ या नहीं बोलिए.", "Just say yes or no."],
+  preferredTenants: ["फैमिली, बैचलर्स, कंपनी, या कोई भी.", "Family, bachelors, company, or anyone."],
+  availableFrom: ["जैसे — अभी से, अगले महीने से, या 15 जनवरी.", "For example: now, next month, or 15 January."],
 };
 const RENT_HINT = ["जैसे — 15 हज़ार, या 25 हज़ार महीना.", "For example: 15 thousand, or 25 thousand a month."];
 const SALE_HINT = ["जैसे — 45 लाख, या 1 करोड़ 20 लाख.", "For example: 45 lakh, or 1 crore 20 lakh."];
@@ -594,4 +717,74 @@ export function isOdd(id, d) {
   if (id === "bathrooms") return d.bathrooms > (d.bhk || 4) + 3;
   if (id === "totalFloors") return d.floorNo != null && d.totalFloors < d.floorNo;
   return false;
+}
+
+
+// ---------------------------------------------------------------- description, score, price
+
+const UNIT_EN = { sqft: "sq ft", sqm: "sq m", sqyd: "sq yd", acre: "acres" };
+const TENANT_EN = { any: "anyone", family: "families", bachelors: "bachelors", company: "a company lease" };
+
+// A readable description made only from what the owner said (no invented claims).
+export function autoDescription(d) {
+  const place = [d.locality, d.city].filter(Boolean).join(", ");
+  const what = [d.bhk ? `${d.bhk} BHK` : "", (d.type || "property").toLowerCase()].filter(Boolean).join(" ");
+  const out = [];
+  out.push(`${/^[aeiou]/i.test(what) ? "An" : "A"} ${what} ${d.purpose === "rent" ? "for rent" : "for sale"}${place ? ` in ${place}` : ""}.`);
+  const area = d.plotArea || d.carpetArea;
+  const bits = [];
+  if (area) bits.push(`${d.plotArea ? "a plot area" : "a carpet area"} of ${area} ${UNIT_EN[d.areaUnit || "sqft"]}`);
+  if (d.bathrooms) bits.push(`${d.bathrooms} bathroom${d.bathrooms > 1 ? "s" : ""}`);
+  if (d.balconies) bits.push(`${d.balconies} balcon${d.balconies > 1 ? "ies" : "y"}`);
+  if (bits.length) out.push(`It has ${bits.join(", ").replace(/, ([^,]*)$/, " and $1")}.`);
+  const more = [];
+  if (d.furnishing) more.push({ full: "fully furnished", semi: "semi-furnished", unfurnished: "unfurnished" }[d.furnishing]);
+  if (d.facing) more.push(`${d.facing.replace("-", "-")} facing`);
+  if (d.floorNo != null) more.push(d.floorNo === 0 ? "on the ground floor" : `on floor ${d.floorNo}${d.totalFloors ? ` of ${d.totalFloors}` : ""}`);
+  if (more.length) out.push(`The property is ${more.join(", ").replace(/, ([^,]*)$/, " and $1")}.`);
+  if (d.possession === "ready") out.push("It is ready to move in.");
+  if (d.possession === "under_construction") out.push("It is under construction.");
+  if (d.propertyAge) out.push(d.propertyAge === "new" ? "It is a new property." : `The property is ${d.propertyAge.replace("-", " to ").replace("+", " plus")} years old.`);
+  if (d.amenities?.length) out.push(`Amenities include ${d.amenities.join(", ").toLowerCase().replace(/, ([^,]*)$/, " and $1")}.`);
+  if (d.purpose === "rent") {
+    if (d.price) out.push(`Monthly rent is ${inr(d.price)}${d.deposit ? ` with a security deposit of ${inr(d.deposit)}` : ""}.`);
+    if (d.maintenance) out.push(`Maintenance is ${inr(d.maintenance)} a month.`);
+    if (d.preferredTenants) out.push(`Preferred tenants: ${TENANT_EN[d.preferredTenants]}.`);
+    if (d.availableFrom) out.push(`Available from ${new Date(d.availableFrom + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}.`);
+  } else if (d.price) {
+    out.push(`Expected price is ${inr(d.price)}${d.priceNegotiable ? ", negotiable" : ""}.`);
+    if (d.maintenance) out.push(`Maintenance is ${inr(d.maintenance)} a month.`);
+  }
+  return out.join(" ").replace(/₹/g, "Rs ");
+}
+
+// How complete and attractive the listing is, with the next things to add.
+export function qualityScore(d, photos = 0) {
+  const checks = [
+    [Boolean(d.city && d.locality), 15, "Location"],
+    [d.price > 0, 15, "Price"],
+    [Boolean(d.carpetArea || d.plotArea), 10, "Area"],
+    [photos >= 1, 10, "Add at least one photo"],
+    [photos >= 5, 15, "Add 5 or more photos (living room, bedrooms, kitchen, bathroom, outside)"],
+    [Boolean(d.furnishing) || d.category === "land", 5, "Furnishing"],
+    [(d.amenities?.length || 0) >= 3 || d.category === "land", 10, "Add amenities (at least 3)"],
+    [Boolean(d.facing), 5, "Facing direction"],
+    [Boolean(d.propertyAge) || d.category === "land" || d.possession === "under_construction", 5, "Property age"],
+    [(d.description || "").length >= 120, 10, "A description of a few lines"],
+  ];
+  const score = checks.reduce((a, [ok, w]) => a + (ok ? w : 0), 0);
+  return { score, tips: checks.filter(([ok]) => !ok).map(([, , t]) => t) };
+}
+
+// One spoken line about real asking prices nearby (from /app/voice/price-insight).
+export function priceInsightLine(info, d, lang) {
+  if (!info) return "";
+  const hi = lang === "hi";
+  const where = info.place;
+  const range = `${spokenMoney(info.low, lang)} ${hi ? "से" : "to"} ${spokenMoney(info.high, lang)}`;
+  const what = d.bhk ? `${d.bhk} BHK` : hi ? "ऐसी प्रॉपर्टी" : "similar properties";
+  const base = hi
+    ? `जानकारी के लिए: ${where} में ${info.count} लाइव लिस्टिंग्स में ${what} लगभग ${range} ${d.purpose === "rent" ? "महीने किराये पर" : "में"} लिस्ट हैं.`
+    : `For reference: across ${info.count} live listings in ${where}, ${what} are listed at about ${range}${d.purpose === "rent" ? " a month" : ""}.`;
+  return base;
 }

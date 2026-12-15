@@ -74,6 +74,12 @@ function fetchClip(text, lang) {
   return cache.get(key);
 }
 
+// Speaking speed chosen by the user (0.85 slow, 1 normal, 1.15 fast).
+let rate = 1;
+export const setSpeechRate = (r) => {
+  rate = r;
+};
+
 // Say Latin abbreviations the Hindi way so the Hindi voice reads them clearly.
 const forVoice = (text, lang) =>
   lang.startsWith("hi") ? text.replace(/\bBHK\b/g, "बी एच के").replace(/\bRK\b/g, "आर के").replace(/₹/g, "") : text;
@@ -101,6 +107,8 @@ async function speakNeural(text, lang) {
     if (job.cancelled) return;
     await new Promise((resolve) => {
       const a = new Audio(url);
+      a.playbackRate = rate;
+      a.preservesPitch = true;
       job.audio = a;
       a.onended = resolve;
       a.onerror = resolve;
@@ -129,7 +137,7 @@ function speakBrowser(text, lang) {
     if (v) u.voice = v;
     // A calm, friendly pace. If only an unnamed/default voice exists, a
     // slightly higher pitch keeps it soft.
-    u.rate = lang.startsWith("hi") ? 0.97 : 1;
+    u.rate = (lang.startsWith("hi") ? 0.97 : 1) * rate;
     u.pitch = voiceIsFemale(v) ? 1.05 : 1.2;
     u.onend = resolve;
     u.onerror = resolve;

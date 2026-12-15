@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowLeft, ArrowRight, Volume2, Bot, Check, Clock, ExternalLink, ImagePlus, Keyboard, Languages, Loader2, Mic, MicOff,
-  Pencil, Phone, PhoneOff, RotateCcw, Send, ShieldCheck, Sparkles, Trash2, Upload,
+  Pencil, Phone, PhoneOff, RotateCcw, Send, ShieldCheck, Sparkles, Trash2, Upload, Hand, Gauge, TrendingUp, Zap, ListChecks, MessageSquare,
 } from "lucide-react";
 import { API_BASE, assetUrl } from "@/lib/api";
 import { siteFetch, loginUrl, DASHBOARD_URL } from "@/lib/account";
@@ -11,8 +11,11 @@ import { trackEvent } from "@/lib/analytics";
 import {
   STEPS, activeSteps, nextStep, textOf, isSkip, isBack, parseYesNo, toListingBody, ROOMS, inr,
   extractMany, sayValue, hintFor, ackWord, missLine, isCorrection, isRepeat, isWait, summaryLine, isFiller, needsNameCheck, isOdd,
+  autoDescription, qualityScore, priceInsightLine,
 } from "@/lib/voiceListing";
-import { listen, speak, stopSpeaking, voicesReady, recognitionSupported, speechSupported } from "./speech";
+import { listen, speak, stopSpeaking, voicesReady, recognitionSupported, speechSupported, setSpeechRate } from "./speech";
+
+const SPEEDS = [[0.85, "Slow", "धीरे"], [1, "Normal", "सामान्य"], [1.15, "Fast", "तेज़"]];
 
 const byId = (id) => STEPS.find((st) => st.id === id);
 const MAX_CALL_SECONDS = 10 * 60;
@@ -112,6 +115,12 @@ export default function VoiceListing() {
   const [saving, setSaving] = useState(false);
   const [canHear, setCanHear] = useState(true);
   const [resume, setResume] = useState(null);
+  const [chat, setChat] = useState([]); // live transcript
+  const [speed, setSpeed] = useState(1);
+  const [detailed, setDetailed] = useState(false);
+  const [insight, setInsight] = useState(null);
+  const insightAsked = useRef(false);
+  const chatEnd = useRef(null);
 
   const live = useRef(false);
   const mutedRef = useRef(false);
@@ -127,6 +136,11 @@ export default function VoiceListing() {
   useEffect(() => {
     siteFetch("/account/me").then((r) => setAccount(r.data)).catch(() => setAccount(null));
     setCanHear(recognitionSupported());
+    const sp = Number(localStorage.getItem("hq-voice-speed"));
+    if (SPEEDS.some(([v]) => v === sp)) {
+      setSpeed(sp);
+      setSpeechRate(sp);
+    }
     try {
       const saved = JSON.parse(localStorage.getItem(STORE) || "null");
       if (saved?.draft && Object.keys(saved.draft).length) setResume(saved);
@@ -226,6 +240,7 @@ export default function VoiceListing() {
   async function say(text) {
     if (!live.current) return;
     setAiText(text);
+    setChat((c) => [...c.slice(-60), { who: "ai", text }]);
     setMode("speaking");
     setStatus("Assistant is speaking");
     await speak(text, LANGS[lang].speak);
@@ -240,6 +255,7 @@ export default function VoiceListing() {
         finished = true;
         answerRef.current = null;
         recRef.current?.stop();
+        if (t) setChat((c) => [...c.slice(-60), { who: "me", text: t }]);
         resolve(t);
       };
       let silent = 0;
@@ -368,6 +384,15 @@ export default function VoiceListing() {
         const spoken = got.filter((id) => id !== checkId && !(id === "category" && got.includes("type")));
         const said = spoken.map((id) => sayValue(id, draftRef.current, lang)).filter(Boolean).join(", ");
         lead = said ? `${ackWord(lang)} ${said}.` : "";
+        // Real asking prices nearby, once, right after the price is heard.
+        if (got.includes("price") && !insightAsked.current && !checkId) {
+          insightAsked.current = true;
+          const info = await fetchInsight(draftRef.current);
+          if (info) {
+            setInsight(info);
+            lead = `${lead} ${priceInsightLine(info, draftRef.current, lang)}`.trim();
+          }
+        }
 
         // Names are easy to mishear, and some numbers sound wrong: check them
         // back the way a person would ("12 square feet? Is that right?").
@@ -391,8 +416,9 @@ export default function VoiceListing() {
           const fresh = cleaned && yn !== true && parseYesNo(cleaned) === null && !isFiller(cleaned) ? byId(checkId).parse(cleaned, draftRef.current) : null;
           if (fresh) {
             update(fresh);
-            lead = `${ackWord(lang)} ${sayValue(checkId, draftRef.current, lang)}.`;
+            // still odd: the check question itself says the value
             if (isOdd(checkId, draftRef.current)) continue;
+            lead = `${ackWord(lang)} ${sayValue(checkId, draftRef.current, lang)}.`;
             break;
           }
           // plain "no": ask that question again
@@ -464,13 +490,57 @@ export default function VoiceListing() {
     setStage("review");
   }
 
+  async function fetchInsight(d) {
+    if (!d.city || !d.price) return null;
+    const q = new URLSearchParams({ purpose: d.purpose || "sale", category: d.category || "residential", city: d.city, locality: d.locality || "", bhk: d.bhk || "" });
+    try {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 2500);
+      const r = await fetch(`${API_BASE}/app/voice/price-insight?${q}`, { credentials: "include", headers: { "X-HQ-Client": "1" }, signal: ctrl.signal });
+      clearTimeout(t);
+      return r.ok ? (await r.json()).data : null;
+    } catch {
+      return null;
+    }
+  }
+
+  // Cut the assistant short and answer straight away, like on a phone call.
+  function interrupt() {
+    if (mode === "speaking") stopSpeaking();
+  }
+
+  function changeSpeed(v) {
+    setSpeed(v);
+    setSpeechRate(v);
+    localStorage.setItem("hq-voice-speed", String(v));
+  }
+
+  useEffect(() => {
+    if (stage !== "call") return;
+    const onKey = (e) => {
+      if (e.code !== "Space" || e.target.closest?.("input, textarea, button")) return;
+      e.preventDefault();
+      interrupt();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  useEffect(() => {
+    chatEnd.current?.scrollIntoView({ block: "nearest" });
+  }, [chat]);
+
   async function startCall() {
     setError("");
     if (!speechSupported()) {
       setError("This browser cannot speak. Open the page in Chrome, Edge or Safari, or fill the form in your dashboard.");
       return;
     }
-    trackEvent("voice_listing_start", { language: lang });
+    trackEvent("voice_listing_start", { language: lang, detailed });
+    draftRef.current = { ...draftRef.current, detailedMode: detailed };
+    setDraft(draftRef.current);
+    setChat([]);
+    insightAsked.current = false;
     setStage("call");
     setSeconds(0);
     setMode("thinking");
@@ -524,7 +594,8 @@ export default function VoiceListing() {
     setSaving(true);
     setError("");
     try {
-      const body = toListingBody(draftRef.current);
+      const d = draftRef.current;
+      const body = toListingBody({ ...d, description: d.description ?? autoDescription(d) });
       const res = draftId
         ? await siteFetch(`/app/properties/${draftId}`, { method: "PUT", body })
         : await siteFetch("/app/properties", { method: "POST", body });
@@ -564,6 +635,8 @@ export default function VoiceListing() {
           lang={lang}
           setLang={setLang}
           canHear={canHear}
+          detailed={detailed}
+          setDetailed={setDetailed}
           onStart={startCall}
           resume={resume}
           onResume={() => {
@@ -603,6 +676,11 @@ export default function VoiceListing() {
               <p className="mt-4 text-xs font-bold uppercase tracking-[0.2em] text-white/70">HomiqueGuide voice assistant · automated</p>
               <div className="mt-4 w-full"><Wave level={level} mode={mode} /></div>
               <p className="mt-4 min-h-[3.5rem] max-w-xl text-lg font-semibold leading-snug sm:text-xl">{aiText}</p>
+              {mode === "speaking" && (
+                <button type="button" onClick={interrupt} className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-sm font-semibold ring-1 ring-white/30 transition hover:bg-white/25">
+                  <Hand className="h-4 w-4" /> {lang === "hi" ? "रोककर बोलिए" : "Interrupt & speak"} <kbd className="hidden rounded bg-white/20 px-1.5 text-[10px] sm:inline">Space</kbd>
+                </button>
+              )}
               <p className="mt-3 min-h-[1.5rem] max-w-xl text-sm text-emerald-100">{heard ? `“${heard}”` : mode === "listening" ? "बोलिए… / Speak now…" : ""}</p>
             </div>
 
@@ -627,10 +705,22 @@ export default function VoiceListing() {
                 <PhoneOff className="h-7 w-7" />
               </button>
             </div>
+            <div className="relative mt-5 flex items-center justify-center gap-1 text-xs" role="group" aria-label="Voice speed">
+              <Gauge className="mr-1 h-4 w-4 text-white/70" />
+              {SPEEDS.map(([v, en, hi]) => (
+                <button key={v} type="button" onClick={() => changeSpeed(v)} aria-pressed={speed === v} className={`rounded-full px-3 py-1 font-semibold transition ${speed === v ? "bg-white text-primary" : "bg-white/10 text-white hover:bg-white/20"}`}>
+                  {lang === "hi" ? hi : en}
+                </button>
+              ))}
+            </div>
             <p className="relative mt-4 text-center text-xs text-white/70">Say “back / वापस” to change the last answer, or “skip / आगे” for optional ones.</p>
           </section>
 
-          <Progress steps={steps} draft={draft} filled={filled} current={current} />
+          <div className="space-y-4 lg:self-start">
+            <Progress steps={steps} draft={draft} filled={filled} current={current} />
+            {insight && <InsightCard info={insight} purpose={draft.purpose} />}
+            <Transcript chat={chat} endRef={chatEnd} />
+          </div>
         </div>
       )}
 
@@ -639,6 +729,7 @@ export default function VoiceListing() {
           steps={steps}
           draft={draft}
           onChange={(patch) => update(patch)}
+          insight={insight}
           missing={missingRequired}
           saving={saving}
           signedIn={Boolean(account)}
@@ -690,7 +781,7 @@ export default function VoiceListing() {
 
 // ---------------------------------------------------------------- pieces
 
-function Intro({ account, lang, setLang, canHear, onStart, resume, onResume, onDiscard }) {
+function Intro({ account, lang, setLang, canHear, detailed, setDetailed, onStart, resume, onResume, onDiscard }) {
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
       <section className="rounded-[2rem] border border-slate-100 bg-white p-6 shadow-sm sm:p-8">
@@ -714,6 +805,16 @@ function Intro({ account, lang, setLang, canHear, onStart, resume, onResume, onD
         >
           <Volume2 className="h-4 w-4" /> {lang === "hi" ? "आवाज़ सुनिए" : "Hear the voice"}
         </button>
+
+        <p className="mt-6 text-xs font-bold uppercase tracking-wider text-muted">How detailed?</p>
+        <div className="mt-2 grid gap-3 sm:grid-cols-2">
+          {[[false, Zap, "Quick", "~3 min · the essentials"], [true, ListChecks, "Detailed", "~5 min · facing, age, balconies, maintenance, tenants"]].map(([v, Icon, t, d]) => (
+            <button key={t} type="button" onClick={() => setDetailed(v)} aria-pressed={detailed === v} className={`flex items-start gap-3 rounded-2xl border-2 px-4 py-3 text-left transition ${detailed === v ? "border-primary bg-primary-light" : "border-slate-200 hover:border-primary/40"}`}>
+              <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${detailed === v ? "text-primary" : "text-muted"}`} />
+              <span><span className={`block font-bold ${detailed === v ? "text-primary" : "text-heading"}`}>{t}</span><span className="block text-xs text-muted">{d}</span></span>
+            </button>
+          ))}
+        </div>
 
         <ol className="mt-6 grid gap-3 text-sm text-body sm:grid-cols-3">
           {[["1", "Talk", "Answer a few questions"], ["2", "Photos", "Upload from phone or computer"], ["3", "Review", "Check and submit"]].map(([n, t, d]) => (
@@ -791,7 +892,7 @@ function Progress({ steps, draft, filled, current }) {
 }
 
 // Every field can be corrected by typing; the same parser reads it ("45 lakh").
-function Review({ steps, draft, onChange, missing, saving, signedIn, onTalk, onSave }) {
+function Review({ steps, draft, onChange, missing, saving, signedIn, onTalk, onSave, insight }) {
   const [edit, setEdit] = useState({});
   const [bad, setBad] = useState({});
   const choices = {
@@ -860,6 +961,22 @@ function Review({ steps, draft, onChange, missing, saving, signedIn, onTalk, onS
         })}
       </dl>
 
+      <div className="mt-6 rounded-2xl border border-slate-100 bg-slate-50 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <label htmlFor="vl-desc" className="flex items-center gap-2 text-sm font-bold text-heading"><Sparkles className="h-4 w-4 text-primary" /> Description</label>
+          <button type="button" onClick={() => onChange({ description: autoDescription(draft) })} className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"><RotateCcw className="h-3.5 w-3.5" /> Write again from my answers</button>
+        </div>
+        <textarea
+          id="vl-desc"
+          rows={4}
+          maxLength={5000}
+          value={draft.description ?? autoDescription(draft)}
+          onChange={(e) => onChange({ description: e.target.value })}
+          className="mt-2 w-full rounded-xl border border-slate-200 bg-white p-3 text-sm leading-6 text-body focus:border-primary focus:outline-none"
+        />
+        <p className="mt-1 text-xs text-muted">Written only from your answers. Add what makes your property special: view, nearby school, metro, market.</p>
+      </div>
+      {insight && <div className="mt-4"><InsightCard info={insight} purpose={draft.purpose} /></div>}
       {missing.length > 0 && <p className="mt-5 text-sm font-semibold text-amber-700">Still needed: {missing.map((m) => m.label).join(", ")}</p>}
       <button
         type="button"
@@ -1074,6 +1191,12 @@ function Preview({ id, onEdit, onPhotos, onSubmitted, setError }) {
     p.furnishing ? { full: "Fully furnished", semi: "Semi-furnished", unfurnished: "Unfurnished" }[p.furnishing] : null,
     p.floorNo != null && p.totalFloors ? `Floor ${p.floorNo === 0 ? "G" : p.floorNo} of ${p.totalFloors}` : null,
     p.possession ? { ready: "Ready to move", under_construction: "Under construction" }[p.possession] : null,
+    p.facing ? `${p.facing.replace(/(^|-)\w/g, (c) => c.toUpperCase())} facing` : null,
+    p.propertyAge ? (p.propertyAge === "new" ? "New" : `${p.propertyAge} yrs old`) : null,
+    p.balconies ? `${p.balconies} balcon${p.balconies > 1 ? "ies" : "y"}` : null,
+    p.maintenance ? `Maintenance ${inr(p.maintenance)}/mo` : null,
+    p.priceNegotiable && p.purpose !== "rent" ? "Negotiable" : null,
+    p.preferredTenants ? `For ${{ any: "anyone", family: "families", bachelors: "bachelors", company: "company lease" }[p.preferredTenants]}` : null,
   ].filter(Boolean);
 
   return (
@@ -1100,6 +1223,7 @@ function Preview({ id, onEdit, onPhotos, onSubmitted, setError }) {
         {p.amenities?.length > 0 && <p className="mt-4 text-sm text-body"><strong className="text-heading">Amenities:</strong> {p.amenities.join(", ")}</p>}
         {p.description && <p className="mt-4 whitespace-pre-line text-sm leading-7 text-body">{p.description}</p>}
         <p className="mt-2 text-xs text-muted">{imgs.length} photo{imgs.length === 1 ? "" : "s"}</p>
+        <Quality p={p} photos={imgs.length} onPhotos={onPhotos} onEdit={onEdit} />
 
         {missing.length > 0 && (
           <ul className="mt-4 list-disc rounded-2xl bg-amber-50 py-3 pl-8 pr-4 text-sm text-amber-800">
@@ -1121,5 +1245,65 @@ function Preview({ id, onEdit, onPhotos, onSubmitted, setError }) {
         </div>
       </div>
     </section>
+  );
+}
+
+// Real asking prices of similar live listings (never shown with fewer than 3).
+function InsightCard({ info, purpose }) {
+  return (
+    <div className="rounded-3xl border border-emerald-100 bg-emerald-50/60 p-5 text-sm">
+      <p className="flex items-center gap-2 font-bold text-emerald-800"><TrendingUp className="h-4 w-4" /> Prices nearby</p>
+      <p className="mt-2 text-emerald-900">
+        Similar live listings in <strong>{info.place}</strong> ask about <strong>{inr(info.low)} – {inr(info.high)}</strong>{purpose === "rent" ? " a month" : ""}.
+      </p>
+      {info.perSqft && <p className="mt-1 text-emerald-900">Typical: {inr(info.perSqft)} per sq ft.</p>}
+      <p className="mt-2 text-xs text-emerald-700">Based on {info.count} live listings on HomiqueGuide. Asking prices, not sale prices; for guidance only.</p>
+    </div>
+  );
+}
+
+function Transcript({ chat, endRef }) {
+  if (!chat.length) return null;
+  return (
+    <div className="rounded-3xl border border-slate-100 bg-white p-4 shadow-sm">
+      <p className="flex items-center gap-2 text-sm font-extrabold text-heading"><MessageSquare className="h-4 w-4 text-primary" /> Conversation</p>
+      <ul className="mt-3 max-h-72 space-y-2 overflow-y-auto pr-1 text-sm" aria-label="Conversation so far">
+        {chat.map((m, i) => (
+          <li key={i} className={`flex ${m.who === "me" ? "justify-end" : ""}`}>
+            <span className={`max-w-[85%] rounded-2xl px-3 py-2 leading-snug ${m.who === "me" ? "rounded-br-sm bg-primary text-white" : "rounded-bl-sm bg-slate-100 text-heading"}`}>{m.text}</span>
+          </li>
+        ))}
+        <li ref={endRef} />
+      </ul>
+    </div>
+  );
+}
+
+// How complete the listing is, and what would make it better.
+function Quality({ p, photos, onPhotos, onEdit }) {
+  const { score, tips } = qualityScore(
+    { ...p, amenities: p.amenities || [], description: p.description || "" },
+    photos
+  );
+  const tone = score >= 80 ? ["text-emerald-600", "from-emerald-400 to-emerald-600", "Excellent"] : score >= 55 ? ["text-amber-600", "from-amber-300 to-amber-500", "Good"] : ["text-rose-600", "from-rose-300 to-rose-500", "Needs work"];
+  return (
+    <div className="mt-5 rounded-2xl border border-slate-100 bg-slate-50 p-4">
+      <div className="flex items-center justify-between text-sm">
+        <p className="font-bold text-heading">Listing quality</p>
+        <p className={`font-extrabold ${tone[0]}`}>{score}/100 · {tone[2]}</p>
+      </div>
+      <div className="mt-2 h-2 overflow-hidden rounded-full bg-white"><div className={`h-full rounded-full bg-gradient-to-r ${tone[1]} transition-all duration-700`} style={{ width: `${score}%` }} /></div>
+      {tips.length > 0 && (
+        <ul className="mt-3 space-y-1 text-xs text-body">
+          {tips.slice(0, 4).map((t) => (
+            <li key={t} className="flex items-center gap-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+              <button type="button" onClick={/photo/i.test(t) ? onPhotos : onEdit} className="text-left hover:text-primary hover:underline">{t}</button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="mt-2 text-[11px] text-muted">More photos and full details help buyers and tenants decide.</p>
+    </div>
   );
 }
