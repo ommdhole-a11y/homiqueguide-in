@@ -1,87 +1,125 @@
 import { Bot, Clock, Languages, Mic, ShieldCheck, Sparkles, ArrowDown } from "lucide-react";
 
-// Hero for /list-property-with-ai: bold headline, word-by-word reveal, and a
-// call card that shows how the conversation feels (clearly marked as an example).
+// Compact hero for /list-property-with-ai. CSS-only animations (see
+// "Voice hero" in globals.css): drifting gradient, word reveal, a mic with
+// pulse rings, and a looping example chat. Respects reduced motion.
 
-const WORDS = ["List", "your", "property"];
-const BARS = [0.35, 0.6, 0.9, 0.5, 1, 0.7, 0.4, 0.85, 0.55, 0.95, 0.45, 0.75, 0.3, 0.65, 0.9, 0.5];
+const BARS = [0.4, 0.7, 1, 0.55, 0.85, 0.45, 0.95, 0.6, 0.35, 0.8, 0.5, 0.9];
+
+const CHAT = [
+  { who: "ai", text: "नमस्ते! प्रॉपर्टी बेचनी है या किराये पर देनी है?", anim: "vhChat1" },
+  { who: "me", text: "पुणे में 2 BHK फ्लैट बेचना है", anim: "vhChat2" },
+  { who: "ai", text: "बढ़िया! कौन सा एरिया है?", anim: "vhChat4" },
+];
 
 export default function VoiceHero() {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-brand-deep via-[#2a1b8f] to-primary text-white">
-      {/* glow */}
-      <span aria-hidden="true" className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-fuchsia-500/30 blur-3xl" />
-      <span aria-hidden="true" className="pointer-events-none absolute -bottom-32 right-0 h-96 w-96 rounded-full bg-sky-400/25 blur-3xl" />
-      <span aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:radial-gradient(white_1px,transparent_1px)] [background-size:22px_22px]" />
+    <section className="vh-bg relative overflow-hidden text-white">
+      {/* drifting glow */}
+      <span aria-hidden="true" className="vh-orb pointer-events-none absolute -left-20 -top-24 h-72 w-72 rounded-full bg-fuchsia-500/35 blur-3xl" />
+      <span aria-hidden="true" className="vh-orb vh-orb-2 pointer-events-none absolute -bottom-28 right-10 h-80 w-80 rounded-full bg-sky-400/25 blur-3xl" />
+      <span aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.06] [background-image:radial-gradient(white_1px,transparent_1px)] [background-size:20px_20px]" />
 
-      <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 py-14 sm:px-6 md:py-20 lg:grid-cols-[1.1fr_0.9fr] lg:px-8">
+      <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-10 sm:px-6 md:py-12 lg:grid-cols-[1fr_380px] lg:px-8">
         <div className="min-w-0">
-          <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider backdrop-blur" style={{ animation: "fadeUp .5s ease-out both" }}>
-            <Sparkles className="h-3.5 w-3.5 text-amber-300" /> New · 100% free · हिंदी / English
-          </p>
-
-          <p className="mt-6 text-lg font-semibold text-white/80 md:text-xl" style={{ animation: "fadeUp .5s .1s ease-out both" }}>
-            बोलिए, और आपकी लिस्टिंग तैयार.
-          </p>
-          <h1 className="mt-2 font-display text-[2.6rem] !text-white font-semibold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl text-balance">
-            {WORDS.map((w, i) => (
-              <span key={w} className="inline-block" style={{ animation: `wordIn .6s ${0.15 + i * 0.12}s ease-out both` }}>
-                {w}&nbsp;
+          <div className="flex flex-wrap items-center gap-3" style={{ animation: "fadeUp .5s ease-out both" }}>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider backdrop-blur">
+              <Sparkles className="h-3.5 w-3.5 text-amber-300" /> New · 100% free
+            </span>
+            {/* small live mic, mobile only (the call card shows on large screens) */}
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 py-1 pl-1 pr-3 text-[11px] font-semibold ring-1 ring-white/15 lg:hidden">
+              <span className="relative flex h-6 w-6 items-center justify-center rounded-full bg-white text-primary">
+                <span className="vh-ring absolute inset-0 rounded-full" />
+                <Mic className="h-3 w-3" />
               </span>
-            ))}
-            <span className="inline bg-gradient-to-r from-amber-200 via-pink-200 to-sky-200 bg-clip-text text-transparent" style={{ animation: "wordIn .7s .55s ease-out both" }}>
+              <span className="flex h-3 items-end gap-[2px]">
+                {BARS.slice(0, 6).map((h, i) => (
+                  <span key={i} className="vh-bar w-[2px] rounded-full bg-white" style={{ height: `${h * 12}px`, animationDelay: `${i * 0.09}s` }} />
+                ))}
+              </span>
+              हिंदी / English
+            </span>
+          </div>
+
+          <h1 className="mt-4 font-display text-[2rem] font-semibold leading-[1.12] tracking-tight !text-white sm:text-4xl lg:text-[2.9rem] text-balance">
+            <span className="inline-block" style={{ animation: "wordIn .6s .1s ease-out both" }}>List your property</span>{" "}
+            <span className="vh-shine inline-block bg-clip-text pb-[0.14em] text-transparent">
               just by talking
             </span>
           </h1>
-          <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/80" style={{ animation: "fadeUp .6s .7s ease-out both" }}>
-            No long forms. Our voice assistant asks simple questions, you answer the way you talk, and your listing is ready to review in a few minutes.
+          <p className="mt-2 max-w-xl text-base leading-relaxed text-white/80 md:text-lg" style={{ animation: "fadeUp .6s .45s ease-out both" }}>
+            <span className="font-semibold text-white">बोलिए, और लिस्टिंग तैयार.</span> Answer a few simple questions in Hindi or English, add photos and submit. No long forms.
           </p>
 
-          <ul className="mt-7 flex flex-wrap gap-2.5 text-sm" style={{ animation: "fadeUp .6s .85s ease-out both" }}>
+          <ul className="mt-5 flex flex-wrap gap-2 text-[13px]" style={{ animation: "fadeUp .6s .6s ease-out both" }}>
             {[
-              [Languages, "Hindi, English, Hinglish"],
-              [Clock, "Takes a few minutes"],
-              [ShieldCheck, "Checked before it goes live"],
+              [Languages, "Hindi · English · Hinglish"],
+              [Clock, "A few minutes"],
+              [ShieldCheck, "Checked before going live"],
             ].map(([Icon, t]) => (
-              <li key={t} className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-2 font-semibold ring-1 ring-white/15 backdrop-blur">
-                <Icon className="h-4 w-4 text-amber-200" /> {t}
+              <li key={t} className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 font-semibold ring-1 ring-white/15 backdrop-blur transition hover:bg-white/20">
+                <Icon className="h-3.5 w-3.5 text-amber-200" /> {t}
               </li>
             ))}
           </ul>
 
-          <a href="#voice-start" className="btn-shine group mt-8 inline-flex items-center gap-3 overflow-hidden rounded-2xl bg-white px-6 py-4 text-base font-extrabold text-primary shadow-xl shadow-black/20 transition hover:-translate-y-0.5" style={{ animation: "fadeUp .6s 1s ease-out both" }}>
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-white"><Mic className="h-4 w-4" /></span>
+          <a
+            href="#voice-start"
+            className="btn-shine group mt-6 inline-flex items-center gap-3 overflow-hidden rounded-2xl bg-white py-2.5 pl-2.5 pr-5 text-sm font-extrabold text-primary shadow-xl shadow-black/20 transition hover:-translate-y-0.5 hover:shadow-2xl"
+            style={{ animation: "fadeUp .6s .75s ease-out both" }}
+          >
+            <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-secondary text-white">
+              <span className="vh-ring absolute inset-0 rounded-xl" />
+              <Mic className="h-4 w-4" />
+            </span>
             Start talking
             <ArrowDown className="h-4 w-4 transition group-hover:translate-y-0.5" />
           </a>
         </div>
 
-        {/* call card */}
-        <div className="relative mx-auto w-full max-w-sm" style={{ animation: "floaty 6s ease-in-out infinite" }} aria-hidden="true">
-          <div className="rounded-[2rem] border border-white/15 bg-white/10 p-6 shadow-2xl shadow-black/30 backdrop-blur-xl">
-            <div className="flex items-center justify-between text-xs font-semibold text-white/80">
-              <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 animate-pulse rounded-full bg-emerald-300" /> On call</span>
-              <span className="font-mono">01:24</span>
-            </div>
-            <div className="mt-6 flex flex-col items-center">
-              <div className="relative">
-                <span className="absolute inset-0 animate-ping rounded-full bg-white/20" />
-                <span className="absolute -inset-3 rounded-full bg-gradient-to-tr from-fuchsia-400/40 to-sky-300/40 blur-md" />
-                <span className="relative flex h-20 w-20 items-center justify-center rounded-full bg-white text-primary shadow-lg"><Bot className="h-9 w-9" /></span>
+        {/* call card: large screens */}
+        <div className="relative hidden lg:block" aria-hidden="true" style={{ animation: "fadeUp .7s .3s ease-out both" }}>
+          <div className="vh-float rounded-[1.75rem] border border-white/15 bg-white/10 p-5 shadow-2xl shadow-black/30 backdrop-blur-xl">
+            <div className="flex items-center gap-3">
+              <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white text-primary shadow-lg">
+                <span className="vh-ring absolute inset-0 rounded-full" />
+                <span className="vh-ring vh-ring-2 absolute inset-0 rounded-full" />
+                <Bot className="h-6 w-6" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-bold">Voice assistant</p>
+                <p className="flex items-center gap-1.5 text-[11px] text-white/70"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-300" /> Automated · on call</p>
               </div>
-              <p className="mt-3 text-[11px] font-bold uppercase tracking-[0.18em] text-white/70">Voice assistant · automated</p>
-              <div className="mt-4 flex h-12 items-center gap-1">
+              <div className="flex h-8 items-center gap-[3px]">
                 {BARS.map((h, i) => (
-                  <span key={i} className="w-1.5 origin-center rounded-full bg-white/90" style={{ height: `${h * 44}px`, animation: `voiceBar 1.1s ${i * 0.07}s ease-in-out infinite` }} />
+                  <span key={i} className="vh-bar w-[3px] rounded-full bg-white/90" style={{ height: `${h * 28}px`, animationDelay: `${i * 0.08}s` }} />
                 ))}
               </div>
             </div>
-            <div className="mt-5 space-y-2.5 text-sm">
-              <p className="max-w-[85%] rounded-2xl rounded-tl-md bg-white px-4 py-2.5 font-medium text-heading shadow">बढ़िया! और कीमत कितनी रखनी है?</p>
-              <p className="ml-auto max-w-[80%] rounded-2xl rounded-tr-md bg-emerald-400/90 px-4 py-2.5 text-right font-semibold text-emerald-950 shadow">85 लाख</p>
-              <p className="max-w-[85%] rounded-2xl rounded-tl-md bg-white px-4 py-2.5 font-medium text-heading shadow">समझ गई, 85 लाख रुपये.</p>
+
+            <div className="mt-4 h-[168px] space-y-2 text-[13px]">
+              {CHAT.map((m, i) => {
+                const bubble = (
+                  <p
+                    className={`max-w-[85%] rounded-2xl px-3.5 py-2 font-medium shadow ${m.who === "ai" ? "rounded-tl-md bg-white text-heading" : "ml-auto w-fit rounded-tr-md bg-emerald-400 text-right text-emerald-950"}`}
+                    style={{ animation: `${m.anim} 9s ease-in-out infinite` }}
+                  >
+                    {m.text}
+                  </p>
+                );
+                if (i < 2) return <div key={m.text}>{bubble}</div>;
+                // the reply: "typing…" dots first, then the message in the same spot
+                return (
+                  <div key={m.text} className="relative">
+                    <p className="absolute left-0 top-0 inline-flex gap-1 rounded-2xl rounded-tl-md bg-white/90 px-3 py-2.5" style={{ animation: "vhChat3 9s ease-in-out infinite" }}>
+                      {[0, 1, 2].map((d) => <span key={d} className="vh-dot h-1.5 w-1.5 rounded-full bg-primary" style={{ animationDelay: `${d * 0.15}s` }} />)}
+                    </p>
+                    {bubble}
+                  </div>
+                );
+              })}
             </div>
-            <p className="mt-4 text-center text-[11px] text-white/60">Example conversation</p>
+            <p className="mt-1 text-center text-[10px] uppercase tracking-wider text-white/50">Example conversation</p>
           </div>
         </div>
       </div>
