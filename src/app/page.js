@@ -14,6 +14,7 @@ import HeroSearch from "@/components/home/HeroSearch";
 import LaunchShowcase from "@/components/home/LaunchShowcase";
 import ExploreSection from "@/components/home/ExploreSection";
 import FaqAccordion from "@/components/home/FaqAccordion";
+import VoiceListingBanner from "@/components/home/VoiceListingBanner";
 import { cities } from "@/data/cities";
 import { getPosts } from "@/lib/blog";
 import { PostCover } from "@/components/blog/PostCard";
@@ -88,6 +89,8 @@ export default async function HomePage() {
       <ExploreSection banners={banners} />
 
       <LaunchShowcase slides={banners.showcase || []} properties={properties.slice(0, 8)} />
+
+      <VoiceListingBanner />
 
       {/* Trust strip */}
       <section className="bg-gradient-to-r from-primary to-secondary py-10 text-white">

@@ -124,6 +124,39 @@ export function parseDate(text, today = new Date()) {
   return ymd(d);
 }
 
+// "मार्च 2027", "dec 2026", "अगले साल जून" -> "YYYY-MM" (never in the past)
+export function parseMonthYear(text, today = new Date()) {
+  const t = normalize(text);
+  const mi = MONTHS.findIndex(([en, hi]) => t.includes(en) || t.includes(hi));
+  if (mi < 0) return null;
+  const y = t.match(/20\d\d/);
+  let year = y ? Number(y[0]) : /(next year|agle saal|अगले साल)/.test(t) ? today.getFullYear() + 1 : today.getFullYear();
+  if (!y && !/(next year|agle saal|अगले साल)/.test(t) && mi < today.getMonth()) year++;
+  if (year < today.getFullYear() || year > today.getFullYear() + 15) return null;
+  return `${year}-${String(mi + 1).padStart(2, "0")}`;
+}
+
+// "एक कवर्ड और एक ओपन", "2 covered", "नहीं है" -> counts. A number without
+// covered/open is not guessed.
+export function parseParking(text) {
+  const n = normalize(text);
+  if (has(n, ["no parking", "koi nahi", "nahi hai", "none", "कोई नहीं", "नहीं है", "पार्किंग नहीं"]) || /^(no|nahi|नहीं)$/.test(n.trim())) return { coveredParking: 0, openParking: 0 };
+  const near = (words) => {
+    for (const w of words) {
+      const i = n.indexOf(w);
+      if (i < 0) continue;
+      const before = n.slice(Math.max(0, i - 14), i);
+      const v = parseNumber(before.split(/[,और]| and /).pop() || "");
+      return v != null && v <= 20 ? Math.round(v) : 1;
+    }
+    return null;
+  };
+  const covered = near(["covered", "basement", "stilt", "garage", "कवर्ड", "कवर", "बेसमेंट", "स्टिल्ट", "गैराज"]);
+  const open = near(["open", "ओपन", "खुली"]);
+  if (covered == null && open == null) return null;
+  return { coveredParking: covered ?? 0, openParking: open ?? 0 };
+}
+
 export function parseYesNo(text) {
   const t = normalize(text);
   if (has(t, ["nahi", "nahin", "no", "nope", "galat", "wrong", "नहीं", "नही", "गलत"])) return false;
@@ -235,21 +268,39 @@ const pickWord = (text, list) => list.find(([, w]) => has(normalize(text), w))?.
 const isRes = (d) => d.category === "residential";
 const isLand = (d) => d.category === "land";
 const isRent = (d) => d.purpose === "rent";
+const isSale = (d) => d.purpose === "sale";
+const RESALE_WORDS = ["resale", "re sale", "second hand", "secondhand", "रीसेल", "री-सेल", "सेकंड हैंड", "सेकेंड हैंड", "पुरानी प्रॉपर्टी", "purani property"];
+const NEW_WORDS = ["new booking", "new property", "fresh", "first sale", "builder", "nayi", "naya", "नई", "नया", "बुकिंग", "बिल्डर", "पहली बार"];
 const hasFloors = (d) => ["Apartment", "Builder Floor", "Penthouse", "Studio", "Office", "Shop", "Showroom", "Co-working"].includes(d.type);
 
 // Each step: id, question (hi: spoken in Hindi mode, en: English mode), when it
 // applies, how to read the answer (returns a patch or null), how to show the value.
 export const STEPS = [
   {
-    id: "purpose", label: "Sell or rent", required: true,
-    hi: "आप अपनी प्रॉपर्टी बेचना चाहते हैं या किराये पर देना चाहते हैं?", en: "Do you want to sell your property or rent it out?",
+    id: "purpose", label: "New, resale or rent", required: true,
+    hi: "आप नई प्रॉपर्टी बेच रहे हैं, रीसेल प्रॉपर्टी बेच रहे हैं, या किराये पर देना चाहते हैं?",
+    en: "Are you selling a new property, a resale property, or renting it out?",
     parse: (t) => {
       const n = normalize(t);
       if (has(n, ["rent", "kiraya", "kiraye", "lease", "किराया", "किराये", "किराए", "रेंट", "लीज"])) return { purpose: "rent" };
-      if (has(n, ["sell", "sale", "bechna", "bech", "बेचना", "बेच", "बिक्री", "सेल"])) return { purpose: "sale" };
+      if (has(n, RESALE_WORDS)) return { purpose: "sale", transactionType: "resale" };
+      const sell = has(n, ["sell", "sale", "bechna", "bech", "बेचना", "बेच", "बिक्री", "सेल"]);
+      if (has(n, NEW_WORDS) && (sell || /(property|प्रॉपर्टी|booking|बुकिंग)/.test(n))) return { purpose: "sale", transactionType: "new" };
+      return sell ? { purpose: "sale" } : null;
+    },
+    show: (d) => (d.purpose === "rent" ? "Rent" : d.purpose === "sale" ? ({ new: "Sell · new", resale: "Sell · resale" })[d.transactionType] || "Sell" : ""),
+  },
+  {
+    id: "transactionType", label: "New or resale", required: false, answered: (d) => Boolean(d.transactionType),
+    when: (d) => isSale(d) && !isLand(d),
+    hi: "ये नई प्रॉपर्टी है जो पहली बार बिक रही है, या रीसेल है?", en: "Is it a new property being sold for the first time, or a resale?",
+    parse: (t) => {
+      const n = normalize(t);
+      if (has(n, RESALE_WORDS) || has(n, ["purani", "पुरानी", "पुराना"])) return { transactionType: "resale" };
+      if (has(n, NEW_WORDS)) return { transactionType: "new" };
       return null;
     },
-    show: (d) => ({ sale: "Sell", rent: "Rent" })[d.purpose] || "",
+    show: (d) => ({ new: "New booking", resale: "Resale" })[d.transactionType] || "",
   },
   {
     id: "category", label: "Property kind", required: true,
@@ -387,10 +438,25 @@ export const STEPS = [
     },
     show: (d) => ({ ready: "Ready to move", under_construction: "Under construction" })[d.possession] || "",
   },
+  {
+    id: "possessionDate", label: "Possession by", when: (d) => isSale(d) && d.possession === "under_construction",
+    hi: "पज़ेशन कब तक मिलने की उम्मीद है? जैसे मार्च 2027.", en: "When is possession expected? For example, March 2027.",
+    parse: (t) => {
+      const m = parseMonthYear(t);
+      return m ? { possessionDate: m } : null;
+    },
+    show: (d) => (d.possessionDate ? new Date(`${d.possessionDate}-01T00:00:00`).toLocaleDateString("en-IN", { month: "short", year: "numeric" }) : ""),
+  },
+  {
+    id: "parking", label: "Parking", when: (d) => !isLand(d),
+    hi: "पार्किंग है? कितनी कवर्ड और कितनी ओपन?", en: "Is there parking? How many covered and how many open spots?",
+    parse: (t) => parseParking(t),
+    show: (d) => (d.coveredParking == null && d.openParking == null ? "" : !d.coveredParking && !d.openParking ? "None" : [d.coveredParking ? `${d.coveredParking} covered` : "", d.openParking ? `${d.openParking} open` : ""].filter(Boolean).join(", ")),
+  },
   // ---- detailed mode (asked only when the user picks "detailed") ----
   {
     id: "propertyAge", label: "Property age", detailed: true,
-    when: (d) => d.detailedMode && !isLand(d) && d.possession !== "under_construction",
+    when: (d) => !isLand(d) && d.possession !== "under_construction" && (d.transactionType === "resale" || (d.detailedMode && d.transactionType !== "new")),
     hi: "प्रॉपर्टी कितने साल पुरानी है? नई हो तो नई बोलिए.", en: "How old is the property? Say new if it is brand new.",
     parse: (t) => {
       const n = normalize(t);
@@ -432,6 +498,36 @@ export const STEPS = [
       return has(normalize(t), ["nahi", "none", "no", "zero", "नहीं", "कोई नहीं"]) ? { maintenance: 0 } : null;
     },
     show: (d) => (d.maintenance === 0 ? "None" : d.maintenance ? inr(d.maintenance) : ""),
+  },
+  {
+    id: "ownership", label: "Ownership", detailed: true, when: (d) => d.detailedMode && isSale(d),
+    hi: "ओनरशिप किस तरह की है? फ्रीहोल्ड, लीज़होल्ड, को-ऑपरेटिव सोसाइटी, या पावर ऑफ अटॉर्नी?",
+    en: "What is the ownership type? Freehold, leasehold, co-operative society, or power of attorney?",
+    parse: (t) => {
+      const n = normalize(t);
+      if (has(n, ["freehold", "free hold", "फ्रीहोल्ड", "फ्री होल्ड"])) return { ownership: "freehold" };
+      if (has(n, ["leasehold", "lease hold", "लीज़होल्ड", "लीजहोल्ड", "लीज होल्ड", "लीज़ होल्ड"])) return { ownership: "leasehold" };
+      if (has(n, ["cooperative", "co operative", "co-operative", "society", "को-ऑपरेटिव", "कोऑपरेटिव", "को ऑपरेटिव", "सोसाइटी"])) return { ownership: "cooperative" };
+      if (has(n, ["power of attorney", "poa", "पावर ऑफ अटॉर्नी", "पावर ऑफ़ अटॉर्नी", "पीओए"])) return { ownership: "poa" };
+      return null;
+    },
+    show: (d) => ({ freehold: "Freehold", leasehold: "Leasehold", cooperative: "Co-operative society", poa: "Power of attorney" })[d.ownership] || "",
+  },
+  {
+    id: "otherRooms", label: "Other rooms", detailed: true, when: (d) => d.detailedMode && isRes(d),
+    hi: "क्या कोई और कमरा है, जैसे पूजा रूम, स्टडी, सर्वेंट रूम या स्टोर रूम?", en: "Any other rooms, like a pooja room, study, servant room or store room?",
+    parse: (t) => {
+      const n = normalize(t);
+      const rooms = [
+        [["pooja", "puja", "mandir", "पूजा", "मंदिर"], "Pooja room"],
+        [["study", "स्टडी"], "Study room"],
+        [["servant", "maid", "सर्वेंट", "नौकर"], "Servant room"],
+        [["store", "स्टोर"], "Store room"],
+      ].filter(([w]) => has(n, w)).map(([, r]) => r);
+      if (rooms.length) return { otherRooms: rooms };
+      return has(n, ["no", "none", "nahi", "koi nahi", "नहीं", "कोई नहीं"]) ? { otherRooms: [] } : null;
+    },
+    show: (d) => (d.otherRooms ? (d.otherRooms.length ? d.otherRooms.join(", ") : "None") : ""),
   },
   {
     id: "priceNegotiable", label: "Negotiable", detailed: true, when: (d) => d.detailedMode && !isRent(d),
@@ -485,7 +581,8 @@ export const inr = (n) => {
 };
 
 export const activeSteps = (draft) => STEPS.filter((s) => !s.when || s.when(draft));
-export const nextStep = (draft, done) => activeSteps(draft).find((s) => !done.has(s.id));
+// A step already answered inside another answer ("रीसेल फ्लैट बेचना है") is not asked again.
+export const nextStep = (draft, done) => activeSteps(draft).find((s) => !done.has(s.id) && !s.answered?.(draft));
 export const textOf = (q, draft) => (typeof q === "function" ? q(draft) : q);
 
 // Fields for POST/PUT /app/properties (same names the listing form uses).
@@ -517,6 +614,12 @@ export function toListingBody(d) {
     ...(d.preferredTenants ? { preferredTenants: d.preferredTenants } : {}),
     ...(d.availableFrom ? { availableFrom: d.availableFrom } : {}),
     ...(d.description ? { description: d.description } : {}),
+    ...(d.transactionType ? { transactionType: d.transactionType } : {}),
+    ...(d.possessionDate ? { possessionDate: d.possessionDate } : {}),
+    ...(d.coveredParking != null ? { coveredParking: d.coveredParking } : {}),
+    ...(d.openParking != null ? { openParking: d.openParking } : {}),
+    ...(d.ownership ? { ownership: d.ownership } : {}),
+    ...(d.otherRooms ? { otherRooms: d.otherRooms } : {}),
   };
 }
 
@@ -550,7 +653,12 @@ const L = (lang, hi, en) => (lang === "hi" ? hi : en);
 
 // How each answer is read back, as a short natural phrase.
 const SAYS = {
-  purpose: (d, l) => (d.purpose === "rent" ? L(l, "आप प्रॉपर्टी किराये पर देना चाहते हैं", "you want to rent it out") : L(l, "आप प्रॉपर्टी बेचना चाहते हैं", "you want to sell")),
+  purpose: (d, l) => (d.purpose === "rent" ? L(l, "आप प्रॉपर्टी किराये पर देना चाहते हैं", "you want to rent it out") : d.transactionType === "resale" ? L(l, "आप रीसेल प्रॉपर्टी बेचना चाहते हैं", "you want to sell a resale property") : d.transactionType === "new" ? L(l, "आप नई प्रॉपर्टी बेचना चाहते हैं", "you want to sell a new property") : L(l, "आप प्रॉपर्टी बेचना चाहते हैं", "you want to sell")),
+  transactionType: (d, l) => ({ new: L(l, "नई प्रॉपर्टी", "a new property"), resale: L(l, "रीसेल प्रॉपर्टी", "a resale property") })[d.transactionType] || "",
+  possessionDate: (d, l) => (d.possessionDate ? L(l, `${new Date(d.possessionDate + "-01T00:00:00").toLocaleDateString("hi-IN", { month: "long", year: "numeric" })} तक पज़ेशन`, `possession by ${new Date(d.possessionDate + "-01T00:00:00").toLocaleDateString("en-IN", { month: "long", year: "numeric" })}`) : ""),
+  parking: (d, l) => (d.coveredParking == null && d.openParking == null ? "" : !d.coveredParking && !d.openParking ? L(l, "पार्किंग नहीं", "no parking") : [d.coveredParking ? L(l, `${d.coveredParking} कवर्ड`, `${d.coveredParking} covered`) : "", d.openParking ? L(l, `${d.openParking} ओपन`, `${d.openParking} open`) : ""].filter(Boolean).join(L(l, " और ", " and ")) + L(l, " पार्किंग", " parking")),
+  ownership: (d, l) => L(l, { freehold: "फ्रीहोल्ड", leasehold: "लीज़होल्ड", cooperative: "को-ऑपरेटिव सोसाइटी", poa: "पावर ऑफ अटॉर्नी" }[d.ownership], { freehold: "freehold", leasehold: "leasehold", cooperative: "co-operative society", poa: "power of attorney" }[d.ownership]) || "",
+  otherRooms: (d, l) => (d.otherRooms ? (d.otherRooms.length ? (l === "hi" ? d.otherRooms.map((r) => ({ "Pooja room": "पूजा रूम", "Study room": "स्टडी रूम", "Servant room": "सर्वेंट रूम", "Store room": "स्टोर रूम" })[r] || r) : d.otherRooms).join(", ") : L(l, "कोई और कमरा नहीं", "no other rooms")) : ""),
   category: (d, l) => L(l, CAT[d.category]?.[0], CAT[d.category]?.[1]),
   type: (d, l) => L(l, TYPE_HI[d.type] || d.type, d.type?.toLowerCase()),
   city: (d) => d.city,
@@ -580,7 +688,12 @@ export const sayValue = (id, d, lang) => SAYS[id]?.(d, lang) || "";
 
 // Examples, used when an answer was not understood.
 const HINTS = {
-  purpose: ["बस इतना बोलिए — बेचना है, या किराये पर देना है.", "Just say sell, or rent."],
+  purpose: ["बस इतना बोलिए — नई बेचनी है, रीसेल है, या किराये पर देनी है.", "Just say new, resale, or rent."],
+  transactionType: ["नई बोलिए, या रीसेल.", "Say new, or resale."],
+  possessionDate: ["महीना और साल बोलिए, जैसे दिसंबर 2027.", "Say the month and year, like December 2027."],
+  parking: ["जैसे — एक कवर्ड, या दो ओपन, या नहीं है.", "For example: one covered, two open, or none."],
+  ownership: ["फ्रीहोल्ड, लीज़होल्ड, सोसाइटी, या पावर ऑफ अटॉर्नी.", "Freehold, leasehold, society, or power of attorney."],
+  otherRooms: ["जैसे — पूजा रूम, या नहीं.", "For example: a pooja room, or none."],
   category: ["जैसे — घर, फ्लैट, दुकान, ऑफिस या प्लॉट.", "For example: flat, house, shop, office or plot."],
   type: ["जैसे — फ्लैट, विला, इंडिपेंडेंट हाउस.", "For example: flat, villa or independent house."],
   city: ["सिर्फ शहर का नाम बोलिए, जैसे पुणे या नागपुर.", "Just the city name, like Pune or Nagpur."],
@@ -685,8 +798,9 @@ export const isWait = (text) => has(normalize(text), ["wait", "ruko", "rukiye", 
 export function summaryLine(d, lang) {
   const hi = lang === "hi";
   const where = [d.locality, d.city].filter(Boolean).join(hi ? ", " : ", ");
-  const what = [d.bhk ? `${d.bhk} BHK` : "", sayValue("type", d, lang)].filter(Boolean).join(" ");
-  const bits = [sayValue("area", d, lang), sayValue("furnishing", d, lang), sayValue("possession", d, lang)].filter(Boolean).join(", ");
+  const kind = d.purpose === "sale" ? ({ new: hi ? "नई" : "new", resale: hi ? "रीसेल" : "resale" })[d.transactionType] || "" : "";
+  const what = [kind, d.bhk ? `${d.bhk} BHK` : "", sayValue("type", d, lang)].filter(Boolean).join(" ");
+  const bits = [sayValue("area", d, lang), sayValue("furnishing", d, lang), sayValue("possession", d, lang), sayValue("possessionDate", d, lang), sayValue("parking", d, lang)].filter(Boolean).join(", ");
   const dep = d.purpose === "rent" ? sayValue("deposit", d, lang) : "";
   const price = sayValue("price", d, lang) + (dep ? ", " + dep : "");
   return hi
@@ -730,7 +844,7 @@ export function autoDescription(d) {
   const place = [d.locality, d.city].filter(Boolean).join(", ");
   const what = [d.bhk ? `${d.bhk} BHK` : "", (d.type || "property").toLowerCase()].filter(Boolean).join(" ");
   const out = [];
-  out.push(`${/^[aeiou]/i.test(what) ? "An" : "A"} ${what} ${d.purpose === "rent" ? "for rent" : "for sale"}${place ? ` in ${place}` : ""}.`);
+  out.push(`${/^[aeiou]/i.test(what) ? "An" : "A"} ${what} ${d.purpose === "rent" ? "for rent" : d.transactionType === "resale" ? "for resale" : d.transactionType === "new" ? "for sale (new booking)" : "for sale"}${place ? ` in ${place}` : ""}.`);
   const area = d.plotArea || d.carpetArea;
   const bits = [];
   if (area) bits.push(`${d.plotArea ? "a plot area" : "a carpet area"} of ${area} ${UNIT_EN[d.areaUnit || "sqft"]}`);
@@ -743,7 +857,11 @@ export function autoDescription(d) {
   if (d.floorNo != null) more.push(d.floorNo === 0 ? "on the ground floor" : `on floor ${d.floorNo}${d.totalFloors ? ` of ${d.totalFloors}` : ""}`);
   if (more.length) out.push(`The property is ${more.join(", ").replace(/, ([^,]*)$/, " and $1")}.`);
   if (d.possession === "ready") out.push("It is ready to move in.");
-  if (d.possession === "under_construction") out.push("It is under construction.");
+  if (d.possession === "under_construction") out.push(d.possessionDate ? `It is under construction, with possession expected by ${new Date(d.possessionDate + "-01T00:00:00").toLocaleDateString("en-IN", { month: "long", year: "numeric" })}.` : "It is under construction.");
+  const park = [d.coveredParking ? `${d.coveredParking} covered` : "", d.openParking ? `${d.openParking} open` : ""].filter(Boolean).join(" and ");
+  if (park) out.push(`Parking: ${park}.`);
+  if (d.otherRooms?.length) out.push(`It also has a ${d.otherRooms.join(", ").toLowerCase().replace(/, ([^,]*)$/, " and $1")}.`);
+  if (d.ownership && d.purpose === "sale") out.push(`Ownership: ${({ freehold: "freehold", leasehold: "leasehold", cooperative: "co-operative society", poa: "power of attorney" })[d.ownership]}.`);
   if (d.propertyAge) out.push(d.propertyAge === "new" ? "It is a new property." : `The property is ${d.propertyAge.replace("-", " to ").replace("+", " plus")} years old.`);
   if (d.amenities?.length) out.push(`Amenities include ${d.amenities.join(", ").toLowerCase().replace(/, ([^,]*)$/, " and $1")}.`);
   if (d.purpose === "rent") {
@@ -769,10 +887,13 @@ export function qualityScore(d, photos = 0) {
     [Boolean(d.furnishing) || d.category === "land", 5, "Furnishing"],
     [(d.amenities?.length || 0) >= 3 || d.category === "land", 10, "Add amenities (at least 3)"],
     [Boolean(d.facing), 5, "Facing direction"],
+    [d.coveredParking != null || d.openParking != null || d.category === "land", 5, "Parking"],
+    [d.purpose !== "sale" || d.category === "land" || Boolean(d.transactionType), 5, "New booking or resale"],
     [Boolean(d.propertyAge) || d.category === "land" || d.possession === "under_construction", 5, "Property age"],
     [(d.description || "").length >= 120, 10, "A description of a few lines"],
   ];
-  const score = checks.reduce((a, [ok, w]) => a + (ok ? w : 0), 0);
+  const total = checks.reduce((a, [, w]) => a + w, 0);
+  const score = Math.round((checks.reduce((a, [ok, w]) => a + (ok ? w : 0), 0) * 100) / total);
   return { score, tips: checks.filter(([ok]) => !ok).map(([, , t]) => t) };
 }
 

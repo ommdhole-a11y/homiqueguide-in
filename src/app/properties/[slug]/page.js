@@ -112,7 +112,13 @@ export default async function PropertyDetailPage({ params }) {
     ? STATUS[property.projectStatus]
     : isRent
       ? availableLater ? `Available from ${dayMonthYear(property.availableFrom)}` : "Ready to move in"
-      : property.possession ? cap(property.possession) : "";
+      : property.possession === "under_construction" && property.possessionDate
+        ? `Possession by ${monthYear(property.possessionDate)}`
+        : property.possession ? cap(property.possession) : "";
+  const AGE = { new: "New", "0-1": "Under 1 year", "1-5": "1–5 years", "5-10": "5–10 years", "10+": "10+ years" };
+  const OWN = { freehold: "Freehold", leasehold: "Leasehold", cooperative: "Co-operative society", poa: "Power of attorney" };
+  const parking = [property.coveredParking ? `${property.coveredParking} covered` : "", property.openParking ? `${property.openParking} open` : ""].filter(Boolean).join(", ")
+    || (property.coveredParking === 0 && property.openParking === 0 ? "None" : "");
 
   const highlights = (isProject
     ? [
@@ -126,6 +132,7 @@ export default async function PropertyDetailPage({ params }) {
         { Icon: Compass, label: "Facing", value: cap(property.facing) },
       ]
     : [
+        ...(property.purpose === "sale" && property.transactionType ? [{ Icon: Handshake, label: "Transaction", value: property.transactionType === "new" ? "New booking" : "Resale" }] : []),
         { Icon: Bed, label: "Bedrooms", value: property.bhk != null ? (Number(property.bhk) === 0 ? "Studio" : `${property.bhk} BHK`) : "" },
         { Icon: Bath, label: "Bathrooms", value: property.bathrooms },
         { Icon: Maximize, label: property.carpetArea ? "Carpet area" : property.plotArea ? "Plot area" : "Area", value: area != null ? `${area} ${unit}` : "" },
@@ -135,6 +142,10 @@ export default async function PropertyDetailPage({ params }) {
         { Icon: CalendarClock, label: "Availability", value: status },
         ...(isRent ? [{ Icon: Users, label: property.category === "commercial" ? "Lease to" : "Preferred tenants", value: TENANTS[property.preferredTenants] }] : []),
         { Icon: Layers, label: "Balconies", value: property.balconies },
+        { Icon: Car, label: "Parking", value: parking },
+        { Icon: CalendarClock, label: "Property age", value: isRent ? "" : AGE[property.propertyAge] },
+        { Icon: ShieldCheck, label: "Ownership", value: property.purpose === "sale" ? OWN[property.ownership] : "" },
+        { Icon: LayoutGrid, label: "Other rooms", value: property.otherRooms?.join(", ") },
       ]
   ).filter((h) => h.value !== undefined && h.value !== null && h.value !== "");
 

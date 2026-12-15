@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, ChevronDown, LayoutDashboard, Heart, MessageSquareText, Building, Bell, UserRound, LogOut, LogIn, Plus } from "lucide-react";
+import { Menu, X, ChevronDown, LayoutDashboard, Heart, MessageSquareText, Building, Bell, UserRound, LogOut, LogIn, Plus, Mic } from "lucide-react";
 import { mainNav } from "@/data/navigation";
 import Button from "@/components/ui/Button";
 import { siteFetch, DASHBOARD_URL, loginUrl } from "@/lib/account";
@@ -107,6 +107,18 @@ export default function Header() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-2 whitespace-nowrap lg:gap-3">
+          <Link
+            href="/list-property-with-ai"
+            title="List your property by talking (AI voice assistant)"
+            className="group relative hidden items-center gap-1.5 rounded-full bg-gradient-to-r from-primary to-secondary px-3 py-1.5 text-xs font-bold text-white shadow-md shadow-primary/25 transition hover:-translate-y-0.5 hover:shadow-lg lg:inline-flex"
+          >
+            <span className="relative flex h-5 w-5 items-center justify-center rounded-full bg-white/20">
+              <span className="absolute inset-0 animate-ping rounded-full bg-white/30" />
+              <Mic className="relative h-3 w-3" />
+            </span>
+            <span className="hidden xl:inline">List by voice</span>
+            <span className="xl:hidden">AI</span>
+          </Link>
           <Button href={postHref} variant="outline" size="sm" className="hidden lg:inline-flex">
             Post Property
             <span className="rounded bg-emerald-500 px-1.5 py-0.5 text-[10px] font-bold uppercase leading-none text-white">Free</span>
@@ -208,6 +220,9 @@ export default function Header() {
             <Button href={postHref} size="sm">
               <Plus className="h-4 w-4" /> Post Property — Free
             </Button>
+            <Link href="/list-property-with-ai" className="flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-primary to-secondary px-3 py-2.5 text-sm font-bold text-white">
+              <Mic className="h-4 w-4" /> List by voice · bolkar list karein
+            </Link>
             {account ? (
               <button type="button" onClick={logout} className="rounded-lg px-3 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50">
                 Log out

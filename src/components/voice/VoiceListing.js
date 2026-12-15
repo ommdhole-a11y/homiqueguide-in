@@ -900,6 +900,8 @@ function Review({ steps, draft, onChange, missing, saving, signedIn, onTalk, onS
     category: [["residential", "Residential"], ["commercial", "Commercial"], ["land", "Plot / land"]],
     furnishing: [["full", "Fully furnished"], ["semi", "Semi-furnished"], ["unfurnished", "Unfurnished"]],
     possession: [["ready", "Ready to move"], ["under_construction", "Under construction"]],
+    transactionType: [["new", "New booking"], ["resale", "Resale"]],
+    ownership: [["freehold", "Freehold"], ["leasehold", "Leasehold"], ["cooperative", "Co-operative society"], ["poa", "Power of attorney"]],
   };
   const typeChoices = { residential: ["Apartment", "Independent House", "Villa", "Builder Floor", "Penthouse", "Studio", "Row House"], commercial: ["Office", "Shop", "Showroom", "Warehouse", "Co-working"], land: ["Residential Plot", "Commercial Plot", "Agricultural Land", "Industrial Plot"] };
 
@@ -1191,6 +1193,11 @@ function Preview({ id, onEdit, onPhotos, onSubmitted, setError }) {
     p.furnishing ? { full: "Fully furnished", semi: "Semi-furnished", unfurnished: "Unfurnished" }[p.furnishing] : null,
     p.floorNo != null && p.totalFloors ? `Floor ${p.floorNo === 0 ? "G" : p.floorNo} of ${p.totalFloors}` : null,
     p.possession ? { ready: "Ready to move", under_construction: "Under construction" }[p.possession] : null,
+    p.purpose === "sale" && p.transactionType ? (p.transactionType === "new" ? "New booking" : "Resale") : null,
+    p.possession === "under_construction" && p.possessionDate ? `Possession ${new Date(`${p.possessionDate}-01T00:00:00`).toLocaleDateString("en-IN", { month: "short", year: "numeric" })}` : null,
+    p.coveredParking || p.openParking ? `Parking: ${[p.coveredParking ? `${p.coveredParking} covered` : "", p.openParking ? `${p.openParking} open` : ""].filter(Boolean).join(", ")}` : null,
+    p.ownership && p.purpose === "sale" ? { freehold: "Freehold", leasehold: "Leasehold", cooperative: "Co-operative society", poa: "Power of attorney" }[p.ownership] : null,
+    ...(p.otherRooms || []),
     p.facing ? `${p.facing.replace(/(^|-)\w/g, (c) => c.toUpperCase())} facing` : null,
     p.propertyAge ? (p.propertyAge === "new" ? "New" : `${p.propertyAge} yrs old`) : null,
     p.balconies ? `${p.balconies} balcon${p.balconies > 1 ? "ies" : "y"}` : null,
