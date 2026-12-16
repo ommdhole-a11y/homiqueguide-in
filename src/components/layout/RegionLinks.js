@@ -14,10 +14,10 @@ export default function RegionLinks({ current = "IN", dark = false }) {
         head: "text-xs font-bold uppercase tracking-[0.2em] text-white",
         name: "text-white",
         note: "text-slate-400",
-        here: "border border-white/20 bg-white/[0.07]",
-        link: "border border-white/10 hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/[0.05]",
-        code: "bg-white/10 text-slate-200",
-        tag: "bg-emerald-400/15 text-emerald-300",
+        here: "border border-primary/60 bg-primary/15",
+        link: "border border-white/10 hover:-translate-y-0.5 hover:border-primary/60 hover:bg-white/[0.06]",
+        code: "bg-white/10 text-violet-200",
+        tag: "bg-primary/30 text-violet-100",
         arrow: "text-slate-500 group-hover:text-white",
       }
     : {
@@ -39,7 +39,7 @@ export default function RegionLinks({ current = "IN", dark = false }) {
           const here = s.code === current;
           const inner = (
             <>
-              <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xs font-extrabold ${here ? (dark ? "bg-white text-slate-900" : "bg-primary text-white") : t.code}`}>{s.code}</span>
+              <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xs font-extrabold ${here ? "bg-primary text-white shadow-lg shadow-primary/40" : t.code}`}>{s.code}</span>
               <span className="min-w-0 flex-1">
                 <span className={`flex items-center gap-1.5 text-sm font-bold ${t.name}`}>
                   {s.name}
