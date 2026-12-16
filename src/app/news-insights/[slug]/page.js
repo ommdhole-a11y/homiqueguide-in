@@ -4,8 +4,6 @@ import { ArrowLeft, CalendarDays, CheckCircle2, ChevronRight, Clock, ExternalLin
 import { BRAND, JsonLd, absUrl, breadcrumbLd, pageMeta } from "@/lib/seo";
 import { NEWS, agoLabel, blogCards, explainerCards, formatNewsDate, getNewsList, getNewsStory, newsCategory, newsImage, newsUrl, readMins } from "@/lib/news";
 import { BlogShelf, BreakingBadge, CategoryBadge, NewsCard, NewsCover, NewsSidebar } from "@/components/news/NewsParts";
-import FaqWithGuide from "@/components/faq/FaqWithGuide";
-import { newsStoryFaqs } from "@/data/pageFaqs";
 
 export const revalidate = 60;
 
@@ -57,52 +55,55 @@ export default async function NewsStoryPage({ params }) {
       <div className="news-progress fixed left-0 right-0 top-0 z-[60] h-1 bg-gradient-to-r from-amber-400 via-fuchsia-500 to-primary" aria-hidden="true" />
       <JsonLd data={[newsArticleLd(story), breadcrumbLd([["News & Insights", "/news-insights"], [story.title, newsUrl(story)]])]} />
 
-      <header className="relative overflow-hidden border-b border-slate-100 bg-gradient-to-b from-slate-50 to-white">
-        <div className="news-blob absolute -right-24 -top-24 h-72 w-72 rounded-full bg-primary/10 blur-3xl" aria-hidden="true" />
-        <div className="relative mx-auto max-w-4xl px-4 pb-8 pt-8 sm:px-6 lg:pt-12">
-          <nav aria-label="Breadcrumb" className="news-rise mb-6 flex flex-wrap items-center gap-1.5 text-xs font-medium text-muted">
+      <header className="relative isolate overflow-hidden px-4 pb-24 pt-6 sm:px-6 lg:px-8">
+        <div className="absolute inset-0 -z-10 bg-gradient-to-br from-primary-light via-white to-secondary-light" />
+        <div className="news-blob absolute -right-24 -top-24 -z-10 h-72 w-72 rounded-full bg-primary/10 blur-3xl" aria-hidden="true" />
+        <div className="mx-auto max-w-7xl">
+          <nav aria-label="Breadcrumb" className="news-rise flex flex-wrap items-center gap-1.5 text-xs font-medium text-muted">
             <Link href="/" className="inline-flex items-center gap-1 hover:text-primary"><Home className="h-3.5 w-3.5" /> Home</Link>
             <ChevronRight className="h-3.5 w-3.5" />
             <Link href="/news-insights" className="hover:text-primary">News &amp; Insights</Link>
             <ChevronRight className="h-3.5 w-3.5" />
             <span className="text-heading">{cat.name}</span>
           </nav>
-          <div className="news-rise mb-4 flex flex-wrap items-center gap-2" style={{ animationDelay: "60ms" }}>
-            {story.breaking && <BreakingBadge />}
-            <CategoryBadge slug={story.category} />
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-red-600 ring-1 ring-red-100">
-              <Radio className="h-3.5 w-3.5" aria-hidden="true" /> News
-            </span>
-          </div>
-          <h1 className="news-rise font-[family-name:var(--font-fraunces)] text-3xl font-bold leading-[1.12] tracking-tight text-heading sm:text-4xl lg:text-[2.75rem]" style={{ animationDelay: "120ms" }}>
-            {story.title}
-          </h1>
-          <p className="news-rise mt-4 text-lg leading-8 text-body sm:text-xl" style={{ animationDelay: "180ms" }}>{story.excerpt}</p>
-          <div className="news-rise mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-slate-200 pt-5 text-sm text-muted" style={{ animationDelay: "240ms" }}>
-            <span className="inline-flex items-center gap-2 font-semibold text-heading">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-primary to-secondary text-white">
-                <Radio className="h-4 w-4" aria-hidden="true" />
-              </span>
-              {story.author}
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <CalendarDays className="h-4 w-4" aria-hidden="true" /> <time dateTime={story.date}>{formatNewsDate(story.date)}</time>
-            </span>
-            {showUpdated && (
-              <span className="inline-flex items-center gap-1.5">
-                <RefreshCw className="h-4 w-4" aria-hidden="true" /> Updated <time dateTime={updated}>{formatNewsDate(updated)}</time>
-              </span>
-            )}
-            <span className="inline-flex items-center gap-1.5">
-              <Clock className="h-4 w-4" aria-hidden="true" /> {readMins(story.words)} min read
-            </span>
-          </div>
         </div>
       </header>
 
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:px-8 lg:py-14">
-        <article className="mx-auto w-full max-w-3xl">
-          <NewsCover story={story} size="lg" className="news-rise aspect-video rounded-3xl" />
+      <div className="relative z-10 mx-auto -mt-20 grid max-w-7xl gap-10 px-4 pb-14 sm:px-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:px-8">
+        <article className="mx-auto w-full min-w-0 max-w-3xl">
+          <NewsCover story={story} size="lg" className="news-rise aspect-video rounded-3xl shadow-[0_24px_60px_-24px_rgba(30,27,75,0.35)] ring-1 ring-white" />
+
+          <div className="news-rise mt-7" style={{ animationDelay: "80ms" }}>
+            <div className="flex flex-wrap items-center gap-2">
+              {story.breaking && <BreakingBadge />}
+              <CategoryBadge slug={story.category} />
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-red-600 ring-1 ring-red-100">
+                <Radio className="h-3.5 w-3.5" aria-hidden="true" /> News
+              </span>
+            </div>
+            <h1 className="mt-4 text-2xl font-extrabold leading-tight tracking-tight text-heading text-balance sm:text-3xl lg:text-[2.1rem]">{story.title}</h1>
+            <p className="mt-3 text-base leading-7 text-body sm:text-lg">{story.excerpt}</p>
+            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 border-b border-slate-100 pb-6 text-sm text-muted">
+              <span className="inline-flex items-center gap-2 font-semibold text-heading">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-primary to-secondary text-white">
+                  <Radio className="h-4 w-4" aria-hidden="true" />
+                </span>
+                {story.author}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <CalendarDays className="h-4 w-4" aria-hidden="true" /> <time dateTime={story.date}>{formatNewsDate(story.date)}</time>
+              </span>
+              {showUpdated && (
+                <span className="inline-flex items-center gap-1.5">
+                  <RefreshCw className="h-4 w-4" aria-hidden="true" /> Updated <time dateTime={updated}>{formatNewsDate(updated)}</time>
+                </span>
+              )}
+              <span className="inline-flex items-center gap-1.5">
+                <Clock className="h-4 w-4" aria-hidden="true" /> {readMins(story.words)} min read
+              </span>
+            </div>
+          </div>
+
 
           {story.keyPoints?.length > 0 && (
             <section aria-labelledby="key-points" className="news-rise relative mt-8 overflow-hidden rounded-3xl border border-primary/15 bg-gradient-to-br from-primary-light to-white p-6 sm:p-7" style={{ animationDelay: "120ms" }}>
@@ -147,7 +148,7 @@ export default async function NewsStoryPage({ params }) {
           </Link>
         </article>
 
-        <aside className="lg:sticky lg:top-24 lg:self-start">
+        <aside className="lg:sticky lg:top-24 lg:mt-24 lg:self-start">
           <NewsSidebar latest={others.slice(0, 4)} explainers={explainers} />
         </aside>
       </div>
@@ -166,7 +167,6 @@ export default async function NewsStoryPage({ params }) {
         </section>
       )}
       <BlogShelf posts={guides} title="Understand the background" />
-      <FaqWithGuide faqs={newsStoryFaqs(newsCategory(story.category).name)} />
     </div>
   );
 }

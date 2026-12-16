@@ -54,6 +54,8 @@ export default function PropertyActions({ region, slug, propertyId, title, varia
 
   const share = async () => {
     const url = window.location.href;
+    // Counted once per visitor per day, so the lister sees how often it was shared.
+    siteFetch(`/public/${region}/properties/${slug}/share`, { method: "POST" }).catch(() => {});
     if (navigator.share) {
       navigator.share({ title, url }).catch(() => {});
     } else {
