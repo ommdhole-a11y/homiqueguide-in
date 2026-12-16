@@ -65,13 +65,14 @@ export function assetUrl(url) {
 
 // Uploads are saved as WebP at up to 1920 px plus 640 px and 1080 px copies
 // (<id>-640.webp, <id>-1080.webp), so browsers can pick the smallest that fits.
-// Stored photos live on the API server (/uploads/...) or, once moved, on the
-// image CDN (MEDIA_URL). Both keep the -640 / -1080 copies next to the original.
+// Stored photos live on the API server (/uploads/...) or, once moved, on
+// Cloudinary (res.cloudinary.com) or the image CDN (MEDIA_URL). All keep the
+// -640 / -1080 copies next to the original.
 const MEDIA_URL = (process.env.NEXT_PUBLIC_MEDIA_URL || "https://media.homiqueguide.com").replace(/\/+$/, "");
 function variantBase(url) {
   const u = String(url || "");
   if (!u.endsWith(".webp") || /-(640|1080)\.webp$/.test(u)) return null;
-  if (u.startsWith("/uploads/") || u.startsWith(`${MEDIA_URL}/`)) return assetUrl(u).slice(0, -5);
+  if (u.startsWith("/uploads/") || u.startsWith(`${MEDIA_URL}/`) || /^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\//.test(u)) return assetUrl(u).slice(0, -5);
   return null;
 }
 export function imageSrcSet(url) {
