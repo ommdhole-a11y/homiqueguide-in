@@ -44,7 +44,7 @@ export function NewsCover({ story, size = "md", className = "" }) {
       <img
         src={src}
         alt={photo ? story.coverAlt || story.title : ""}
-        className="news-kenburns absolute inset-0 h-full w-full object-cover"
+        className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:brightness-105"
         loading={size === "lg" ? "eager" : "lazy"}
       />
       {!photo && (
@@ -81,8 +81,8 @@ export function StoryMeta({ story, light = false }) {
 
 export function LeadStory({ story }) {
   return (
-    <Link href={newsUrl(story)} className="news-rise group grid overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl shadow-slate-900/5 transition hover:-translate-y-1 hover:shadow-2xl lg:grid-cols-[1.15fr_1fr]">
-      <NewsCover story={story} size="lg" className="aspect-[16/10] lg:aspect-auto lg:min-h-[340px]" />
+    <Link href={newsUrl(story)} className="news-rise group grid overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl shadow-slate-900/5 transition hover:-translate-y-1 hover:shadow-2xl lg:grid-cols-[1.1fr_1fr] lg:items-center">
+      <NewsCover story={story} size="lg" className="aspect-video lg:m-5 lg:rounded-2xl" />
       <div className="flex flex-col justify-center gap-4 p-6 sm:p-8">
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-heading px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white">
@@ -173,7 +173,7 @@ export function NewsSidebar({ latest = [], explainers = [] }) {
             {latest.map((n) => (
               <li key={n.slug}>
                 <Link href={newsUrl(n)} className="group flex gap-3 rounded-2xl p-1.5 transition hover:bg-slate-50">
-                  <NewsCover story={n} className="h-16 w-24 shrink-0 rounded-xl" />
+                  <NewsCover story={n} className="aspect-video w-28 shrink-0 self-start rounded-xl" />
                   <span className="min-w-0">
                     <span className="line-clamp-2 text-sm font-bold leading-snug text-heading group-hover:text-primary">{n.title}</span>
                     <span className="mt-1 block text-xs text-muted">{n.ago || agoLabel(n.date)}</span>
@@ -204,7 +204,7 @@ export function NewsSidebar({ latest = [], explainers = [] }) {
               <li key={e.href}>
                 <Link href={e.href} className="group flex items-center gap-3 rounded-2xl p-1.5 transition hover:bg-slate-50">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={e.image} alt="" loading="lazy" className="h-14 w-20 shrink-0 rounded-xl object-cover" />
+                  <img src={e.image} alt="" loading="lazy" className="aspect-video w-24 shrink-0 rounded-xl object-cover" />
                   <span className="text-sm font-semibold leading-snug text-heading group-hover:text-primary">{e.title}</span>
                 </Link>
               </li>
@@ -217,9 +217,9 @@ export function NewsSidebar({ latest = [], explainers = [] }) {
       )}
 
       <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-        <div className="relative aspect-[16/7] overflow-hidden">
+        <div className="relative aspect-video overflow-hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/news/tools.svg" alt="" loading="lazy" className="news-kenburns h-full w-full object-cover" />
+          <img src="/news/tools.svg" alt="" loading="lazy" className="h-full w-full object-cover" />
         </div>
         <div className="p-4">
           <SideHeading icon={Calculator}>Run your numbers</SideHeading>
@@ -250,3 +250,50 @@ export function NewsSidebar({ latest = [], explainers = [] }) {
 }
 
 export const longDate = (d) => formatNewsDate(d, true);
+
+// "From the blog" shelf: recent guides as picture cards (16:9, never cropped).
+export function BlogShelf({ posts = [], title = "From the blog", intro = "Step-by-step guides that explain what the news means for you." }) {
+  if (!posts.length) return null;
+  return (
+    <section className="relative overflow-hidden border-t border-slate-200 bg-gradient-to-b from-primary-light/60 to-white px-4 py-14 sm:px-6 lg:px-8">
+      <div className="news-blob absolute -right-24 -top-24 h-72 w-72 rounded-full bg-primary/10 blur-3xl" aria-hidden="true" />
+      <div className="relative mx-auto max-w-7xl">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.2em] text-primary shadow-sm ring-1 ring-primary/15">
+              <BookOpen className="h-3.5 w-3.5" aria-hidden="true" /> Guides &amp; explainers
+            </p>
+            <h2 className="mt-3 font-[family-name:var(--font-fraunces)] text-3xl font-bold text-heading sm:text-4xl">{title}</h2>
+            <p className="mt-1 text-sm text-body sm:text-base">{intro}</p>
+          </div>
+          <Link href="/blog" className="group inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-primary/25 transition hover:-translate-y-0.5">
+            View all guides <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+          </Link>
+        </div>
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {posts.map((p, i) => (
+            <Link
+              key={p.href}
+              href={p.href}
+              className="news-rise group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1.5 hover:border-primary/30 hover:shadow-xl hover:shadow-primary/10"
+              style={{ animationDelay: `${i * 90}ms` }}
+            >
+              <div className="news-shine relative aspect-video overflow-hidden bg-slate-100">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={p.image} alt={p.imageAlt || ""} loading="lazy" className="h-full w-full object-cover" />
+                <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-primary shadow-sm">{p.category}</span>
+              </div>
+              <div className="flex flex-1 flex-col p-5">
+                <h3 className="line-clamp-2 font-bold leading-snug text-heading transition group-hover:text-primary">{p.title}</h3>
+                {p.excerpt && <p className="mt-2 line-clamp-2 text-sm leading-6 text-body">{p.excerpt}</p>}
+                <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-bold text-primary">
+                  Read the guide <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+                </span>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

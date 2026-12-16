@@ -2,10 +2,10 @@
    for readers who ask for reduced motion. */
 
 .news-hero {
-  background: linear-gradient(180deg, #faf7ff 0%, #f5f0ff 55%, #ffffff 100%);
+  background: linear-gradient(135deg, var(--news-a, #120c3a) 0%, var(--news-b, #1b1466) 50%, var(--news-c, #3b2a8f) 100%);
 }
 .news-dots {
-  background-image: radial-gradient(rgba(102, 51, 236, 0.16) 1.2px, transparent 1.4px);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1.2px, transparent 1.4px);
   background-size: 22px 22px;
   mask-image: radial-gradient(ellipse at 50% 40%, #000 25%, transparent 72%);
   animation: newsGridPan 30s linear infinite;
@@ -48,7 +48,7 @@
 }
 
 .news-gradient-text {
-  background: linear-gradient(90deg, #6633ec, #db2777, #f59e0b, #6633ec);
+  background: linear-gradient(90deg, #ffffff, #c4b5fd, #a5b4fc, #ffffff);
   background-size: 300% 100%;
   -webkit-background-clip: text;
   background-clip: text;

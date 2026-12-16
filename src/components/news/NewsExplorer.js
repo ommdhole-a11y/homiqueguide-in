@@ -104,8 +104,8 @@ export default function NewsExplorer({ lead, stories, sidebar }) {
                       <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                       <time dateTime={n.date}>{n.ago}</time>
                     </p>
-                    <Link href={newsUrl(n)} className="group grid overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-xl hover:shadow-primary/10 sm:grid-cols-[220px_1fr]">
-                      <NewsCover story={n} className="hidden sm:block sm:h-full sm:min-h-[150px]" />
+                    <Link href={newsUrl(n)} className="group grid overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-xl hover:shadow-primary/10 sm:grid-cols-[240px_1fr] sm:items-center">
+                      <NewsCover story={n} className="hidden aspect-video sm:m-3 sm:block sm:rounded-xl" />
                       <div className="flex flex-col gap-2.5 p-5">
                         <div className="flex flex-wrap items-center gap-2">
                           <CategoryBadge slug={n.category} />

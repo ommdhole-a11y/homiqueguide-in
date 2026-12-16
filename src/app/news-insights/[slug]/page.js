@@ -2,8 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarDays, CheckCircle2, ChevronRight, Clock, ExternalLink, Home, Radio, RefreshCw, ShieldCheck } from "lucide-react";
 import { BRAND, JsonLd, absUrl, breadcrumbLd, pageMeta } from "@/lib/seo";
-import { NEWS, agoLabel, explainerCards, formatNewsDate, getNewsList, getNewsStory, newsCategory, newsImage, newsUrl, readMins } from "@/lib/news";
-import { BreakingBadge, CategoryBadge, NewsCard, NewsCover, NewsSidebar } from "@/components/news/NewsParts";
+import { NEWS, agoLabel, blogCards, explainerCards, formatNewsDate, getNewsList, getNewsStory, newsCategory, newsImage, newsUrl, readMins } from "@/lib/news";
+import { BlogShelf, BreakingBadge, CategoryBadge, NewsCard, NewsCover, NewsSidebar } from "@/components/news/NewsParts";
+import FaqWithGuide from "@/components/faq/FaqWithGuide";
+import { newsStoryFaqs } from "@/data/pageFaqs";
 
 export const revalidate = 60;
 
@@ -46,7 +48,7 @@ export default async function NewsStoryPage({ params }) {
   const others = (await getNewsList()).filter((n) => n.slug !== story.slug).map((n) => ({ ...n, ago: agoLabel(n.date) }));
   const related = [...others.filter((n) => n.category === story.category), ...others.filter((n) => n.category !== story.category)].slice(0, 3);
   const cat = newsCategory(story.category);
-  const explainers = await explainerCards();
+  const [explainers, guides] = await Promise.all([explainerCards(), blogCards(4)]);
   const updated = String(story.updatedAt || "").slice(0, 10);
   const showUpdated = updated && updated > story.date;
 
@@ -100,7 +102,7 @@ export default async function NewsStoryPage({ params }) {
 
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:px-8 lg:py-14">
         <article className="mx-auto w-full max-w-3xl">
-          <NewsCover story={story} size="lg" className="news-rise aspect-[16/8] rounded-3xl" />
+          <NewsCover story={story} size="lg" className="news-rise aspect-video rounded-3xl" />
 
           {story.keyPoints?.length > 0 && (
             <section aria-labelledby="key-points" className="news-rise relative mt-8 overflow-hidden rounded-3xl border border-primary/15 bg-gradient-to-br from-primary-light to-white p-6 sm:p-7" style={{ animationDelay: "120ms" }}>
@@ -163,6 +165,8 @@ export default async function NewsStoryPage({ params }) {
           </div>
         </section>
       )}
+      <BlogShelf posts={guides} title="Understand the background" />
+      <FaqWithGuide faqs={newsStoryFaqs(newsCategory(story.category).name)} />
     </div>
   );
 }

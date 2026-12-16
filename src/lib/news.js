@@ -1,5 +1,6 @@
 import { getPosts } from "@/lib/blog";
 import { assetUrl } from "@/lib/api";
+import { blogCategories } from "@/data/blog";
 
 // News & Insights: dated news stories written in the admin panel (News &
 // Insights section), served by /api/public/:region/news. Kept separate from
@@ -10,6 +11,8 @@ export const NEWS = {
   country: "India",
   locale: "en-IN",
   timeZone: "Asia/Kolkata",
+  // Brand colours for the masthead gradient (same as the blog hero).
+  brand: { "--news-a": "#120c3a", "--news-b": "#1b1466", "--news-c": "#4a2fc0" },
   heroLead: "Indian property news",
   heroHighlight: "that moves your money",
   heroShort: "RBI rates, home prices, tax and RERA updates, from the source and in plain words.",
@@ -35,6 +38,22 @@ export async function explainerCards() {
     const p = posts.find((x) => `/blog/${x.category}/${x.slug}` === e.href);
     return { ...e, image: p?.coverUrl ? assetUrl(p.coverUrl) : `/news/${e.topic}.svg`, excerpt: p?.excerpt || "" };
   });
+}
+
+// Topic picture for blog posts without a cover photo.
+const BLOG_TOPIC = { "market-trends": "market", buying: "guides", "home-loans": "rates", renting: "rentals", selling: "market", investment: "market", rera: "policy", "home-loan-finance": "policy" };
+
+// Newest blog guides as picture cards for the "From the blog" shelf.
+export async function blogCards(limit = 4) {
+  const posts = [...(await getPosts())].sort((a, b) => String(b.updatedAt || b.date).localeCompare(String(a.updatedAt || a.date)));
+  return posts.slice(0, limit).map((p) => ({
+    title: p.title,
+    href: `/blog/${p.category}/${p.slug}`,
+    excerpt: p.excerpt,
+    image: p.coverUrl ? assetUrl(p.coverUrl) : `/news/${BLOG_TOPIC[p.category] || "guides"}.svg`,
+    imageAlt: p.coverUrl ? p.coverAlt || p.title : "",
+    category: blogCategories.find((c) => c.slug === p.category)?.name || "Guide",
+  }));
 }
 
 // ---- Shared below this line (same on the India, UK and US sites) ----
