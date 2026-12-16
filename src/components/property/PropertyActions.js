@@ -59,8 +59,12 @@ export default function PropertyActions({ region, slug, propertyId, title, varia
     if (navigator.share) {
       navigator.share({ title, url }).catch(() => {});
     } else {
-      await navigator.clipboard?.writeText(url);
-      setShareMsg("Link copied");
+      try {
+        await navigator.clipboard?.writeText(url);
+        setShareMsg("Link copied");
+      } catch {
+        window.prompt("Copy this link", url);
+      }
       setTimeout(() => setShareMsg(""), 2000);
     }
   };

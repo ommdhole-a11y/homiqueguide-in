@@ -45,9 +45,9 @@ function whatsappText({ listerName, title, price, size, place, url }) {
     .join("\n");
 }
 
-// Call / WhatsApp / Enquire for a listing. The lister's number comes from the
-// API after the visitor shares their own name and mobile (or is signed in),
-// which also tells the lister who reached out.
+// Call / WhatsApp / Enquire for a listing. WhatsApp opens straight away; Call
+// shows the number after the visitor shares their name and mobile (or is
+// signed in), which also tells the lister who reached out.
 export default function ContactButtons({ region, slug, title, price, size, place, listerName, listedBy, canCall, ownerListing, variant = "card" }) {
   const [dialog, setDialog] = useState(null); // 'call' | 'whatsapp' | null
   const [enquiry, setEnquiry] = useState(false);
@@ -71,7 +71,7 @@ export default function ContactButtons({ region, slug, title, price, size, place
       window.location.href = `tel:${c.phone}`;
       return;
     }
-    const link = `https://wa.me/${digits(c.whatsapp)}?text=${encodeURIComponent(whatsappText({ listerName: c.name, title, price, size, place, url }))}`;
+    const link = `https://api.whatsapp.com/send?phone=${digits(c.whatsapp)}&text=${encodeURIComponent(whatsappText({ listerName: c.name, title, price, size, place, url }))}`;
     const win = window.open(link, "_blank", "noopener");
     if (!win) window.location.href = link;
   };
@@ -82,8 +82,31 @@ export default function ContactButtons({ region, slug, title, price, size, place
     return r.data;
   };
 
+  // WhatsApp opens straight away, no form: the lister sees the buyer's number
+  // in the chat. A tab is opened inside the click so pop-up blockers allow it.
+  const openWhatsApp = async () => {
+    setError("");
+    const tab = window.open("", "_blank");
+    if (tab) tab.opener = null;
+    setBusy("whatsapp");
+    try {
+      const c = contact || (await request("whatsapp", {}));
+      trackEvent("contact_whatsapp", { property_slug: slug });
+      const link = `https://api.whatsapp.com/send?phone=${digits(c.whatsapp)}&text=${encodeURIComponent(whatsappText({ listerName: c.name, title, price, size, place, url }))}`;
+      if (tab) tab.location.href = link;
+      else window.location.href = link;
+    } catch (err) {
+      if (tab) tab.close();
+      // No WhatsApp number on the listing: send the buyer to the enquiry form.
+      setEnquiry(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   // Signed-in visitors with a mobile on file go straight through.
   const open = async (channel) => {
+    if (channel === "whatsapp") return openWhatsApp();
     setError("");
     setFields({});
     if (contact) {
