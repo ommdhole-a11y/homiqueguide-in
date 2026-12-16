@@ -99,7 +99,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <RegionLinks dark />
+        <RegionLinks />
 
         {/* bottom bar */}
         <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-white/10 py-8 sm:flex-row">
