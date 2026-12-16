@@ -18,7 +18,7 @@ export default function MobileTabBar() {
   const pathname = usePathname() || "/";
   return (
     <>
-      <div className="h-[68px] bg-[#0b0820] lg:hidden" aria-hidden="true" />
+      <div className="h-[68px] bg-[#0d1117] lg:hidden" aria-hidden="true" />
       <nav
         className="fixed inset-x-0 bottom-0 z-40 rounded-t-2xl border-t border-slate-100 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_24px_rgba(15,23,42,0.08)] lg:hidden"
         aria-label="Quick links"
