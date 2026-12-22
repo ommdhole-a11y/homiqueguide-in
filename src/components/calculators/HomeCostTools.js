@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Money, NumberInput, Slider, Chip } from "./calcKit";
 import { emi, loanEligibility, maxLoanForPrice, rentVsBuy, stampDuty, totalCost } from "@/lib/propertyMath";
 
-const OWN = { code: "OWN", label: "Other state: enter your own rates", cities: [], male: 6, female: 6, joint: 6, registration: 1 };
+const OWN = { code: "OWN", label: "Enter your own rates", cities: [], male: 6, female: 6, joint: 6, registration: 1 };
 const Box = ({ label, value, big }) => <div className={`rounded-2xl p-4 ${big ? "bg-gradient-to-br from-primary to-secondary text-white" : "bg-slate-50"}`}><p className={`text-xs ${big ? "text-white/80" : "text-muted"}`}>{label}</p><p className={`mt-1 text-xl font-extrabold ${big ? "text-white" : "text-heading"}`}>{typeof value === "number" ? <Money value={value} /> : value}</p></div>;
 const Row = ({ label, value }) => <div className="flex justify-between gap-4 py-2.5 text-sm"><dt className="text-body">{label}</dt><dd className="font-bold text-heading"><Money value={value} /></dd></div>;
 const Group = ({ label, children }) => <fieldset><legend className="mb-2 text-sm font-semibold text-heading">{label}</legend><div className="flex flex-wrap gap-2">{children}</div></fieldset>;
@@ -22,8 +22,8 @@ function useRegion(config) {
       <div><label htmlFor="region" className="mb-2 block text-sm font-semibold text-heading">City or state</label><select id="region" value={code} onChange={(e) => setCode(e.target.value)} className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold outline-none focus:border-primary">{list.map((r) => <option key={r.code} value={r.code}>{r.label}</option>)}</select></div>
       {code === "OWN" ? (
         <div className="grid grid-cols-2 gap-3">{[["male", "Stamp duty %"], ["registration", "Registration %"]].map(([k, l]) => <label key={k} className="text-sm font-semibold text-heading">{l}<input type="number" min="0" max="20" step="0.1" value={own[k]} onChange={(e) => { const n = Math.min(20, Math.max(0, Number(e.target.value) || 0)); setOwn(k === "male" ? { ...own, male: n, female: n, joint: n } : { ...own, [k]: n }); }} className="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2.5" /></label>)}</div>
-      ) : !region.slabs && <Group label="Buyer">{[["male", "Man"], ["female", "Woman"], ["joint", "Man and woman"]].map(([k, l]) => <Chip key={k} active={buyer === k} onClick={() => setBuyer(k)}>{l}</Chip>)}</Group>}
-      <p className="text-xs leading-5 text-muted">{region.check ? `${region.check} ` : ""}{code !== "OWN" && config?.stampDuty?.asOf ? `Rates collected from published guides on ${config.stampDuty.asOf}. They change, so ` : ""}{code === "OWN" ? "Ask" : "ask"} the sub-registrar or the state registration site before you pay.</p>
+      ) : (!region.slabs || region.femaleSlabs) && <Group label="Buyer">{[["male", "Man"], ["female", "Woman"], ["joint", "Man and woman"]].map(([k, l]) => <Chip key={k} active={buyer === k} onClick={() => setBuyer(k)}>{l}</Chip>)}</Group>}
+      <p className="text-xs leading-5 text-muted">{region.check ? `${region.check} ` : ""}{code !== "OWN" && config?.stampDuty?.asOf ? `Estimate for a home in town limits, from official charts and published guides read on ${config.stampDuty.asOf}. They change, so ` : ""}{code === "OWN" ? "Ask" : "ask"} the sub-registrar or the state registration site before you pay.</p>
     </div>
   );
   return { region, buyer, ui };
@@ -37,8 +37,8 @@ export function StampDutyByState({ config }) {
     <div className="space-y-5">
       <NumberInput id="sd-value" label="Property value" value={value} onChange={setValue} />
       {ui}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3"><Box label={`Stamp duty${s.pct ? ` (${s.pct}%)` : ""}`} value={s.duty + s.surcharge + s.extra} /><Box label="Registration" value={s.registration} /><Box label="Total charges" value={s.total} big /></div>
-      {(s.surcharge > 0 || s.extra > 0) && <p className="text-xs text-muted">Includes {s.surcharge > 0 ? "cess and surcharge on the duty" : ""}{s.extra > 0 ? (region.extraLabel || "local duty").toLowerCase() : ""}.</p>}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3"><Box label={`Stamp duty${value > 0 ? ` (${+(((s.duty + s.surcharge + s.extra) / value) * 100).toFixed(2)}%)` : ""}`} value={s.duty + s.surcharge + s.extra} /><Box label="Registration" value={s.registration} /><Box label="Total charges" value={s.total} big /></div>
+      {(s.surcharge > 0 || s.extra > 0) && <p className="text-xs text-muted">Includes {s.surcharge > 0 ? "cess and surcharge on the duty" : ""}{s.surcharge > 0 && s.extra > 0 ? ", and " : ""}{s.extra > 0 ? (region.extraLabel || "local duty").toLowerCase() : ""}.</p>}
     </div>
   );
 }
