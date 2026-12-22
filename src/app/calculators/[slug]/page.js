@@ -35,7 +35,7 @@ export default async function CalculatorDetailPage({ params }) {
   const calc = getCalculatorBySlug(params.slug);
   if (!calc) notFound();
   const hero = HERO[calc.slug];
-  const config = hero || calc.type === "stamp-duty" ? (await smartGet("/finance-config", 3600))?.data || null : null;
+  const config = hero || calc.type === "stamp-duty" ? (await smartGet("/finance-config", 300))?.data || null : null;
 
   return (
     <>
