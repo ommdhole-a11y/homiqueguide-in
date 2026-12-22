@@ -1,10 +1,13 @@
 import Link from "next/link";
-import { ArrowRight, Calculator, Coins, FileText, KeyRound, Landmark, LineChart, Ruler, TrendingUp, Wallet } from "lucide-react";
+import { ArrowRight, BadgeIndianRupee, Calculator, ReceiptText, Scale, Coins, FileText, KeyRound, Landmark, LineChart, Ruler, TrendingUp, Wallet } from "lucide-react";
 import { calculators } from "@/data/calculators";
 
 // Card grid linking to every property calculator (except the one on screen).
 const ICON = {
   "home-loan-emi": Landmark,
+  "total-cost": ReceiptText,
+  "loan-eligibility": BadgeIndianRupee,
+  "rent-vs-buy": Scale,
   sip: TrendingUp,
   "stamp-duty": FileText,
   "rental-yield": LineChart,

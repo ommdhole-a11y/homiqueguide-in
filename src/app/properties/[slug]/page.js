@@ -21,6 +21,9 @@ import { propertyFaqs } from "@/data/pageFaqs";
 
 export const dynamic = "force-dynamic";
 
+import PropertyPanels, { TrustPill } from "@/components/smart/PropertyPanels";
+import { smartGet } from "@/lib/smart";
+
 const REGION = "India";
 const api = createSiteApi(REGION);
 
@@ -90,6 +93,8 @@ export default async function PropertyDetailPage({ params }) {
     property = null;
   }
   if (!property) notFound();
+  // Trust, price check, visit times and brochure: always the current values.
+  const info = (await smartGet(`/properties/${encodeURIComponent(property.slug)}/insights`, 0))?.data || null;
 
   let similar = [];
   try {
@@ -195,6 +200,8 @@ export default async function PropertyDetailPage({ params }) {
     { id: "pricing", label: isRent ? "Rent" : "Price" },
     amenities.length && { id: "amenities", label: "Amenities" },
     property.floorPlans?.length && { id: "floor-plans", label: "Floor plans" },
+    info && { id: "trust", label: "Trust" },
+    info && (info.slots.length > 0 || info.canChat) && { id: "visit", label: "Visit" },
     { id: "location", label: "Location" },
   ].filter(Boolean);
 
@@ -240,6 +247,7 @@ export default async function PropertyDetailPage({ params }) {
             {status}
           </span>
         )}
+        {info && <TrustPill score={info.trust.score} />}
         {property.reraNumber && (
           <span className="ml-auto inline-flex items-center gap-1.5 rounded-xl bg-primary-light px-2.5 py-1.5 text-[11px] font-bold uppercase leading-tight text-primary">
             <ShieldCheck className="h-4 w-4" /> RERA
@@ -479,6 +487,8 @@ export default async function PropertyDetailPage({ params }) {
                   </div>
                 </Reveal>
               )}
+
+              <PropertyPanels property={property} info={info} />
 
               <Reveal as="section" id="location" className={card}>
                 <SectionTitle>Location</SectionTitle>

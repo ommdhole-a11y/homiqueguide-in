@@ -10,6 +10,33 @@ export const calculators = [
     type: "emi",
   },
   {
+    slug: "total-cost",
+    name: "Total Home Cost Calculator",
+    description: "Add stamp duty, registration, GST, brokerage and interiors to the price, and see how much of your own money you need.",
+    metaTitle: "Total Cost of Buying a Home: Stamp Duty, GST & Registration",
+    metaDescription: "Find the full cost of buying a home in India: price, stamp duty by city, registration, GST on under-construction flats, brokerage and interiors.",
+    type: "total-cost",
+    blog: ["buying", "home-loans"],
+  },
+  {
+    slug: "loan-eligibility",
+    name: "Home Loan Eligibility Calculator",
+    description: "Find how big a home loan your salary can support after the EMIs you already pay.",
+    metaTitle: "Home Loan Eligibility Calculator by Salary",
+    metaDescription: "Enter your monthly income, current EMIs, interest rate and years to see the EMI you can carry and the home loan amount a bank may offer.",
+    type: "loan-eligibility",
+    blog: ["home-loans", "home-loan-finance"],
+  },
+  {
+    slug: "rent-vs-buy",
+    name: "Rent vs Buy Calculator",
+    description: "Compare buying a home with renting one and investing the difference, for the number of years you plan to stay.",
+    metaTitle: "Rent vs Buy Calculator India: Which Is Better for You?",
+    metaDescription: "Should you rent or buy? Compare EMI, rent, price growth and investment return over the years you plan to stay, using your own numbers.",
+    type: "rent-vs-buy",
+    blog: ["renting", "buying"],
+  },
+  {
     slug: "sip",
     name: "SIP Calculator",
     description:

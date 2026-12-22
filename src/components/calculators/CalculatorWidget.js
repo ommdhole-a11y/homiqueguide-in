@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from "react";
 import { formatCurrency, formatNumber } from "@/lib/utils";
+import { LoanEligibility, RentVsBuy, StampDutyByState, TotalCost } from "./HomeCostTools";
 
 function InputField({ label, id, value, onChange, type = "number", step, min, suffix }) {
   return (
@@ -127,34 +128,6 @@ function SipCalculator() {
   );
 }
 
-function StampDutyCalculator() {
-  const [value, setValue] = useState(10000000);
-  const [stampRate, setStampRate] = useState(5);
-  const [regRate, setRegRate] = useState(1);
-
-  const result = useMemo(() => {
-    const v = Number(value);
-    const stamp = v * (Number(stampRate) / 100);
-    const reg = v * (Number(regRate) / 100);
-    return { stamp, reg, total: stamp + reg };
-  }, [value, stampRate, regRate]);
-
-  return (
-    <div className="space-y-5">
-      <div className="grid gap-5 md:grid-cols-3">
-        <InputField label="Property Value (₹)" id="value" value={value} onChange={(e) => setValue(e.target.value)} />
-        <InputField label="Stamp Duty (%)" id="stampRate" value={stampRate} onChange={(e) => setStampRate(e.target.value)} step={0.1} />
-        <InputField label="Registration (%)" id="regRate" value={regRate} onChange={(e) => setRegRate(e.target.value)} step={0.1} />
-      </div>
-      <div className="grid gap-4 md:grid-cols-3">
-        <ResultBox label="Stamp Duty" value={formatCurrency(result.stamp)} />
-        <ResultBox label="Registration" value={formatCurrency(result.reg)} />
-        <ResultBox label="Total Charges" value={formatCurrency(result.total)} highlight />
-      </div>
-    </div>
-  );
-}
-
 function RentalYieldCalculator() {
   const [price, setPrice] = useState(10000000);
   const [rent, setRent] = useState(35000);
@@ -238,10 +211,10 @@ function AreaConverter() {
   const [fromUnit, setFromUnit] = useState("sqft");
 
   const conversions = useMemo(() => {
-    const sqft = Number(value) / AREA_UNITS[fromUnit];
+    const sqft = Number(value) * AREA_UNITS[fromUnit];
     return Object.entries(AREA_UNITS).map(([unit, factor]) => ({
       unit,
-      value: sqft * factor,
+      value: sqft / factor,
     }));
   }, [value, fromUnit]);
 
@@ -319,15 +292,18 @@ function RoiCalculator() {
 const CALCULATOR_MAP = {
   emi: EmiCalculator,
   sip: SipCalculator,
-  "stamp-duty": StampDutyCalculator,
+  "stamp-duty": StampDutyByState,
+  "total-cost": TotalCost,
+  "loan-eligibility": LoanEligibility,
+  "rent-vs-buy": RentVsBuy,
   "rental-yield": RentalYieldCalculator,
   "home-buying-budget": BudgetCalculator,
   "area-converter": AreaConverter,
   roi: RoiCalculator,
 };
 
-export default function CalculatorWidget({ type }) {
+export default function CalculatorWidget({ type, config }) {
   const Component = CALCULATOR_MAP[type];
   if (!Component) return <p className="text-muted">Calculator not found.</p>;
-  return <Component />;
+  return <Component config={config} />;
 }

@@ -9,7 +9,7 @@ import { indexFaqs } from "@/data/pageFaqs";
 export const metadata = withSeo("/calculators", {
   title: "Calculators",
   description:
-    "Free property calculators for India: home loan EMI, rent cost, stamp duty, rental yield, home buying budget, SIP, ROI and area conversion. Simple inputs, instant results.",
+    "Free property calculators for India: home loan EMI, total cost, loan eligibility, rent vs buy, stamp duty, rental yield, home buying budget, SIP, ROI and area conversion. Simple inputs, instant results.",
 });
 
 export default function CalculatorsPage() {

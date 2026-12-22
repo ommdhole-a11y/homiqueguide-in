@@ -22,6 +22,9 @@ const sections = [
     title: "2. Data we collect",
     content: [
       "Information you provide: name, email address, phone number, city, property details, and message content when you use contact forms, post a property, or email us.",
+      "Chat and visits: messages you send to a lister, visit bookings, saved searches and packages you choose. Chats are checked automatically for signs of fraud, and a flagged chat may be reviewed by our team.",
+      "Property papers a lister uploads for checking. Do not upload Aadhaar or PAN cards; we do not need them. Papers are visible only to our review team.",
+      "WhatsApp: if you message our WhatsApp number or use it to verify your phone, we receive your number and message from WhatsApp.",
       "Technical data: IP address, browser type, device information, referring pages, and usage data collected automatically when you browse the Service.",
       "Cookies and similar technologies: we use one necessary cookie (hq_consent) to remember your cookie choice for 6 months. With your consent we use Google Analytics 4 cookies (_ga and _ga_*, kept for up to 2 years) to understand, in aggregate, which pages are visited and how the site is used; Google Analytics 4 does not store IP addresses. If you are in the UK, the EEA or Switzerland, analytics cookies are only set after you accept them. You can accept, reject or change your choice at any time with the “Cookie settings” link at the bottom of every page, or through your browser settings.",
     ],
@@ -31,6 +34,8 @@ const sections = [
     content: [
       "We use personal data to: respond to enquiries; display and manage property listings; operate, maintain, and improve the Service; analyse site performance; protect against misuse or security incidents; and comply with legal obligations.",
       "We do not sell your personal data.",
+      "AI tools: AI Ghar Dost, smart search, the listing writer and some checks may send your text to an outside AI company such as Google, Groq or Cloudflare. We hide phone numbers, emails and ID numbers first, but please do not type private details. On free plans these companies may use the text to improve their products. AI answers can be wrong.",
+      "Document check: the file is read in your browser and is not uploaded. The AI summary is optional; only the text shown to you is sent after you agree, and we do not save it.",
     ],
   },
   {
@@ -51,6 +56,7 @@ const sections = [
     title: "6. Your rights",
     content: [
       "Subject to applicable law, you may request access to, correction of, or erasure of your personal data, and may withdraw consent where processing is based on consent.",
+      "You can delete your account data yourself from Security in your dashboard.",
       "To exercise these rights, email contact@homiqueguide.com with the subject “Privacy Request.” We may need to verify your identity before fulfilling the request.",
     ],
   },
@@ -91,7 +97,7 @@ export default function PrivacyPolicyPage() {
       />
       <section className="py-12 md:py-16">
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-          <p className="mb-8 text-sm text-muted">Last updated: 26 July 2026</p>
+          <p className="mb-8 text-sm text-muted">Last updated: 22 December 2026</p>
 
           <div className="space-y-10">
             {sections.map((section) => (

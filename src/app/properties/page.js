@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { Building2, MapPin, Search, ChevronRight, BadgeCheck, Sparkles, Home as HomeIcon, ArrowRight } from "lucide-react";
+import { Building2, ShieldCheck, MapPin, Search, ChevronRight, BadgeCheck, Sparkles, Home as HomeIcon, ArrowRight } from "lucide-react";
 import Reveal from "@/components/home/Reveal";
 import { createSiteApi, imageSmall, imageSrcSet } from "@/lib/api";
 import { priceLabel, shortInr } from "@/lib/utils";
 import { SITE_URL } from "@/lib/site";
 import FaqWithGuide from "@/components/faq/FaqWithGuide";
 import { pageFaqs } from "@/data/pageFaqs";
+import { trustTone, PRICE_LABEL } from "@/lib/smart";
 
 export const dynamic = "force-dynamic";
 
@@ -41,10 +42,11 @@ const STOP_WORDS = ["in", "near", "for", "bhk", "flats", "flat", "rent", "sale"]
 const PURPOSE_BADGE = { sale: "For sale", rent: "For rent", project: "New project" };
 
 const clean = (v) => String(v || "").trim().slice(0, 80);
-const tabUrl = (tab, q) => {
+const tabUrl = (tab, q, trusted) => {
   const p = new URLSearchParams();
   if (tab) p.set("tab", tab);
   if (q) p.set("q", q);
+  if (trusted) p.set("trust", "70");
   const s = p.toString();
   return `/properties${s ? `?${s}` : ""}`;
 };
@@ -63,7 +65,7 @@ export function generateMetadata({ searchParams = {} }) {
     description,
     alternates: { canonical },
     openGraph: { title: `${title} | HomiqueGuide`, description, url: canonical, type: "website" },
-    ...(q || searchParams.type ? { robots: { index: false, follow: true } } : {}),
+    ...(q || searchParams.type || searchParams.trust ? { robots: { index: false, follow: true } } : {}),
   };
 }
 
@@ -80,6 +82,7 @@ export default async function PropertiesPage({ searchParams = {} }) {
   const tab = TAB_TEXT[searchParams.tab] ? String(searchParams.tab) : "";
   const rawQ = clean(searchParams.q);
   const type = clean(searchParams.type);
+  const trusted = searchParams.trust === "70";
   const tabMatch = TAB_MATCH[tab];
   const words = rawQ
     .toLowerCase()
@@ -87,6 +90,7 @@ export default async function PropertiesPage({ searchParams = {} }) {
     .filter((w) => w && !STOP_WORDS.includes(w));
   const properties = all.filter((p) => {
     if (type && p.type !== type) return false;
+    if (trusted && !(p.trustScore >= 70)) return false;
     if (tabMatch && !tabMatch(p)) return false;
     if (!words.length) return true;
     const hay = [p.title, p.city, p.location, p.locality, p.type, p.builderName, p.bhk != null ? `${p.bhk}` : "", ...(p.configurations || [])]
@@ -94,7 +98,7 @@ export default async function PropertiesPage({ searchParams = {} }) {
       .toLowerCase();
     return words.some((w) => hay.includes(w));
   });
-  const filtered = Boolean(rawQ || type || tabMatch);
+  const filtered = Boolean(rawQ || type || tabMatch || trusted);
   const text = TAB_TEXT[tab];
 
   // Real numbers only: counts come from the live listings.
@@ -178,6 +182,8 @@ export default async function PropertiesPage({ searchParams = {} }) {
             </button>
           </form>
 
+          <Link href="/search" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-white underline-offset-4 hover:underline"><Sparkles className="h-4 w-4" /> Or describe your home in one line, or by voice</Link>
+
           <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/85">
             <span className="inline-flex items-center gap-1.5"><HomeIcon className="h-4 w-4" /> <strong className="text-white">{all.length}</strong> live listings</span>
             {cityCounts.length > 0 && <span className="inline-flex items-center gap-1.5"><MapPin className="h-4 w-4" /> <strong className="text-white">{cityCounts.length}</strong> {cityCounts.length === 1 ? "city" : "cities"}</span>}
@@ -203,6 +209,7 @@ export default async function PropertiesPage({ searchParams = {} }) {
                 </Link>
               );
             })}
+            <Link href={tabUrl(tab, rawQ, !trusted)} aria-current={trusted ? "true" : undefined} className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition ${trusted ? "bg-emerald-600 text-white" : "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"}`}><ShieldCheck className="h-4 w-4" /> Trust 70+</Link>
           </nav>
         </div>
       </div>
@@ -272,12 +279,17 @@ export default async function PropertiesPage({ searchParams = {} }) {
                       <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold text-primary shadow">
                         {PURPOSE_BADGE[property.purpose] || property.status}
                       </span>
+                      {property.featured && <span className="absolute right-3 top-3 rounded-full bg-amber-400 px-2.5 py-1 text-[11px] font-bold text-amber-950 shadow">Featured</span>}
                     </div>
                     <div className="p-4 sm:p-5">
                       <p className="flex items-center gap-1 text-xs text-muted">
                         <MapPin className="h-3.5 w-3.5" /> {[property.locality, property.city].filter(Boolean).join(", ") || property.location}
                       </p>
                       <h3 className="mt-1 line-clamp-2 font-bold text-heading transition group-hover:text-primary">{property.title}</h3>
+                      <p className="mt-2 flex flex-wrap items-center gap-2 text-[11px] font-bold">
+                        <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 ring-1 ${trustTone(property.trustScore)}`}><ShieldCheck className="h-3 w-3" /> Trust {property.trustScore ?? 0}</span>
+                        {PRICE_LABEL[property.priceLabel] && <span className={PRICE_LABEL[property.priceLabel].tone}>{PRICE_LABEL[property.priceLabel].text}</span>}
+                      </p>
                       <p className="mt-1.5 text-sm text-muted">
                         {property.purpose === "project"
                           ? [property.configurations?.join(", "), property.builderName].filter(Boolean).join(" · ")
@@ -320,6 +332,8 @@ export default async function PropertiesPage({ searchParams = {} }) {
                   Property in {city}
                 </Link>
               ))}
+              <Link href="/localities" className={chip}>Locality reports</Link>
+              <Link href="/document-check" className={chip}>Check property papers</Link>
               <Link href="/cities" className={chip}>City guides</Link>
               <Link href="/calculators/home-loan-emi" className={chip}>EMI calculator</Link>
               <Link href="/post-property" className={chip}>Post your property free</Link>

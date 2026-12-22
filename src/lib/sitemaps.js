@@ -9,11 +9,16 @@ import { getNewsList } from "@/lib/news";
 import { cities } from "@/data/cities";
 import { calculators } from "@/data/calculators";
 import { advisorTopics } from "@/data/advisors";
+import { smartGet } from "@/lib/smart";
 
 export const STATIC = [
   ["/", "daily", 1.0],
   ["/properties", "daily", 0.9],
   ["/cities", "weekly", 0.8],
+  ["/search", "weekly", 0.8],
+  ["/localities", "daily", 0.7],
+  ["/document-check", "monthly", 0.7],
+  ["/seller-packages", "monthly", 0.5],
   ["/blog", "weekly", 0.7],
   ["/calculators", "monthly", 0.7],
   ["/advisor", "monthly", 0.6],
@@ -79,6 +84,12 @@ export const SECTIONS = {
   },
   news: async () => (await getNewsList()).map((n) => ({ path: `/news-insights/${n.slug}`, lastmod: day(n.updatedAt || n.date), changefreq: "weekly", priority: 0.6 })),
   cities: async () => cities.map((c) => ({ path: `/cities/${c.slug}`, changefreq: "weekly", priority: 0.7 })),
+  // Only areas and sizes with five or more live homes; the rest are noindex.
+  localities: async () =>
+    ((await smartGet("/localities", 600))?.data || []).filter((l) => l.listings >= 5).flatMap((l) => {
+      const path = `/localities/${l.citySlug}/${l.slug}`;
+      return [path, ...(l.combos || []).filter((c) => c.listings >= 5).map((c) => `${path}/${c.slug}`)].map((p) => ({ path: p, lastmod: day(l.updatedAt), changefreq: "daily", priority: 0.6 }));
+    }),
   properties: async () =>
     (await listings()).map((p) => ({ path: `/properties/${p.slug}`, lastmod: day(p.updatedAt), changefreq: "weekly", priority: 0.8 })),
   // Listing photos and blog cover images, attached to the page they belong to.

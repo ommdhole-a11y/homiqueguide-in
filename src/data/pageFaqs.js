@@ -9,6 +9,32 @@ import { blogCategories as CATS } from "./blog";
 const CONTACT = "call +91 8878025649 or email contact@homiqueguide.com";
 
 export const pageFaqs = {
+  search: [
+    { q: "How do I use smart search?", a: "Write one line with your city, budget, BHK and whether you want to buy or rent, such as “Pune 2BHK rent under 20,000”. You can also tap the mic and speak if your browser supports it." },
+    { q: "Can I search in Hindi?", a: "Yes. Search understands English, Hinglish and common Hindi words. If something is not picked up, add the city and budget." },
+    { q: "Why do I see homes that are a little different?", a: "When nothing matches exactly, we relax one condition, such as the locality or budget, and tell you which one." },
+    { q: "How do I get alerts for new homes?", a: "Search first, then tap Alert me and sign in. You can stop an alert from your dashboard at any time." },
+    { q: "What does the Trust Score mean?", a: "It adds up checks such as a verified phone, papers, photos and a complete listing. It does not prove ownership, so always check the papers and visit the home." },
+  ],
+  documentCheck: [
+    { q: "Is my document uploaded?", a: "No. The file is opened and read in your browser and is not saved by us. If you ask for the AI summary, only the text you see is sent, and only after you tick the box." },
+    { q: "Which papers can I check?", a: "7/12 extracts, sale deeds, Index II, rent agreements, tax bills and electricity bills, as a clear photo or PDF in English, Hindi or Marathi." },
+    { q: "If no warning is found, is the property safe?", a: "No. The check only looks for certain words. A scan can miss text and a fake paper can look normal. Ask a property lawyer to check the title before you pay." },
+    { q: "Why is the text wrong in places?", a: "Handwriting, stamps, shadows and low-quality scans are hard to read. Use a flat, bright, straight photo and try again." },
+    { q: "Is this legal advice?", a: "No. It is an automatic first look that helps you ask better questions." },
+  ],
+  localities: [
+    { q: "Where do the prices come from?", a: "From live listings on HomiqueGuide. They are asking prices, not registered sale prices." },
+    { q: "Why does an area show no median rate?", a: "We need at least five similar live homes to show a rate. With fewer, one home could mislead you." },
+    { q: "How often do the numbers change?", a: "They follow live listings, so they change as homes are added, sold or rented." },
+    { q: "Do you show water, power or flooding information?", a: "No, because we do not have a reliable source for it. Ask neighbours and visit at different times of day." },
+  ],
+  sellerPackages: [
+    { q: "Do I have to buy a package to list?", a: "No. Listing a property is free for owners, agents and builders." },
+    { q: "Do buyers or tenants pay anything?", a: "No. Search, enquiries, chat and visit booking are free for buyers and tenants." },
+    { q: "What does Featured mean?", a: "A featured listing is shown before others and carries a Featured label. It does not raise the Trust Score." },
+    { q: "How do I pay?", a: `Where a price is shown, choose the package in your dashboard, pay by UPI and enter the payment reference. Our team checks it before the package starts. Where no price is shown, ${CONTACT}.` },
+  ],
   about: [
     { q: "What is HomiqueGuide India?", a: "HomiqueGuide India is a property platform where you can find homes to buy or rent, list your own property for free, and use guides and calculators for each step of buying, selling or renting." },
     { q: "Is HomiqueGuide free to use?", a: "Yes. Searching for property, reading guides, using the calculators and posting your property are all free." },
@@ -121,8 +147,37 @@ export function advisorFaqs(advisor) {
   ];
 }
 
+const CALC_EXTRA = {
+  "total-cost": [
+    { q: "What is added to the price of a home?", a: "Stamp duty and registration in every case, GST if the home is under construction, and often brokerage, interiors and moving costs." },
+    { q: "Is GST charged on a ready home?", a: "No GST is charged on a home sold after its completion or occupancy certificate. Under-construction homes are charged 5%, or 1% if they meet the affordable housing limits." },
+  ],
+  "loan-eligibility": [
+    { q: "How is the loan amount worked out?", a: "We take a share of your monthly income, subtract the EMIs you already pay and find the loan that this EMI can repay at the rate and years you choose." },
+    { q: "How can I get a bigger loan?", a: "A longer term, closing old EMIs or adding a co-applicant with income can help. A longer term also means more interest." },
+  ],
+  "rent-vs-buy": [
+    { q: "How are renting and buying compared?", a: "For buying, we take the home's future value less the loan left. For renting, we take what your down payment and monthly savings could grow to if invested. The bigger amount is ahead." },
+    { q: "Which number matters the most?", a: "Usually home price growth and how many years you stay. Try a low and a high growth figure before you decide." },
+  ],
+  "stamp-duty": [
+    { q: "Do women pay less stamp duty?", a: "In some states, yes. Choose the city and buyer above to see the rate we have, then confirm it with the sub-registrar." },
+  ],
+};
+
+export function localityFaqs({ place, d }) {
+  const rs = (n) => `₹${n.toLocaleString("en-IN")}`;
+  return [
+    { q: `How many homes are available in ${place}?`, a: `${d.listings} live now on this page: ${d.sale.count} for sale and ${d.rent.count} for rent.` },
+    { q: `What is the rate per sq ft in ${place}?`, a: d.sale.medianSqft ? `The middle asking rate is ${rs(d.sale.medianSqft)} per sq ft, from live homes for sale on HomiqueGuide.` : "There are not enough live homes for sale with an area to give a fair figure. We need at least five." },
+    { q: `What is the rent in ${place}?`, a: d.rent.medianPrice ? `The middle asking rent is ${rs(d.rent.medianPrice)} a month, from live homes for rent on HomiqueGuide.` : "There are not enough live rentals to give a fair figure. We need at least five." },
+    { q: "Are these registered sale prices?", a: "No. They are asking prices from live listings. The final price depends on the home and your talks with the owner." },
+  ];
+}
+
 export function calculatorFaqs(calc) {
   return [
+    ...(CALC_EXTRA[calc.slug] || []),
     { q: `What does the ${calc.name} do?`, a: calc.description },
     { q: `Is the ${calc.name} free?`, a: "Yes. It is free and you do not need to sign up." },
     { q: "Are the results exact?", a: "No. Results are estimates based on the numbers you enter. Banks, builders and state rules can change the final figures, so confirm with them before you decide." },

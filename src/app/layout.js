@@ -8,6 +8,9 @@ import "./globals.css";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import MobileTabBar from "@/components/layout/MobileTabBar";
+import nextDynamic from "next/dynamic";
+
+const GharDost = nextDynamic(() => import("@/components/smart/GharDost"), { ssr: false });
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
@@ -48,6 +51,7 @@ export default function RootLayout({ children }) {
         <main className="min-h-screen">{children}</main>
         <Footer />
         <MobileTabBar />
+        <GharDost />
         <CookieConsent />
         {GA_ID && (
           <>

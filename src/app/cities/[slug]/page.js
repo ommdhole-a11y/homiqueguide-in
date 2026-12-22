@@ -51,6 +51,8 @@ export default function CityDetailPage({ params }) {
             <Button href="/calculators/home-loan-emi" variant="outline">
               Calculate EMI
             </Button>
+            <Button href={`/search?q=${encodeURIComponent(`Homes in ${city.name}`)}`} variant="outline">Search in {city.name}</Button>
+            <Button href="/localities" variant="outline">Locality reports</Button>
           </div>
 
           <div className="mt-10">

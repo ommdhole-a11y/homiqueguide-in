@@ -435,6 +435,7 @@ export default function HeroSearch({ banners = {} }) {
               </button>
             </form>
           )}
+          <a href="/search" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-white drop-shadow hover:underline">New: describe your home in one line or by voice</a>
         </div>
       </div>
     </section>
