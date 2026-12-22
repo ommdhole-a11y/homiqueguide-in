@@ -10,14 +10,21 @@ import Link from "next/link";
 import { Cookie, X } from "lucide-react";
 
 const NAME = "hq_consent";
-const MAX_AGE = 60 * 60 * 24 * 180; // 6 months, then we ask again
+const MAX_AGE = 60 * 60 * 24 * 400; // the longest browsers allow; renewed on visits, so one answer is enough
+const DAY = 24 * 60 * 60 * 1000;
 const OPEN_EVENT = "hq:cookie-settings";
 
 function readChoice() {
   const m = document.cookie.match(/(?:^|; )hq_consent=([^;]+)/);
-  if (!m) return null;
   try {
-    return JSON.parse(decodeURIComponent(m[1]));
+    if (m) return JSON.parse(decodeURIComponent(m[1]));
+  } catch {
+    // fall through to the copy below
+  }
+  // The browser may have dropped the cookie: use the copy and save it again.
+  try {
+    const c = JSON.parse(localStorage.getItem(NAME));
+    return c ? { ...c, t: 0 } : null;
   } catch {
     return null;
   }
@@ -40,6 +47,12 @@ function saveChoice({ analytics, marketing }) {
   const value = { v: 1, analytics: !!analytics, marketing: !!marketing, t: Date.now() };
   const secure = location.protocol === "https:" ? "; Secure" : "";
   document.cookie = NAME + "=" + encodeURIComponent(JSON.stringify(value)) + "; max-age=" + MAX_AGE + "; path=/; SameSite=Lax" + secure + sharedDomain();
+  try {
+    localStorage.setItem(NAME, JSON.stringify(value));
+  } catch {
+    // storage can be off
+  }
+  fetch("/consent", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ analytics: value.analytics, marketing: value.marketing }), keepalive: true }).catch(() => {});
   if (typeof window.gtag === "function") {
     const g = (on) => (on ? "granted" : "denied");
     window.gtag("consent", "update", {
@@ -86,6 +99,7 @@ export default function CookieConsent() {
   useEffect(() => {
     const saved = readChoice();
     if (!saved) setOpen(true);
+    else if (!(Date.now() - saved.t < DAY)) saveChoice(saved);
     const reopen = () => {
       const c = readChoice();
       setAnalytics(!!c?.analytics);

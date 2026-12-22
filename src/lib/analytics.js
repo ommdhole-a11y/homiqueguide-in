@@ -15,7 +15,7 @@ var d={ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',ana
 gtag('consent','default',Object.assign({},d,{region:${JSON.stringify(CONSENT_REGIONS).replace(/"/g, "'")}}));
 gtag('consent','default',Object.assign({},d,{ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted',analytics_storage:'granted'}));
 gtag('set','ads_data_redaction',true);
-try{var m=document.cookie.match(/(?:^|; )hq_consent=([^;]+)/);if(m){var c=JSON.parse(decodeURIComponent(m[1]));var g=function(x){return x?'granted':'denied'};gtag('consent','update',{analytics_storage:g(c.analytics),ad_storage:g(c.marketing),ad_user_data:g(c.marketing),ad_personalization:g(c.marketing)});}}catch(e){}`;
+try{var m=document.cookie.match(/(?:^|; )hq_consent=([^;]+)/);var v=m?decodeURIComponent(m[1]):localStorage.getItem('hq_consent');if(v){var c=JSON.parse(v);var g=function(x){return x?'granted':'denied'};gtag('consent','update',{analytics_storage:g(c.analytics),ad_storage:g(c.marketing),ad_user_data:g(c.marketing),ad_personalization:g(c.marketing)});}}catch(e){}`;
 
 // Sends a GA4 event. Safe to call anywhere: does nothing on the server or before gtag loads.
 // Never pass personal data (name, phone, email) in params.
