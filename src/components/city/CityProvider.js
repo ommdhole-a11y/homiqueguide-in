@@ -25,9 +25,16 @@ export default function CityProvider({ children }) {
 
   useEffect(() => {
     const raw = readCookie();
-    if (raw) { setCity(parseCity(raw)); setReady(true); return; }
+    const saved = raw ? parseCity(raw) : null;
+    if (raw) { setCity(saved); setReady(true); }
+    // A guessed city is checked again on each visit: people travel, and the
+    // guess gets better. A city chosen by hand is never touched.
+    let asked = false;
+    try { asked = Boolean(sessionStorage.getItem("hq_city_ok")); sessionStorage.setItem("hq_city_ok", "1"); } catch {}
+    if (raw && (!saved?.auto || asked)) return;
     places("where").then((c) => {
-      if (readCookie()) return; // chosen by hand while we were asking
+      if ((readCookie() || "") !== (raw || "")) return; // chosen by hand while we were asking
+      if (raw && (!c || c.slug === saved.slug)) return;
       if (c) { writeCookie(packCity(c, true)); setCity({ ...c, auto: true }); router.refresh(); }
       else writeCookie("all", 86400);
       setReady(true);

@@ -30,7 +30,7 @@ export function listingSeo(p) {
   return {
     h1,
     title: cut([head, size, price && price.replace(" per Month", "/month")].filter(Boolean).join(", "), 70),
-    description: cut([`${head}${price ? ` at ${price.toLowerCase()}` : ""}.`, facts.length ? `${facts.join(", ")}.` : "", own].filter(Boolean).join(" "), 158),
+    description: cut([`${head}${price ? ` at ${price.replace(/ (Per|Onwards)/, (w) => w.toLowerCase())}` : ""}.`, facts.length ? `${facts.join(", ")}.` : "", own].filter(Boolean).join(" "), 158),
     intro: `${facts.length ? `${facts.join(", ")}. `.replace(/^./, (c) => c.toUpperCase()) : ""}${p.images?.length ? `See ${p.images.length} ${p.images.length === 1 ? "photo" : "photos"}, the ${rent ? "rent and deposit" : "price"} and the location, then` : "See the details and location, then"} contact ${by} directly.`,
   };
 }
