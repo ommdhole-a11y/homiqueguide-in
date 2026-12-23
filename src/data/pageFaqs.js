@@ -14,7 +14,6 @@ export const pageFaqs = {
     { q: "Can I search in Hindi?", a: "Yes. Search understands English, Hinglish and common Hindi words. If something is not picked up, add the city and budget." },
     { q: "Why do I see homes that are a little different?", a: "When nothing matches exactly, we relax one condition, such as the locality or budget, and tell you which one." },
     { q: "How do I get alerts for new homes?", a: "Search first, then tap Alert me and sign in. You can stop an alert from your dashboard at any time." },
-    { q: "What does the Trust Score mean?", a: "It adds up checks such as a verified phone, papers, photos and a complete listing. It does not prove ownership, so always check the papers and visit the home." },
   ],
   documentCheck: [
     { q: "Is my document uploaded?", a: "No. The file is opened and read in your browser and is not saved by us. If you ask for the AI summary, only the text you see is sent, and only after you tick the box." },
@@ -32,7 +31,7 @@ export const pageFaqs = {
   sellerPackages: [
     { q: "Do I have to buy a package to list?", a: "No. Listing a property is free for owners, agents and builders." },
     { q: "Do buyers or tenants pay anything?", a: "No. Search, enquiries, chat and visit booking are free for buyers and tenants." },
-    { q: "What does Featured mean?", a: "A featured listing is shown before others and carries a Featured label. It does not raise the Trust Score." },
+    { q: "What does Featured mean?", a: "A featured listing is shown before others and carries a Featured label." },
     { q: "How do I pay?", a: `Where a price is shown, choose the package in your dashboard, pay by UPI and enter the payment reference. Our team checks it before the package starts. Where no price is shown, ${CONTACT}.` },
   ],
   about: [
@@ -135,7 +134,7 @@ export function cityFaqs(city) {
     { q: `What is the average property price in ${city.name}?`, a: `Our guide shows an indicative average of ${city.avgPrice} in ${city.name}. Prices vary a lot by locality, project and property type, so compare current listings before you decide.` },
     { q: `Why consider buying property in ${city.name}?`, a: `${city.description} Key points: ${city.highlights.join("; ")}.` },
     { q: `How do I check a project in ${city.name} before buying?`, a: `Check the project's RERA number on the official ${city.state} RERA portal, verify the title documents with a lawyer and visit the site before paying any booking amount.` },
-    { q: `How can I find property for sale or rent in ${city.name}?`, a: `Go to Properties and filter by ${city.name}, property type and budget, then contact the lister from the listing page.` },
+    { q: `How can I find property for sale or rent in ${city.name}?`, a: `Use the Homes for sale and Homes for rent buttons on this page, or choose ${city.name} with the city button at the top. Then contact the lister from the listing page.` },
   ];
 }
 

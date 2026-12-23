@@ -1,13 +1,11 @@
-import { AlertTriangle, CalendarDays, FileQuestion, Gauge, ShieldCheck } from "lucide-react";
+import { AlertTriangle, CalendarDays, FileQuestion, Gauge } from "lucide-react";
 import { shortInr } from "@/lib/utils";
-import { trustTone } from "@/lib/smart";
 import BookSlots from "./BookSlots";
 import { ChatOwner, OfferButton, ProjectAsk } from "./PropertySmart";
 
 const card = "rounded-3xl border border-slate-100 bg-white p-5 shadow-[0_2px_16px_rgba(15,23,42,0.05)] sm:p-7";
 const Title = ({ Icon, children }) => <h2 className="mb-4 flex items-center gap-2 text-xl font-extrabold tracking-tight text-heading sm:text-2xl"><Icon className="h-6 w-6 text-primary" /> {children}</h2>;
 const day = (s) => (s ? new Date(`${String(s).slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "");
-const LEVEL = { green: "Good", yellow: "Average", grey: "Low" };
 const RERA = {
   unchecked: "Number given by the lister. We have not checked it yet.",
   verified: "Our team found this number on the state RERA site.",
@@ -15,8 +13,10 @@ const RERA = {
   mismatch: "The details on the state RERA site do not match this listing.",
 };
 
-export function TrustPill({ score }) {
-  return <a href="#trust" className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ring-1 ${trustTone(score)}`}><ShieldCheck className="h-3.5 w-3.5" /> Trust {score}/100</a>;
+// What we know about the RERA number from the state site.
+export function ReraBox({ rera, name = "RERA" }) {
+  if (!rera) return null;
+  return <div className={`mt-4 rounded-2xl p-4 text-sm ${rera.status === "verified" && !rera.delayed ? "bg-emerald-50 text-emerald-900" : rera.status === "unchecked" ? "bg-slate-50 text-body" : "bg-amber-50 text-amber-900"}`}><p className="font-bold">{name} {rera.number}{rera.delayed ? " · Delayed" : ""}</p><p className="mt-1">{RERA[rera.status] || RERA.unchecked}{rera.checkedAt ? ` Last checked ${day(rera.checkedAt)}.` : ""}{rera.delayed ? ` The completion date on record was ${rera.completion}.` : ""}</p></div>;
 }
 
 export function ScamBanner() {
@@ -30,18 +30,11 @@ export function ScamBanner() {
 
 export default function PropertyPanels({ property, info }) {
   if (!info) return <ScamBanner />;
-  const { trust, price, slots, canChat, hasBrochure, rera } = info;
+  const { price, slots, canChat, hasBrochure } = info;
   const per = property.purpose === "rent" ? "per sq ft a month" : "per sq ft";
   const pos = price.enough ? Math.min(96, Math.max(4, 50 + price.diffPct)) : 50;
   return (
     <>
-      <section id="trust" className={`${card} scroll-mt-32`}>
-        <Title Icon={ShieldCheck}>Trust Score</Title>
-        <div className="flex items-center gap-4"><span className={`flex h-20 w-20 shrink-0 flex-col items-center justify-center rounded-full text-2xl font-extrabold ring-4 ${trustTone(trust.score)}`}>{trust.score}<span className="text-[10px] font-semibold">of 100</span></span><p className="text-sm text-body"><strong className="text-heading">{LEVEL[trust.band]}.</strong> The score adds up the checks below. It does not prove who owns the property, so check the papers yourself.</p></div>
-        {trust.reasons.length > 0 && <ul className="mt-4 grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">{trust.reasons.map((r) => <li key={r.text} className="flex justify-between gap-3 rounded-xl bg-slate-50 px-3 py-2"><span>{r.text}</span><strong className={r.points < 0 ? "text-red-600" : "text-emerald-700"}>{r.points > 0 ? "+" : ""}{r.points}</strong></li>)}</ul>}
-        {rera && <div className={`mt-4 rounded-2xl p-4 text-sm ${rera.status === "verified" && !rera.delayed ? "bg-emerald-50 text-emerald-900" : rera.status === "unchecked" ? "bg-slate-50 text-body" : "bg-amber-50 text-amber-900"}`}><p className="font-bold">RERA {rera.number}{rera.delayed ? " · Delayed" : ""}</p><p className="mt-1">{RERA[rera.status] || RERA.unchecked}{rera.checkedAt ? ` Last checked ${day(rera.checkedAt)}.` : ""}{rera.delayed ? ` The completion date on record was ${rera.completion}.` : ""}</p></div>}
-      </section>
-
       {property.price > 0 && property.purpose !== "project" && (
         <section id="fair-price" className={`${card} scroll-mt-32`}>
           <Title Icon={Gauge}>Fair price check</Title>

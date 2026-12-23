@@ -1,21 +1,9 @@
 import Link from "next/link";
-import { ArrowRight, BadgeIndianRupee, Calculator, ReceiptText, Scale, Coins, FileText, KeyRound, Landmark, LineChart, Ruler, TrendingUp, Wallet } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { CALC_FALLBACK, CALC_ICON } from "@/data/calculatorMeta";
 import { calculators } from "@/data/calculators";
 
 // Card grid linking to every property calculator (except the one on screen).
-const ICON = {
-  "home-loan-emi": Landmark,
-  "total-cost": ReceiptText,
-  "loan-eligibility": BadgeIndianRupee,
-  "rent-vs-buy": Scale,
-  sip: TrendingUp,
-  "stamp-duty": FileText,
-  "rental-yield": LineChart,
-  "rent-cost": KeyRound,
-  "home-buying-budget": Wallet,
-  "area-converter": Ruler,
-  roi: Coins,
-};
 
 export default function CalculatorLinks({ current = "", title = "More property calculators", intro = "Free tools to plan your budget before you buy, rent or invest." }) {
   const list = calculators.filter((c) => c.slug !== current);
@@ -34,7 +22,7 @@ export default function CalculatorLinks({ current = "", title = "More property c
       </div>
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {list.map((c) => {
-          const Icon = ICON[c.slug] || Calculator;
+          const Icon = CALC_ICON[c.slug] || CALC_FALLBACK;
           return (
             <li key={c.slug}>
               <Link

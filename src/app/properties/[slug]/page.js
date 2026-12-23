@@ -13,7 +13,7 @@ import PropertyActions from "@/components/property/PropertyActions";
 import ContactButtons from "@/components/property/ContactButtons";
 import SectionTabs from "@/components/property/SectionTabs";
 import RecordView from "@/components/property/RecordView";
-import { createSiteApi, assetUrl, imageSmall, API_BASE } from "@/lib/api";
+import { createSiteApi, assetUrl, API_BASE } from "@/lib/api";
 import { formatCurrency, priceLabel, shortInr, emi } from "@/lib/utils";
 import { SITE_URL } from "@/lib/site";
 import FaqWithGuide from "@/components/faq/FaqWithGuide";
@@ -21,7 +21,11 @@ import { propertyFaqs } from "@/data/pageFaqs";
 
 export const dynamic = "force-dynamic";
 
-import PropertyPanels, { TrustPill } from "@/components/smart/PropertyPanels";
+import ListingCard, { TENANT_TEXT, approvalText } from "@/components/property/ListingCard";
+import { listingSeo } from "@/lib/listingSeo";
+import { dealHref, dealOf, DEALS } from "@/lib/deals";
+import RelatedContent from "@/components/related/RelatedContent";
+import PropertyPanels, { ReraBox } from "@/components/smart/PropertyPanels";
 import { smartGet } from "@/lib/smart";
 
 const REGION = "India";
@@ -32,20 +36,19 @@ export async function generateMetadata({ params }) {
     const res = await api.getProperty(params.slug);
     const property = res.data;
     if (!property) return {};
-    const place = [property.locality, property.city].filter(Boolean).join(", ");
-    const description =
-      property.metaDescription || [priceLabel(property), place, String(property.description || "").slice(0, 120)].filter(Boolean).join(" · ");
+    const seo = listingSeo(property);
+    const description = property.metaDescription || seo.description;
     const url = `${SITE_URL}/properties/${property.slug}`;
     // Link previews (WhatsApp, Facebook, X) use a 1200x630 JPEG of the cover photo.
     const image = property.coverUrl
       ? { url: `${API_BASE}/public/india/properties/${property.slug}/share.jpg`, width: 1200, height: 630, alt: property.coverAlt || property.title }
       : null;
     return {
-      title: property.metaTitle || property.title,
+      title: property.metaTitle || seo.title,
       description,
       alternates: { canonical: url },
-      openGraph: { type: "website", siteName: "HomiqueGuide", url, title: property.title, description, ...(image ? { images: [image] } : {}) },
-      twitter: { card: image ? "summary_large_image" : "summary", title: property.title, description, ...(image ? { images: [image.url] } : {}) },
+      openGraph: { type: "website", siteName: "HomiqueGuide", url, title: seo.title, description, ...(image ? { images: [image] } : {}) },
+      twitter: { card: image ? "summary_large_image" : "summary", title: seo.title, description, ...(image ? { images: [image.url] } : {}) },
     };
   } catch {
     return {};
@@ -58,7 +61,6 @@ const monthYear = (ym) => {
   const [y, m] = String(ym || "").split("-").map(Number);
   return y && m ? new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" }) : "";
 };
-const TENANTS = { any: "Anyone", family: "Family", bachelors: "Bachelors", company: "Company lease" };
 const dayMonthYear = (d) => {
   const t = Date.parse(`${d}T00:00:00Z`);
   return Number.isNaN(t) ? "" : new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
@@ -100,7 +102,7 @@ export default async function PropertyDetailPage({ params }) {
   try {
     const all = (await api.getProperties()).data || [];
     similar = all
-      .filter((p) => p.id !== property.id && p.city === property.city)
+      .filter((p) => p.id !== property.id && (property.citySlug ? p.citySlug === property.citySlug : p.city === property.city))
       .sort((a, b) => (b.purpose === property.purpose) - (a.purpose === property.purpose))
       .slice(0, 8);
   } catch {
@@ -147,7 +149,7 @@ export default async function PropertyDetailPage({ params }) {
         { Icon: Building, label: "Floor", value: property.floorNo != null ? `${property.floorNo}${property.totalFloors ? ` of ${property.totalFloors}` : ""}` : "" },
         { Icon: Compass, label: "Facing", value: cap(property.facing) },
         { Icon: CalendarClock, label: "Availability", value: status },
-        ...(isRent ? [{ Icon: Users, label: property.category === "commercial" ? "Lease to" : "Preferred tenants", value: TENANTS[property.preferredTenants] }] : []),
+        ...(isRent ? [{ Icon: Users, label: property.category === "commercial" ? "Lease to" : "Who can rent", value: TENANT_TEXT[property.preferredTenants] }] : []),
         { Icon: Layers, label: "Balconies", value: property.balconies },
         { Icon: Car, label: "Parking", value: parking },
         { Icon: CalendarClock, label: "Property age", value: isRent ? "" : AGE[property.propertyAge] },
@@ -167,6 +169,7 @@ export default async function PropertyDetailPage({ params }) {
     size: sizeText,
     place,
     listerName: property.listerName,
+    listerPhoto: property.listerPhoto,
     listedBy: property.listedBy,
     canCall: property.canCall,
     ownerListing: property.ownerListing,
@@ -183,6 +186,8 @@ export default async function PropertyDetailPage({ params }) {
   // Rentals open the rent cost calculator with this listing's figures filled in.
   const rentCalcUrl = `/calculators/rent-cost?${new URLSearchParams({ rent: String(property.price || 0), deposit: String(property.deposit || 0), maintenance: String(property.maintenance || 0) })}`;
 
+  const seo = listingSeo(property);
+  const deal = dealOf(property);
   const trust = [
     property.listedBy === "owner" && { Icon: Handshake, text: "Direct from owner" },
     property.reraNumber && { Icon: ShieldCheck, text: "RERA number shared" },
@@ -200,7 +205,7 @@ export default async function PropertyDetailPage({ params }) {
     { id: "pricing", label: isRent ? "Rent" : "Price" },
     amenities.length && { id: "amenities", label: "Amenities" },
     property.floorPlans?.length && { id: "floor-plans", label: "Floor plans" },
-    info && { id: "trust", label: "Trust" },
+    (property.approvals?.length > 0 || info?.rera) && { id: "approvals", label: "Approvals" },
     info && (info.slots.length > 0 || info.canChat) && { id: "visit", label: "Visit" },
     { id: "location", label: "Location" },
   ].filter(Boolean);
@@ -247,15 +252,18 @@ export default async function PropertyDetailPage({ params }) {
             {status}
           </span>
         )}
-        {info && <TrustPill score={info.trust.score} />}
         {property.reraNumber && (
           <span className="ml-auto inline-flex items-center gap-1.5 rounded-xl bg-primary-light px-2.5 py-1.5 text-[11px] font-bold uppercase leading-tight text-primary">
-            <ShieldCheck className="h-4 w-4" /> RERA
+            <ShieldCheck className="h-4 w-4" /> {property.reraName || "RERA"}
           </span>
         )}
       </div>
 
-      <h1 className="mt-4 text-2xl font-extrabold leading-tight tracking-tight text-heading text-balance sm:text-[28px]">{property.title}</h1>
+      {property.approvals?.length > 0 && (
+        <p className="mt-3 flex flex-wrap gap-1.5">{property.approvals.map((a) => <a key={a.id} href="#approvals" title={a.name} className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-white"><ShieldCheck className="h-3.5 w-3.5" /> {approvalText(a)}</a>)}</p>
+      )}
+
+      <h2 className="mt-4 text-2xl font-extrabold leading-tight tracking-tight text-heading text-balance sm:text-[28px]">{property.title}</h2>
       {sizeText && <p className="mt-1 text-sm font-semibold text-primary">{sizeText}</p>}
       {(property.address || place) && (
         <p className="mt-3 flex items-start gap-2 text-sm text-body">
@@ -320,18 +328,18 @@ export default async function PropertyDetailPage({ params }) {
 
   return (
     <>
-      <JsonLd data={[{ ...jsonLd, "@context": undefined }, breadcrumbLd([["Properties", "/properties"], [property.title, `/properties/${property.slug}`]])]} />
+      <JsonLd data={[{ ...jsonLd, "@context": undefined }, breadcrumbLd([[DEALS[deal].noun, dealHref(deal)], ...(property.citySlug ? [[property.city, dealHref(deal, property.citySlug)]] : []), [property.title, `/properties/${property.slug}`]])]} />
 
       <div className="bg-slate-50/70 pb-10">
         <div className="mx-auto max-w-7xl sm:px-6 lg:px-8">
           <nav className="hidden items-center gap-1 py-4 text-sm text-muted sm:flex" aria-label="Breadcrumb">
             <Link href="/" className="hover:text-primary">Home</Link>
             <ChevronRight className="h-4 w-4" />
-            <Link href="/properties" className="hover:text-primary">Properties</Link>
+            <Link href={dealHref(deal)} className="hover:text-primary">{DEALS[deal].noun}</Link>
             {property.city && (
               <>
                 <ChevronRight className="h-4 w-4" />
-                <span>{property.city}</span>
+                {property.citySlug ? <Link href={dealHref(deal, property.citySlug)} className="hover:text-primary">{property.city}</Link> : <span>{property.city}</span>}
               </>
             )}
             <ChevronRight className="h-4 w-4" />
@@ -352,6 +360,10 @@ export default async function PropertyDetailPage({ params }) {
             </aside>
 
             <div className="min-w-0 space-y-6 px-4 sm:px-0">
+              <header>
+                <h1 className="font-display text-[1.6rem] font-semibold leading-tight tracking-tight text-heading text-balance sm:text-[2rem]">{seo.h1}</h1>
+                <p className="mt-2 text-sm leading-6 text-body">{seo.intro}</p>
+              </header>
               <SectionTabs tabs={tabs} />
 
               {highlights.length > 0 && (
@@ -488,6 +500,23 @@ export default async function PropertyDetailPage({ params }) {
                 </Reveal>
               )}
 
+              {(property.approvals?.length > 0 || info?.rera) && (
+                <section id="approvals" className={`${card} scroll-mt-32`}>
+                  <SectionTitle sub="Shared by the lister. Ask for the papers and check them with the office named here.">Approvals and RERA</SectionTitle>
+                  {property.approvals?.length > 0 && (
+                    <ul className="grid gap-3 sm:grid-cols-2">
+                      {property.approvals.map((a) => (
+                        <li key={a.id} className="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4">
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white"><ShieldCheck className="h-5 w-5" /></span>
+                          <span><span className="block font-extrabold uppercase text-emerald-800">{approvalText(a)}</span><span className="block text-xs text-body">{a.name}</span></span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <ReraBox rera={info?.rera} name={property.reraName} />
+                </section>
+              )}
+
               <PropertyPanels property={property} info={info} />
 
               <Reveal as="section" id="location" className={card}>
@@ -513,6 +542,9 @@ export default async function PropertyDetailPage({ params }) {
                 >
                   <Navigation className="h-4 w-4" /> Get directions
                 </a>
+                <Link href="/property-map" className="ml-2 mt-4 inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-heading transition hover:border-primary hover:text-primary">
+                  <MapPin className="h-4 w-4" /> Homes near here on the map
+                </Link>
               </Reveal>
 
               <div className="flex items-center justify-between px-1">
@@ -526,38 +558,17 @@ export default async function PropertyDetailPage({ params }) {
             <Reveal as="section" className="mt-12 px-4 sm:px-0">
               <div className="mb-5 flex items-end justify-between">
                 <h2 className="text-2xl font-extrabold tracking-tight text-heading">Similar properties{property.city ? ` in ${property.city}` : ""}</h2>
-                <Link href="/properties" className="hidden text-sm font-semibold text-primary sm:block">View all</Link>
+                <Link href={dealHref(deal, property.citySlug)} className="hidden text-sm font-semibold text-primary sm:block">View all</Link>
               </div>
               <div className="no-scrollbar -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-3 sm:mx-0 sm:px-0">
-                {similar.map((p) => (
-                  <Link key={p.id} href={`/properties/${p.slug}`} className="group w-72 shrink-0 snap-start overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl">
-                    <div className="relative aspect-[4/3] overflow-hidden bg-slate-100">
-                      {p.coverUrl ? (
-                        <>
-                          <img src={imageSmall(p.coverUrl)} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-xl" />
-                          <img src={imageSmall(p.coverUrl)} alt={p.coverAlt || p.title} loading="lazy" className="relative h-full w-full object-contain transition duration-500 group-hover:scale-105" />
-                        </>
-                      ) : (
-                        <Building2 className="absolute inset-0 m-auto h-12 w-12 text-primary/30" />
-                      )}
-                      <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold text-primary shadow">{PURPOSE[p.purpose] || "Property"}</span>
-                    </div>
-                    <div className="p-4">
-                      <p className="flex items-center gap-1 text-xs text-muted"><MapPin className="h-3.5 w-3.5" /> {[p.locality, p.city].filter(Boolean).join(", ")}</p>
-                      <p className="mt-1 line-clamp-1 font-bold text-heading">{p.title}</p>
-                      <div className="mt-3 flex items-center justify-between">
-                        <p className="text-lg font-extrabold text-primary">{p.price ? (p.purpose === "project" && p.priceMax ? `${shortInr(p.price)}+` : shortInr(p.price)) : "On request"}</p>
-                        <span className="rounded-xl bg-primary px-3 py-1.5 text-xs font-bold text-white transition group-hover:bg-primary-hover">Details</span>
-                      </div>
-                    </div>
-                  </Link>
-                ))}
+                {similar.map((p) => <div key={p.id} className="w-72 shrink-0 snap-start"><ListingCard p={p} compact /></div>)}
               </div>
             </Reveal>
           )}
         </div>
       </div>
 
+      <RelatedContent showListings={!similar.length} purpose={isRent ? "rent" : "buy"} blog={isRent ? ["renting"] : ["buying", "home-loans"]} />
       <FaqWithGuide faqs={propertyFaqs({ title: property.title, price: priceLabel(property), priceTitle, place, status, isRent, isProject })} />
       <CtaBanner />
       <RecordView property={{ slug: property.slug, title: property.title, price: priceLabel(property), place, cover: property.coverUrl || "", purpose: property.purpose }} />

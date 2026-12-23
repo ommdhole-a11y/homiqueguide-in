@@ -10,10 +10,15 @@ import { cities } from "@/data/cities";
 import { calculators } from "@/data/calculators";
 import { advisorTopics } from "@/data/advisors";
 import { smartGet } from "@/lib/smart";
+import { DEALS, DEAL_KEYS, dealHref } from "@/lib/deals";
 
 export const STATIC = [
   ["/", "daily", 1.0],
   ["/properties", "daily", 0.9],
+  ...DEAL_KEYS.map((k) => [DEALS[k].path, "daily", 0.9]),
+  ["/property-map", "weekly", 0.7],
+  ["/for-dealers-builders", "monthly", 0.6],
+  ["/sitemap", "daily", 0.3],
   ["/cities", "weekly", 0.8],
   ["/search", "weekly", 0.8],
   ["/localities", "daily", 0.7],
@@ -83,7 +88,17 @@ export const SECTIONS = {
       .map((c) => ({ path: `/blog/${c.slug}`, lastmod: day(posts.filter((p) => p.category === c.slug).map((p) => p.updatedAt || p.date).sort().pop()), changefreq: "weekly", priority: 0.5 }));
   },
   news: async () => (await getNewsList()).map((n) => ({ path: `/news-insights/${n.slug}`, lastmod: day(n.updatedAt || n.date), changefreq: "weekly", priority: 0.6 })),
-  cities: async () => cities.map((c) => ({ path: `/cities/${c.slug}`, changefreq: "weekly", priority: 0.7 })),
+  // City guides, plus every "rent in Nagpur" page (and size) with a live home.
+  cities: async () => {
+    const homes = await listings();
+    const deals = new Map();
+    for (const p of homes) for (const k of DEAL_KEYS) {
+      if (!p.citySlug || !DEALS[k].match(p)) continue;
+      const sizes = ["plots", "commercial"].includes(k) ? [] : p.configurations?.length ? p.configurations.map((c) => /^(\d+) BHK/.exec(c)?.[1]) : [p.bhk];
+      for (const path of [dealHref(k, p.citySlug), ...sizes.filter((n) => n > 0).map((n) => dealHref(k, p.citySlug, n))]) deals.set(path, [day(p.updatedAt), deals.get(path)].filter(Boolean).sort().pop());
+    }
+    return [...cities.map((c) => ({ path: `/cities/${c.slug}`, changefreq: "weekly", priority: 0.7 })), ...[...deals].map(([path, lastmod]) => ({ path, lastmod, changefreq: "daily", priority: 0.8 }))];
+  },
   // Only areas and sizes with five or more live homes; the rest are noindex.
   localities: async () =>
     ((await smartGet("/localities", 600))?.data || []).filter((l) => l.listings >= 5).flatMap((l) => {

@@ -9,7 +9,7 @@ import { DASHBOARD_URL } from "@/lib/account";
 const TABS = [
   { href: "/", label: "Home", Icon: Home, match: (p) => p === "/", fill: true },
   { href: "/activity", label: "Activities", Icon: History, match: (p) => p.startsWith("/activity") },
-  { href: "/properties", label: "Properties", Icon: Building2, match: (p) => p.startsWith("/properties"), fill: true },
+  { href: "/properties", label: "Properties", Icon: Building2, match: (p) => /^\/(propert|new-projects|commercial-property|plots-for-sale)/.test(p), fill: true },
   { href: "/calculators", label: "Calculator", Icon: Calculator, match: (p) => p.startsWith("/calculators"), fill: true },
   { href: DASHBOARD_URL, label: "Profile", Icon: CircleUserRound, external: true },
 ];

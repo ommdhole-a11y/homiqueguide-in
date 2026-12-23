@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Building2, Sparkles, ShieldCheck } from "lucide-react";
+import { Building2, Sparkles } from "lucide-react";
 import { JsonLd, breadcrumbLd, pageMeta } from "@/lib/seo";
 import { smartGet } from "@/lib/smart";
 import { shortInr } from "@/lib/utils";
@@ -20,7 +20,7 @@ const RELAXED = { locality: "outside that locality", maxPrice: "slightly above y
 export function generateMetadata({ searchParams = {} }) {
   return pageMeta("/search", {
     title: "Smart Property Search in English, Hinglish or by Voice",
-    description: "Type or say what you want, like “Pune 2BHK rent under 20,000”. HomiqueGuide finds live homes that match your city, budget and BHK, with a trust score on every listing.",
+    description: "Type or say what you want, like “Pune 2BHK rent under 20,000”. HomiqueGuide finds live homes that match your city, budget and BHK.",
     noindex: Object.keys(pick(searchParams)).length > 0,
   });
 }
@@ -55,7 +55,6 @@ export default async function SearchPage({ searchParams = {} }) {
                   <SaveSearch filters={f} />
                 </div>
                 <div className="mt-5 flex flex-wrap gap-2">
-                  <Link href={url({ minTrust: sp.minTrust ? "" : "70" })} className={pill(Boolean(sp.minTrust))}><ShieldCheck className="mr-1 inline h-4 w-4" />Trust 70+</Link>
                   <Link href={url({ sort: sp.sort === "price" ? "" : "price" })} className={pill(sp.sort === "price")}>Lowest price first</Link>
                 </div>
                 {res.data.length ? <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">{res.data.map((p) => <ListingCard key={p.slug} p={p} />)}</div> : (

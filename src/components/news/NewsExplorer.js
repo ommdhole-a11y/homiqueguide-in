@@ -30,7 +30,7 @@ export default function NewsExplorer({ lead, stories, sidebar }) {
   const current = NEWS_CATEGORIES.find((c) => c.slug === active);
   const byDate = [...all].sort((a, b) => String(b.date).localeCompare(String(a.date)));
   const stream = active === "all" ? byDate : byDate.filter((n) => n.category === active);
-  const topList = stories.slice(0, 4);
+  const topList = stories.slice(0, 5);
 
   const choose = (slug) => {
     setActive(slug);
@@ -65,7 +65,7 @@ export default function NewsExplorer({ lead, stories, sidebar }) {
 
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
         {active === "all" && lead && (
-          <div className="mb-14 grid gap-6 lg:grid-cols-[1.9fr_1fr]">
+          <div className="mb-14 grid gap-6 lg:grid-cols-[1.55fr_1fr]">
             <LeadStory story={lead} />
             <TopStories stories={topList} />
           </div>

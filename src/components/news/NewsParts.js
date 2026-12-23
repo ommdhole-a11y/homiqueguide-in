@@ -33,7 +33,7 @@ export function BreakingBadge({ className = "" }) {
 }
 
 // A photo if the story has one, otherwise an illustration for its category.
-export function NewsCover({ story, size = "md", className = "" }) {
+export function NewsCover({ story, size = "md", mini = false, className = "" }) {
   const s = styleOf(story.category);
   const Icon = s.icon;
   const photo = newsImage(story.coverUrl);
@@ -47,7 +47,7 @@ export function NewsCover({ story, size = "md", className = "" }) {
         className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:brightness-105"
         loading={size === "lg" ? "eager" : "lazy"}
       />
-      {!photo && (
+      {!photo && !mini && (
         <span className={`absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em] text-heading shadow-sm backdrop-blur`}>
           <Icon className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
           {newsCategory(story.category).name}
@@ -81,9 +81,9 @@ export function StoryMeta({ story, light = false }) {
 
 export function LeadStory({ story }) {
   return (
-    <Link href={newsUrl(story)} className="news-rise group grid overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl shadow-slate-900/5 transition hover:-translate-y-1 hover:shadow-2xl lg:grid-cols-[1.1fr_1fr] lg:items-center">
-      <NewsCover story={story} size="lg" className="aspect-video lg:m-5 lg:rounded-2xl" />
-      <div className="flex flex-col justify-center gap-4 p-6 sm:p-8">
+    <Link href={newsUrl(story)} className="news-rise group grid overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl shadow-slate-900/5 transition hover:-translate-y-1 hover:shadow-2xl">
+      <NewsCover story={story} size="lg" className="aspect-video" />
+      <div className="flex flex-col gap-3.5 p-6 sm:p-7">
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-heading px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white">
             <Zap className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" /> Lead story
@@ -106,30 +106,35 @@ export function LeadStory({ story }) {
 export function TopStories({ stories }) {
   if (!stories.length) return null;
   return (
-    <div className="news-rise rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" style={{ animationDelay: "120ms" }}>
+    <div className="news-rise flex flex-col rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" style={{ animationDelay: "120ms" }}>
       <p className="mb-4 flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.2em] text-heading">
         <span className="news-live text-red-500" aria-hidden="true" /> Top stories
       </p>
       <ol className="divide-y divide-slate-100">
-        {stories.map((n, i) => (
+        {stories.map((n) => (
           <li key={n.slug}>
-            <Link href={newsUrl(n)} className="group flex gap-4 py-4 first:pt-0 last:pb-0">
-              <span className="bg-gradient-to-b from-primary to-secondary bg-clip-text font-[family-name:var(--font-fraunces)] text-3xl font-bold leading-none text-transparent">
-                {String(i + 1).padStart(2, "0")}
-              </span>
+            <Link href={newsUrl(n)} className="group flex gap-3.5 py-3.5">
+              <NewsCover story={n} mini className="h-[76px] w-[112px] shrink-0 rounded-xl" />
               <span className="min-w-0">
                 <span className="mb-1 flex items-center gap-2">
                   <span className={`h-1.5 w-1.5 rounded-full ${styleOf(n.category).dot}`} aria-hidden="true" />
                   <span className="text-[11px] font-bold uppercase tracking-wider text-muted">{newsCategory(n.category).short}</span>
                   {n.breaking && <span className="text-[11px] font-extrabold uppercase tracking-wider text-red-600">Breaking</span>}
                 </span>
-                <span className="block text-[15px] font-bold leading-snug text-heading transition group-hover:text-primary">{n.title}</span>
+                <span className="line-clamp-2 text-[15px] font-bold leading-snug text-heading transition group-hover:text-primary">{n.title}</span>
                 <span className="mt-1 block text-xs text-muted">{n.ago || agoLabel(n.date)}</span>
               </span>
             </Link>
           </li>
         ))}
       </ol>
+      <div className="mt-auto pt-5">
+        <div className="rounded-2xl bg-gradient-to-br from-primary-light to-white p-4 ring-1 ring-primary/10">
+          <p className="text-sm font-extrabold text-heading">What does it change for you?</p>
+          <p className="mt-0.5 text-xs text-body">Put your own numbers in and see.</p>
+          <ul className="mt-3 grid gap-2">{[["Your new EMI", "/calculators/home-loan-emi", Percent], ["How much loan you can get", "/calculators/loan-eligibility", Calculator], ["Rent or buy now", "/calculators/rent-vs-buy", Scale]].map(([t, h, Icon]) => <li key={h}><Link href={h} className="group flex items-center gap-3 rounded-xl bg-white px-3 py-2.5 text-sm font-semibold text-heading ring-1 ring-slate-100 transition hover:text-primary hover:shadow-md"><Icon className="h-4 w-4 text-primary" /> {t} <ArrowRight className="ml-auto h-4 w-4 text-primary transition group-hover:translate-x-1" /></Link></li>)}</ul>
+        </div>
+      </div>
     </div>
   );
 }
@@ -173,7 +178,7 @@ export function NewsSidebar({ latest = [], explainers = [] }) {
             {latest.map((n) => (
               <li key={n.slug}>
                 <Link href={newsUrl(n)} className="group flex gap-3 rounded-2xl p-1.5 transition hover:bg-slate-50">
-                  <NewsCover story={n} className="aspect-video w-28 shrink-0 self-start rounded-xl" />
+                  <NewsCover story={n} mini className="aspect-video w-28 shrink-0 self-start rounded-xl" />
                   <span className="min-w-0">
                     <span className="line-clamp-2 text-sm font-bold leading-snug text-heading group-hover:text-primary">{n.title}</span>
                     <span className="mt-1 block text-xs text-muted">{n.ago || agoLabel(n.date)}</span>

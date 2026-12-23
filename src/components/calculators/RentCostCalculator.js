@@ -536,7 +536,7 @@ function RentCostPage({ related }) {
                 <a href="#rent-calculator" className="btn-shine relative inline-flex shrink-0 items-center justify-center gap-2 overflow-hidden rounded-xl bg-white px-6 py-3.5 text-sm font-bold text-primary shadow-lg transition hover:-translate-y-0.5">
                   Calculate Rent <ArrowRight size={17} />
                 </a>
-                <Link href="/properties?tab=rent" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold text-white ring-1 ring-white/40 transition hover:bg-white/10">
+                <Link href="/property-for-rent" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold text-white ring-1 ring-white/40 transition hover:bg-white/10">
                   Browse rentals
                 </Link>
               </div>

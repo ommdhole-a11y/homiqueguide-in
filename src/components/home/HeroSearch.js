@@ -3,11 +3,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronLeft, ChevronRight, Search, MapPin, ArrowRight, BadgeCheck } from "lucide-react";
+import { ChevronLeft, ChevronRight, Search, ArrowRight, BadgeCheck, Mic } from "lucide-react";
+import { CityButton, useCity } from "@/components/city/CityProvider";
+import { dealHref } from "@/lib/deals";
 import { assetUrl, imageSrcSet, imageSmall } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 const SLIDE_MS = 5000;
+const DEAL_OF = { buy: "buy", rent: "rent", "new-launch": "projects", commercial: "commercial", plots: "plots", projects: "projects" };
+const PURPOSE = { buy: "sale", rent: "rent", projects: "project" };
 
 export const TABS = [
   {
@@ -15,7 +19,7 @@ export const TABS = [
     label: "Buy",
     heading: "Find your",
     highlight: "dream home",
-    sub: "Verified flats, villas and houses across India's top cities",
+    sub: "Flats, villas and houses across India, checked by our team",
     placeholder: 'Search "2 BHK in Baner, Pune"',
     types: ["All Residential", "Apartment", "Villa", "House"],
   },
@@ -23,7 +27,7 @@ export const TABS = [
     key: "rent",
     label: "Rent",
     heading: "Rent a home",
-    highlight: "without brokerage",
+    highlight: "near your work",
     sub: "Ready-to-move rentals with real photos and honest prices",
     placeholder: 'Search "Flats for rent in Powai"',
     types: ["All Residential", "Apartment", "Villa", "House"],
@@ -34,7 +38,7 @@ export const TABS = [
     dot: true,
     heading: "New launches at",
     highlight: "launch prices",
-    sub: "RERA-registered projects from trusted builders",
+    sub: "New projects with RERA number, prices and floor plans",
     placeholder: 'Search "New launch in Whitefield"',
     types: ["All Residential", "Apartment", "Villa"],
   },
@@ -50,9 +54,9 @@ export const TABS = [
   {
     key: "plots",
     label: "Plots/Land",
-    heading: "Plots and land with",
-    highlight: "clear titles",
-    sub: "Residential and agricultural plots, verified by our team",
+    heading: "Plots and land",
+    highlight: "near you",
+    sub: "Residential and farm plots with their approvals shown",
     placeholder: 'Search "NA plots near Nagpur"',
     types: ["Land"],
   },
@@ -196,12 +200,21 @@ export default function HeroSearch({ banners = {} }) {
     el?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
   };
 
+  // A typed line goes to smart search with the chosen tab and city filled in;
+  // an empty box opens the page for that tab and city.
+  const { city } = useCity();
   const submit = (e) => {
     e.preventDefault();
-    const params = new URLSearchParams({ tab });
-    if (query.trim()) params.set("q", query.trim());
-    if (type && !type.startsWith("All")) params.set("type", type);
-    router.push(`/properties?${params.toString()}`);
+    const deal = DEAL_OF[tab];
+    const kind = type && !type.startsWith("All") && active.types.length > 1 ? type : "";
+    const words = query.trim();
+    if (!words && !kind) return router.push(dealHref(deal, city?.slug));
+    const line = [kind && !new RegExp(kind, "i").test(words) ? kind : "", words, !words && city ? `in ${city.name}` : ""].filter(Boolean).join(" ");
+    const params = new URLSearchParams({ q: line });
+    if (PURPOSE[deal]) params.set("purpose", PURPOSE[deal]);
+    if (deal === "commercial") params.set("category", "commercial");
+    if (deal === "plots") params.set("category", "land");
+    return router.push(`/search?${params}`);
   };
 
   // Heading = lead words + a highlighted phrase. Tab headings define both;
@@ -425,7 +438,7 @@ export default function HeroSearch({ banners = {} }) {
                   className="h-full w-full bg-transparent text-sm text-heading placeholder:text-muted focus:outline-none sm:text-[15px]"
                   aria-label="Search locality, project or builder"
                 />
-                <MapPin className="hidden h-5 w-5 shrink-0 text-primary/70 sm:block" />
+                <CityButton className="hidden shrink-0 sm:inline-flex" />
               </label>
               <button
                 type="submit"
@@ -435,7 +448,10 @@ export default function HeroSearch({ banners = {} }) {
               </button>
             </form>
           )}
-          <a href="/search" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-white drop-shadow hover:underline">New: describe your home in one line or by voice</a>
+          <div className="flex flex-col gap-2 border-t border-slate-100 bg-slate-50/80 px-4 py-2.5 text-sm sm:flex-row sm:items-center sm:justify-between">
+            <Link href="/search" className="inline-flex items-center gap-1.5 font-semibold text-primary hover:underline"><Mic className="h-4 w-4 shrink-0" /> Describe your home in one line or by voice</Link>
+            <Link href="/post-property" className="inline-flex items-center gap-1.5 text-body hover:text-primary">Are you a property owner? <span className="font-bold text-primary underline underline-offset-2">Sell / Rent for FREE</span></Link>
+          </div>
         </div>
       </div>
     </section>

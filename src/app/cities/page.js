@@ -1,54 +1,50 @@
-import { withSeo } from "@/lib/seo";
 import Link from "next/link";
-import { MapPin } from "lucide-react";
-import PageHero from "@/components/ui/PageHero";
-import { cities } from "@/data/cities";
+import { ArrowRight, MapPinned } from "lucide-react";
+import { JsonLd, breadcrumbLd, itemListLd, withSeo } from "@/lib/seo";
+import ToolHero from "@/components/smart/ToolHero";
+import CityTile from "@/components/city/CityTile";
+import { CityButton } from "@/components/city/CityProvider";
+import TopCities from "@/components/home/TopCities";
+import RelatedContent from "@/components/related/RelatedContent";
 import FaqWithGuide from "@/components/faq/FaqWithGuide";
+import { cities } from "@/data/cities";
 import { indexFaqs } from "@/data/pageFaqs";
+import { photoCities } from "@/lib/cityList";
+import { smartGet } from "@/lib/smart";
+import { dealHref } from "@/lib/deals";
 
+export const revalidate = 600;
 export const metadata = withSeo("/cities", {
-  title: "City Guides",
-  description:
-    "City guides for Mumbai, Delhi NCR, Bangalore, Pune, Hyderabad and more: popular areas, property types and links to homes for sale and rent in each city.",
+  title: "Property by City: Guides and Homes Across India",
+  description: "Choose your city in India to see homes for sale and rent. Read property guides for Mumbai, Delhi NCR, Bangalore, Pune, Nagpur and more, or browse every state.",
 });
 
-export default function CitiesPage() {
+export default async function CitiesPage() {
+  const [photos, states] = await Promise.all([photoCities(), smartGet("/places/states", 86400)]);
   return (
     <>
-      <PageHero
-        title="City Guides"
-        subtitle="Explore property markets, average prices, and investment insights across India."
-        compact
-      />
-      <section className="py-12 md:py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {cities.map((city) => (
-              <Link
-                key={city.slug}
-                href={`/cities/${city.slug}`}
-                className="group rounded-xl border border-slate-100 bg-white p-6 shadow-sm transition-shadow hover:shadow-md"
-              >
-                <div className="flex items-start justify-between">
-                  <div>
-                    <h2 className="font-semibold text-heading group-hover:text-primary">
-                      {city.name}
-                    </h2>
-                    <p className="mt-1 flex items-center gap-1 text-sm text-muted">
-                      <MapPin className="h-3.5 w-3.5" />
-                      {city.state}
-                    </p>
-                  </div>
-                  <span className="rounded-full bg-primary-light px-3 py-1 text-xs font-medium text-primary">
-                    {city.avgPrice}
-                  </span>
-                </div>
-                <p className="mt-4 text-sm text-body line-clamp-2">{city.description}</p>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
+      <JsonLd data={[breadcrumbLd([["Cities", "/cities"]]), itemListLd(cities.map((c) => [`${c.name} property guide`, `/cities/${c.slug}`]))]} />
+      <ToolHero crumb="Cities" Icon={MapPinned} eyebrow="Every state and union territory" before="Which city are you" highlight="looking in?" lead="Pick your city once. Homes, maps and articles on the site then follow it, and you can change it at any time." action={<div className="flex flex-wrap items-center gap-3"><CityButton className="!bg-white !px-4 !py-3 !text-primary" /><Link href="/property-map" className="inline-flex rounded-xl bg-white/15 px-5 py-3 text-sm font-bold ring-1 ring-white/30 hover:bg-white/25">See homes on a map</Link></div>}>
+        <div className="grid grid-cols-3 gap-2.5">{photos.slice(0, 6).map((c) => <CityTile key={c.slug} {...c} small />)}</div>
+      </ToolHero>
+      <section className="py-12 md:py-16"><div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <h2 className="text-2xl font-extrabold tracking-tight text-heading sm:text-3xl">Property guides</h2><p className="mb-6 mt-1 text-sm text-body">What each market is like, popular areas and live homes.</p>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">{cities.map((c) => <CityTile key={c.slug} slug={c.slug} name={c.name} state={c.state} />)}</div>
+        <h2 className="mt-14 text-2xl font-extrabold tracking-tight text-heading sm:text-3xl">Cities near you</h2><p className="mb-6 mt-1 text-sm text-body">Sorted by distance once your city is known.</p>
+        <TopCities cities={photos} />
+      </div></section>
+      {states?.data?.length > 0 && (
+        <section className="bg-slate-50 py-12 md:py-16"><div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <h2 className="text-2xl font-extrabold tracking-tight text-heading sm:text-3xl">All states and their cities</h2><p className="mt-1 text-sm text-body">Open a state, then choose a city to see property there.</p>
+          <div className="mt-6 grid items-start gap-3 md:grid-cols-2 lg:grid-cols-3">{states.data.map((s) => (
+            <details key={s.slug} className="group rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-bold text-heading [&::-webkit-details-marker]:hidden">{s.name}<ArrowRight className="h-4 w-4 text-primary transition group-open:rotate-90" /></summary>
+              <ul className="mt-3 flex flex-wrap gap-2">{s.cities.map((c) => <li key={c.slug}><Link prefetch={false} rel="nofollow" href={dealHref("buy", c.slug)} className="inline-flex rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-body hover:bg-primary-light hover:text-primary">{c.name}</Link></li>)}</ul>
+            </details>
+          ))}</div>
+        </div></section>
+      )}
+      <RelatedContent blog={["buying", "renting"]} />
       <FaqWithGuide faqs={indexFaqs.cities()} />
     </>
   );

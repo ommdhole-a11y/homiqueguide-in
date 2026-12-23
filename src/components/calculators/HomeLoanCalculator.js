@@ -473,7 +473,7 @@ function HomeLoanPage({ related }) {
                 <p className="mt-2 max-w-xl text-sm leading-6 text-white/80">Browse verified homes for sale and new projects that fit the EMI you are comfortable with.</p>
               </div>
               <div className="flex flex-col gap-3 sm:flex-row">
-                <Link href="/properties?tab=buy" className="btn-shine relative inline-flex shrink-0 items-center justify-center gap-2 overflow-hidden rounded-xl bg-white px-6 py-3.5 text-sm font-bold text-primary shadow-lg transition hover:-translate-y-0.5">
+                <Link href="/property-for-sale" className="btn-shine relative inline-flex shrink-0 items-center justify-center gap-2 overflow-hidden rounded-xl bg-white px-6 py-3.5 text-sm font-bold text-primary shadow-lg transition hover:-translate-y-0.5">
                   Homes for sale <ArrowRight size={17} />
                 </Link>
                 <a href="#emi-calculator" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold text-white ring-1 ring-white/40 transition hover:bg-white/10">

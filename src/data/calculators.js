@@ -41,9 +41,9 @@ export const calculators = [
     name: "SIP Calculator",
     description:
       "Project returns on your Systematic Investment Plan over time.",
-    metaTitle: "SIP Calculator",
+    metaTitle: "SIP Calculator with Yearly Increase and Inflation",
     metaDescription:
-      "Calculate SIP returns and maturity value for your mutual fund investments.",
+      "Free SIP calculator for India. See what a monthly investment may grow to, with a yearly step-up and its value in today's money, to plan a home down payment.",
     type: "sip",
   },
   {
@@ -51,9 +51,9 @@ export const calculators = [
     name: "Stamp Duty Calculator",
     description:
       "Estimate stamp duty and registration charges for property purchase.",
-    metaTitle: "Stamp Duty Calculator India",
+    metaTitle: "Stamp Duty Calculator: All States of India",
     metaDescription:
-      "Calculate stamp duty and registration fees for property transactions in India.",
+      "Work out stamp duty and registration charges for a home in any Indian state or union territory, for a man, woman or joint buyer.",
     type: "stamp-duty",
   },
   {
@@ -61,9 +61,9 @@ export const calculators = [
     name: "Rental Yield Calculator",
     description:
       "Compute gross and net rental yield on your investment property.",
-    metaTitle: "Rental Yield Calculator",
+    metaTitle: "Rental Yield Calculator: Gross and Net Yield",
     metaDescription:
-      "Calculate rental yield percentage for residential investment properties in India.",
+      "Find the gross and net rental yield of a flat, house or shop in India after empty months, yearly costs, stamp duty and registration.",
     type: "rental-yield",
   },
   {
@@ -81,9 +81,9 @@ export const calculators = [
     name: "Home Buying Budget Calculator",
     description:
       "Determine how much home you can afford based on income and expenses.",
-    metaTitle: "Home Buying Budget Calculator",
+    metaTitle: "Home Buying Budget Calculator: What Can I Afford?",
     metaDescription:
-      "Find your ideal home budget based on monthly income, existing EMIs, and down payment.",
+      "Enter your salary, current EMIs and savings to see the home price you can afford in India, with the loan, down payment and stamp duty split.",
     type: "home-buying-budget",
   },
   {
@@ -91,9 +91,9 @@ export const calculators = [
     name: "Area Converter",
     description:
       "Convert between sq.ft, sq.m, acres, bigha, and other area units.",
-    metaTitle: "Area Converter",
+    metaTitle: "Land Area Converter: Sq.ft, Guntha, Bigha, Acre",
     metaDescription:
-      "Convert property area units between square feet, square meters, acres, and more.",
+      "Convert land area between square feet, gaj, square metres, guntha, bigha by state, acre, hectare, cent, kanal and marla in one step.",
     type: "area-converter",
   },
   {
@@ -101,9 +101,9 @@ export const calculators = [
     name: "ROI Calculator",
     description:
       "Calculate return on investment for your property purchase.",
-    metaTitle: "Property ROI Calculator",
+    metaTitle: "Property ROI Calculator: Return Per Year",
     metaDescription:
-      "Estimate return on investment for real estate purchases in India.",
+      "See what a property in India really earned: total and yearly return after stamp duty, selling costs and the rent you kept.",
     type: "roi",
   },
 ];

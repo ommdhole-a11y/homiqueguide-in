@@ -23,7 +23,7 @@ export async function localityMeta({ params }) {
   const what = params.combo ? `${comboText(params.combo)} in ${place}` : `${place}: Homes, Prices and Rent`;
   return pageMeta(pathOf(params), {
     title: what,
-    description: params.combo ? `${d.listings} live ${comboText(params.combo)} in ${place}, with photos, price, trust score and direct contact.` : `${d.listings} live homes in ${place}: ${d.sale.count} for sale and ${d.rent.count} for rent. See median rates from live listings and every home with photos and a trust score.`,
+    description: params.combo ? `${d.listings} live ${comboText(params.combo)} in ${place}, with photos, price and direct contact.` : `${d.listings} live homes in ${place}: ${d.sale.count} for sale and ${d.rent.count} for rent. See median rates from live listings and every home with photos.`,
     noindex: !d.index,
   });
 }

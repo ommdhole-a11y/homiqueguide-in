@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Phone, MessageSquareText, X, Loader2, ShieldCheck, UserRound, CalendarCheck } from "lucide-react";
 import EnquiryForm from "@/components/property/EnquiryForm";
+import { assetUrl } from "@/lib/api";
 import { siteFetch } from "@/lib/account";
 import { trackEvent } from "@/lib/analytics";
 
@@ -48,7 +49,7 @@ function whatsappText({ listerName, title, price, size, place, url }) {
 // Call / WhatsApp / Enquire for a listing. WhatsApp opens straight away; Call
 // shows the number after the visitor shares their name and mobile (or is
 // signed in), which also tells the lister who reached out.
-export default function ContactButtons({ region, slug, title, price, size, place, listerName, listedBy, canCall, ownerListing, variant = "card" }) {
+export default function ContactButtons({ region, slug, title, price, size, place, listerName, listerPhoto, listedBy, canCall, ownerListing, variant = "card" }) {
   const [dialog, setDialog] = useState(null); // 'call' | 'whatsapp' | null
   const [enquiry, setEnquiry] = useState(false);
   const [form, setForm] = useState({ name: "", phone: "", consent: false });
@@ -184,7 +185,7 @@ export default function ContactButtons({ region, slug, title, price, size, place
       <div className={variant === "inline" ? "" : "rounded-2xl border border-slate-100 bg-white p-5 shadow-sm"}>
         {listerName && (
           <div className="mb-4 flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary-light text-primary"><UserRound className="h-5 w-5" /></span>
+            {listerPhoto ? <img src={assetUrl(listerPhoto)} alt="" className="h-12 w-12 rounded-full object-cover ring-2 ring-primary/15" /> : <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-light text-primary"><UserRound className="h-5 w-5" /></span>}
             <div className="min-w-0">
               <p className="text-xs text-muted">Posted by</p>
               <p className="truncate font-semibold text-heading">{listerName} <span className="ml-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-body">{role}</span></p>

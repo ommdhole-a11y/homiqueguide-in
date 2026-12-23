@@ -2,7 +2,7 @@ export const advisorTopics = [
   {
     slug: "buying",
     title: "Buying Guide",
-    metaTitle: "Property Buying Guide India | HomiqueGuide India",
+    metaTitle: "Property Buying Guide India",
     metaDescription:
       "Expert guidance on buying property in India — from search to registration.",
     description:
@@ -18,7 +18,7 @@ export const advisorTopics = [
   {
     slug: "selling",
     title: "Selling Guide",
-    metaTitle: "Property Selling Guide India | HomiqueGuide India",
+    metaTitle: "Property Selling Guide India",
     metaDescription:
       "How to sell property in India — pricing, marketing, and legal process explained.",
     description:
@@ -34,7 +34,7 @@ export const advisorTopics = [
   {
     slug: "renting",
     title: "Renting Guide",
-    metaTitle: "Property Renting Guide India | HomiqueGuide India",
+    metaTitle: "Property Renting Guide India",
     metaDescription:
       "Complete guide to renting property in India for tenants and landlords.",
     description:
@@ -50,7 +50,7 @@ export const advisorTopics = [
   {
     slug: "investing",
     title: "Investing Guide",
-    metaTitle: "Property Investment Guide India | HomiqueGuide India",
+    metaTitle: "Property Investment Guide India",
     metaDescription:
       "Real estate investment strategies for the Indian market — residential and commercial.",
     description:

@@ -1,15 +1,16 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, CalendarDays, ChevronRight, Clock, MapPin, PenLine, Sparkles, UserRound } from "lucide-react";
+import { ArrowRight, BadgeCheck, CalendarDays, ChevronRight, Clock, PenLine, Sparkles, UserRound } from "lucide-react";
 import { getCategoryBySlug } from "@/data/blog";
 import { getPost, getPosts } from "@/lib/blog";
 import { createSiteApi, imageSmall } from "@/lib/api";
-import { shortInr } from "@/lib/utils";
 import { JsonLd, breadcrumbLd, absUrl, BRAND } from "@/lib/seo";
 import { cities } from "@/data/cities";
 import { PostCard, PostCover, byNewest, formatDate, postUrl, readMinutes } from "@/components/blog/PostCard";
 import { BlogStatsBar, BlogComments } from "@/components/blog/BlogEngagement";
 import RelatedContent from "@/components/related/RelatedContent";
+import NearListings from "@/components/property/NearListings";
+import CityTile from "@/components/city/CityTile";
 import Reveal from "@/components/home/Reveal";
 import FaqWithGuide from "@/components/faq/FaqWithGuide";
 import { SITE_URL } from "@/lib/site";
@@ -165,43 +166,7 @@ export default async function BlogPostPage({ params }) {
               </Link>
             </div>
 
-            {homes.length > 0 && (
-              <Reveal className="rounded-3xl border border-slate-100 bg-white p-5">
-                <div className="flex items-center justify-between">
-                  <p className="text-sm font-extrabold uppercase tracking-wider text-heading">{PURPOSE[post.category] === "rent" ? "Homes for rent" : "Homes for sale"}</p>
-                  <Link href={`/properties${PURPOSE[post.category] ? `?tab=${PURPOSE[post.category]}` : ""}`} className="text-xs font-bold text-primary hover:underline">View all</Link>
-                </div>
-                <ul className="mt-4 space-y-4">
-                  {homes.map((h) => (
-                    <li key={h.slug}>
-                      <Link href={`/properties/${h.slug}`} className="group block overflow-hidden rounded-2xl border border-slate-100 transition duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/10">
-                        <span className="relative block aspect-[16/10] overflow-hidden bg-slate-900">
-                          {h.coverUrl ? (
-                            <>
-                              <img src={imageSmall(h.coverUrl)} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-xl" />
-                              <img src={imageSmall(h.coverUrl)} alt={h.coverAlt || h.title} loading="lazy" className="relative h-full w-full object-contain transition duration-500 group-hover:scale-105" />
-                            </>
-                          ) : (
-                            <span className="flex h-full items-center justify-center bg-gradient-to-br from-primary-light to-slate-50"><MapPin className="h-8 w-8 text-primary/40" /></span>
-                          )}
-                          <span className="absolute left-2 top-2 rounded-full bg-white/95 px-2 py-0.5 text-[10px] font-bold text-primary shadow">
-                            {h.purpose === "rent" ? "For rent" : h.purpose === "project" ? "New project" : "For sale"}
-                          </span>
-                        </span>
-                        <span className="block p-3">
-                          <span className="block text-base font-extrabold text-heading">
-                            {h.price ? shortInr(h.price) : "Price on request"}
-                            {h.purpose === "rent" && h.price ? <span className="text-xs font-medium text-muted"> /mo</span> : null}
-                          </span>
-                          <span className="mt-0.5 line-clamp-1 text-sm font-semibold text-heading transition group-hover:text-primary">{h.title}</span>
-                          <span className="mt-0.5 flex items-center gap-1 text-xs text-muted"><MapPin className="h-3 w-3" /> {[h.locality, h.city].filter(Boolean).join(", ")}</span>
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </Reveal>
-            )}
+            <NearListings items={homes} deal={PURPOSE[post.category] || ""} limit={perList} variant="list" />
 
             <Reveal className="rounded-3xl border border-slate-100 bg-white p-5">
               <p className="text-sm font-extrabold uppercase tracking-wider text-heading">{sameTopic.length ? `More on ${category.name}` : "Popular guides"}</p>
@@ -228,20 +193,7 @@ export default async function BlogPostPage({ params }) {
                 <Link href="/cities" className="text-xs font-bold text-primary hover:underline">All cities</Link>
               </div>
               <ul className="mt-4 grid grid-cols-2 gap-3">
-                {sidebarCities.map((c) => (
-                  <li key={c.slug}>
-                    <Link href={`/cities/${c.slug}`} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-100 transition duration-300 hover:-translate-y-1 hover:border-primary/25 hover:shadow-lg hover:shadow-primary/10">
-                      <span className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-gradient-to-br from-primary via-secondary to-brand-deep text-white">
-                        <span className="absolute -right-4 -top-4 h-14 w-14 rounded-full bg-white/10 transition duration-500 group-hover:scale-150" />
-                        <MapPin className="h-7 w-7 transition duration-300 group-hover:scale-110" />
-                      </span>
-                      <span className="block p-2.5">
-                        <span className="block text-sm font-bold text-heading group-hover:text-primary">{c.name}</span>
-                        <span className="block truncate text-[11px] text-muted">{c.state}</span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
+                {sidebarCities.map((c) => <li key={c.slug}><CityTile slug={c.slug} name={c.name} state={c.state} small /></li>)}
               </ul>
             </Reveal>
           </aside>
@@ -280,15 +232,7 @@ export default async function BlogPostPage({ params }) {
             <Link href="/cities" className="hidden shrink-0 items-center gap-1 text-sm font-bold text-primary hover:gap-2 sm:inline-flex">All cities <ArrowRight className="h-4 w-4" /></Link>
           </div>
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            {cities.map((c) => (
-              <li key={c.slug}>
-                <Link href={`/cities/${c.slug}`} className="group flex h-full flex-col rounded-2xl border border-slate-100 bg-white p-4 transition hover:-translate-y-1 hover:border-primary/25 hover:shadow-lg hover:shadow-primary/10">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-light text-primary transition group-hover:bg-primary group-hover:text-white"><MapPin className="h-5 w-5" /></span>
-                  <span className="mt-3 font-bold text-heading group-hover:text-primary">{c.name}</span>
-                  <span className="text-xs text-muted">{c.state}</span>
-                </Link>
-              </li>
-            ))}
+            {cities.map((c) => <li key={c.slug}><CityTile slug={c.slug} name={c.name} state={c.state} small /></li>)}
           </ul>
         </div>
       </section>

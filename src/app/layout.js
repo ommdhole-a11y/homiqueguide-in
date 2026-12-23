@@ -8,6 +8,8 @@ import "./globals.css";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import MobileTabBar from "@/components/layout/MobileTabBar";
+import CityProvider from "@/components/city/CityProvider";
+import PostPropertyLinks from "@/components/property/PostPropertyLinks";
 import nextDynamic from "next/dynamic";
 
 const GharDost = nextDynamic(() => import("@/components/smart/GharDost"), { ssr: false });
@@ -47,12 +49,15 @@ export default function RootLayout({ children }) {
         className={`${dmSans.variable} ${fraunces.variable} font-sans antialiased`}
       >
         <JsonLd data={[organizationLd(), websiteLd()]} />
+        <CityProvider>
+        <PostPropertyLinks />
         <Header />
         <main className="min-h-screen">{children}</main>
         <Footer />
         <MobileTabBar />
         <GharDost />
         <CookieConsent />
+        </CityProvider>
         {GA_ID && (
           <>
             <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />

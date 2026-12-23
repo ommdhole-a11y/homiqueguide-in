@@ -20,7 +20,7 @@ export default async function SellerPackagesPage() {
     <>
       <JsonLd data={breadcrumbLd([["Seller packages", "/seller-packages"]])} />
       <ToolHero crumb="Seller packages" Icon={Rocket} eyebrow="For owners, agents and builders" before="List for free." highlight="Get seen faster." lead="Every listing is free. A package only adds a featured place and extra tools. Buyers and tenants never pay on HomiqueGuide." action={<div className="flex flex-wrap gap-3"><Link href="/post-property" className="btn-shine rounded-xl bg-white px-5 py-3 text-sm font-bold text-primary">Post free</Link><a href="#packages" className="rounded-xl bg-white/15 px-5 py-3 text-sm font-bold text-white ring-1 ring-white/40">See packages</a></div>}>
-        <p className="font-bold text-white">Always free</p><ul className="mt-3 space-y-2 text-sm text-white">{["Post a property", "Enquiries, chat and visit booking", "Trust score and listing tips"].map((x) => <li key={x} className="flex gap-2 rounded-xl bg-white/15 px-4 py-3"><Check className="h-4 w-4 shrink-0" />{x}</li>)}</ul>
+        <p className="font-bold text-white">Always free</p><ul className="mt-3 space-y-2 text-sm text-white">{["Post a property", "Enquiries, chat and visit booking", "Tips to improve your listing"].map((x) => <li key={x} className="flex gap-2 rounded-xl bg-white/15 px-4 py-3"><Check className="h-4 w-4 shrink-0" />{x}</li>)}</ul>
       </ToolHero>
       <section id="packages" className="scroll-mt-24 bg-slate-50/70 py-12"><div className="mx-auto max-w-6xl space-y-10 px-4 sm:px-6">
         {!plans.length && <p className="rounded-3xl bg-white p-10 text-center">Packages could not be loaded. <Link href="/contact-us" className="font-bold text-primary">Contact us</Link></p>}

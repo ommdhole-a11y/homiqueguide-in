@@ -1,7 +1,6 @@
 import { withSeo, REGION_HOMES } from "@/lib/seo";
 import Link from "next/link";
 import {
-  Calculator,
   MapPinned,
   ShieldCheck,
   BadgeCheck,
@@ -15,7 +14,12 @@ import LaunchShowcase from "@/components/home/LaunchShowcase";
 import ExploreSection from "@/components/home/ExploreSection";
 import FaqWithGuide from "@/components/faq/FaqWithGuide";
 import VoiceListingBanner from "@/components/home/VoiceListingBanner";
-import { cities } from "@/data/cities";
+import TopCities from "@/components/home/TopCities";
+import NearListings from "@/components/property/NearListings";
+import { visitorCity } from "@/lib/cityServer";
+import { nearFirst } from "@/lib/city";
+import { photoCities } from "@/lib/cityList";
+import { CALC_FALLBACK, CALC_ICON, calcTone } from "@/data/calculatorMeta";
 import { getPosts } from "@/lib/blog";
 import { PostCover } from "@/components/blog/PostCard";
 import { calculators } from "@/data/calculators";
@@ -35,14 +39,14 @@ export const metadata = withSeo("/", {
 
 const TRUST = [
   { icon: BadgeCheck, value: "100%", label: "Listings checked by our team" },
-  { icon: MapPinned, value: "10+", label: "Major cities covered" },
+  { icon: MapPinned, value: "3,700+", label: "Indian towns you can search" },
   { icon: Users, value: "0", label: "Spam calls — we never sell your number" },
   { icon: ShieldCheck, value: "RERA", label: "Guidance on every project" },
 ];
 
 const FALLBACK_FAQS = [
   { question: "Is listing my property on HomiqueGuide really free?", answer: "Yes. Posting a property for sale or rent is free. You only share your contact with buyers or tenants you choose to talk to." },
-  { question: "Are the properties on HomiqueGuide verified?", answer: "Our team checks every listing for basic details and ownership information before it goes live, and we flag RERA registration for new projects." },
+  { question: "Are the properties on HomiqueGuide verified?", answer: "Our team reviews every listing before it goes live, and approvals and RERA numbers given by the lister are shown on the page. Always check the ownership papers yourself or with a lawyer before you pay." },
   { question: "Can I buy a property without a broker?", answer: "Yes. Many listings are posted directly by owners and builders, so you can contact them directly and avoid brokerage." },
   { question: "Do you help with site visits and home loans?", answer: "Use “Book site visit” on any property and our advisors will help schedule it. Our EMI and eligibility calculators help you plan your loan." },
 ];
@@ -71,14 +75,17 @@ const SeeAll = ({ href, children = "See all" }) => (
 );
 
 export default async function HomePage() {
-  const blogPosts = await getPosts();
+  const [blogPosts, topCities] = await Promise.all([getPosts(), photoCities()]);
   const [bannersRes, propsRes, faqsRes] = await Promise.allSettled([
     api.getBanners(),
     api.getProperties(),
     api.getFaqs(),
   ]);
   const banners = bannersRes.status === "fulfilled" ? bannersRes.value.data || {} : {};
-  const properties = propsRes.status === "fulfilled" ? propsRes.value.data || [] : [];
+  const all = propsRes.status === "fulfilled" ? propsRes.value.data || [] : [];
+  // The visitor's own city first, then the nearest ones.
+  const near = nearFirst(all, visitorCity());
+  const properties = [...near.here, ...near.away];
   const apiFaqs = faqsRes.status === "fulfilled" ? faqsRes.value.data || [] : [];
   const faqs = apiFaqs.length ? apiFaqs : FALLBACK_FAQS;
 
@@ -87,6 +94,8 @@ export default async function HomePage() {
       <HeroSearch banners={banners} />
 
       <ExploreSection banners={banners} />
+
+      {properties.length > 0 && <div className="px-4 py-14 sm:px-6 md:py-20 lg:px-8"><NearListings items={properties} limit={10} /></div>}
 
       <LaunchShowcase slides={banners.showcase || []} properties={properties.slice(0, 8)} />
 
@@ -110,40 +119,22 @@ export default async function HomePage() {
       </section>
 
       {/* Cities */}
-      <Section title="Explore top cities" sub="Average prices and neighbourhood guides for India's busiest markets." action={<SeeAll href="/cities">All cities</SeeAll>}>
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
-          {cities.slice(0, 10).map((city, i) => (
-            <Link
-              key={city.slug}
-              href={`/cities/${city.slug}`}
-              className="group rounded-2xl border border-slate-100 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
-            >
-              <span
-                className="flex h-10 w-10 items-center justify-center rounded-xl font-display text-lg font-semibold text-white"
-                style={{ background: `hsl(${(245 + i * 23) % 360} 70% 58%)` }}
-              >
-                {city.name[0]}
-              </span>
-              <p className="mt-3 font-semibold text-heading group-hover:text-primary">{city.name}</p>
-              <p className="text-xs text-muted">{city.state}</p>
-              <p className="mt-2 text-sm font-semibold text-primary">{city.avgPrice}</p>
-            </Link>
-          ))}
-        </div>
+      <Section title="Explore top cities" sub="City guides and live homes. The cities closest to you come first." action={<SeeAll href="/cities">All cities</SeeAll>}>
+        <TopCities cities={topCities} />
       </Section>
 
       {/* Tools */}
       <Section className="bg-slate-50" title="Plan before you buy" sub="Free calculators and guides to make confident decisions." action={<SeeAll href="/calculators">All calculators</SeeAll>}>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {calculators.slice(0, 4).map((calc) => (
+          {calculators.slice(0, 4).map((calc) => { const Icon = CALC_ICON[calc.slug] || CALC_FALLBACK; return (
             <Link key={calc.slug} href={`/calculators/${calc.slug}`} className="group rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-100 transition hover:shadow-md hover:ring-primary/20">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-light text-primary transition group-hover:bg-primary group-hover:text-white">
-                <Calculator className="h-5 w-5" />
+              <span className={`flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${calcTone(calc.slug).tone} text-white shadow-lg transition duration-300 group-hover:-rotate-6 group-hover:scale-110`}>
+                <Icon className="h-6 w-6" />
               </span>
               <h3 className="mt-4 font-semibold text-heading">{calc.name}</h3>
               <p className="mt-1 line-clamp-2 text-sm text-muted">{calc.description}</p>
             </Link>
-          ))}
+          ); })}
         </div>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <Link href="/safety-guide" className="group flex items-center gap-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-100 transition hover:shadow-md">

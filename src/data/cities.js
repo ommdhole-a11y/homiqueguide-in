@@ -3,9 +3,8 @@ export const cities = [
     slug: "mumbai",
     name: "Mumbai",
     state: "Maharashtra",
-    metaTitle: "Mumbai Real Estate Guide | HomiqueGuide India",
-    metaDescription:
-      "Explore Mumbai property trends, average prices, and neighbourhood insights for buyers and investors.",
+    metaTitle: "Mumbai Property Guide: Prices, Areas and Homes",
+    metaDescription: "Property guide to Mumbai: market highlights, an indicative price per sq.ft, live homes for sale and rent, plots, shops and new projects, and what to check first.",
     description:
       "Mumbai remains India's financial capital with strong demand across Andheri, Powai, and Navi Mumbai. Discover market trends, RERA-approved projects, and investment hotspots.",
     avgPrice: "₹18,500/sq.ft",
@@ -15,9 +14,8 @@ export const cities = [
     slug: "delhi-ncr",
     name: "Delhi NCR",
     state: "Delhi & NCR",
-    metaTitle: "Delhi NCR Real Estate Guide | HomiqueGuide India",
-    metaDescription:
-      "Complete guide to buying and investing in Delhi NCR including Gurgaon, Noida, and Ghaziabad.",
+    metaTitle: "Delhi NCR Property Guide: Prices, Areas and Homes",
+    metaDescription: "Property guide to Delhi NCR: market highlights, an indicative price per sq.ft, live homes for sale and rent, plots, shops and new projects, and what to check first.",
     description:
       "Delhi NCR offers diverse options from luxury Gurugram high-rises to affordable Noida Extension homes. Track infrastructure projects and emerging corridors.",
     avgPrice: "₹9,200/sq.ft",
@@ -27,9 +25,8 @@ export const cities = [
     slug: "bangalore",
     name: "Bangalore",
     state: "Karnataka",
-    metaTitle: "Bangalore Real Estate Guide | HomiqueGuide India",
-    metaDescription:
-      "Bangalore property market insights for IT professionals, investors, and first-time home buyers.",
+    metaTitle: "Bangalore Property Guide: Prices, Areas and Homes",
+    metaDescription: "Property guide to Bangalore: market highlights, an indicative price per sq.ft, live homes for sale and rent, plots, shops and new projects, and what to check first.",
     description:
       "Bangalore's tech-driven economy fuels steady demand in Whitefield, Sarjapur, and North Bangalore. Compare prices, commute times, and upcoming metro lines.",
     avgPrice: "₹8,800/sq.ft",
@@ -39,9 +36,8 @@ export const cities = [
     slug: "pune",
     name: "Pune",
     state: "Maharashtra",
-    metaTitle: "Pune Real Estate Guide | HomiqueGuide India",
-    metaDescription:
-      "Pune property guide covering Hinjewadi, Kharadi, and emerging suburbs for buyers and renters.",
+    metaTitle: "Pune Property Guide: Prices, Areas and Homes",
+    metaDescription: "Property guide to Pune: market highlights, an indicative price per sq.ft, live homes for sale and rent, plots, shops and new projects, and what to check first.",
     description:
       "Pune blends livability with affordability. From Hinjewadi IT parks to Baner's premium apartments, find the right neighbourhood for your lifestyle.",
     avgPrice: "₹7,500/sq.ft",
@@ -51,9 +47,8 @@ export const cities = [
     slug: "hyderabad",
     name: "Hyderabad",
     state: "Telangana",
-    metaTitle: "Hyderabad Real Estate Guide | HomiqueGuide India",
-    metaDescription:
-      "Hyderabad real estate trends in Gachibowli, Financial District, and North Hyderabad corridors.",
+    metaTitle: "Hyderabad Property Guide: Prices, Areas and Homes",
+    metaDescription: "Property guide to Hyderabad: market highlights, an indicative price per sq.ft, live homes for sale and rent, plots, shops and new projects, and what to check first.",
     description:
       "Hyderabad's pharma and IT sectors drive property growth. Explore RERA projects in Gachibowli, Kondapur, and the emerging North Hyderabad belt.",
     avgPrice: "₹6,900/sq.ft",
@@ -63,9 +58,8 @@ export const cities = [
     slug: "chennai",
     name: "Chennai",
     state: "Tamil Nadu",
-    metaTitle: "Chennai Real Estate Guide | HomiqueGuide India",
-    metaDescription:
-      "Chennai property market guide covering OMR, ECR, and central neighbourhoods.",
+    metaTitle: "Chennai Property Guide: Prices, Areas and Homes",
+    metaDescription: "Property guide to Chennai: market highlights, an indicative price per sq.ft, live homes for sale and rent, plots, shops and new projects, and what to check first.",
     description:
       "Chennai offers stable end-user demand along the OMR IT corridor and premium options in Adyar and Anna Nagar. Understand stamp duty and registration costs.",
     avgPrice: "₹7,200/sq.ft",
@@ -75,9 +69,8 @@ export const cities = [
     slug: "kolkata",
     name: "Kolkata",
     state: "West Bengal",
-    metaTitle: "Kolkata Real Estate Guide | HomiqueGuide India",
-    metaDescription:
-      "Kolkata property insights for New Town, Rajarhat, and South Kolkata buyers.",
+    metaTitle: "Kolkata Property Guide: Prices, Areas and Homes",
+    metaDescription: "Property guide to Kolkata: market highlights, an indicative price per sq.ft, live homes for sale and rent, plots, shops and new projects, and what to check first.",
     description:
       "Kolkata's New Town and Rajarhat corridors offer modern amenities at competitive prices. Explore heritage neighbourhoods and upcoming commercial hubs.",
     avgPrice: "₹5,800/sq.ft",
@@ -87,9 +80,8 @@ export const cities = [
     slug: "nagpur",
     name: "Nagpur",
     state: "Maharashtra",
-    metaTitle: "Nagpur Real Estate Guide | HomiqueGuide India",
-    metaDescription:
-      "Nagpur property market guide with insights on MIHAN, Wardha Road, and central locations.",
+    metaTitle: "Nagpur Property Guide: Prices, Areas and Homes",
+    metaDescription: "Property guide to Nagpur: market highlights, an indicative price per sq.ft, live homes for sale and rent, plots, shops and new projects, and what to check first.",
     description:
       "Nagpur is emerging as a logistics and manufacturing hub. MIHAN SEZ and improved connectivity make it attractive for long-term investors.",
     avgPrice: "₹4,500/sq.ft",
@@ -99,9 +91,8 @@ export const cities = [
     slug: "ahmedabad",
     name: "Ahmedabad",
     state: "Gujarat",
-    metaTitle: "Ahmedabad Real Estate Guide | HomiqueGuide India",
-    metaDescription:
-      "Ahmedabad real estate trends in SG Highway, Bopal, and GIFT City corridors.",
+    metaTitle: "Ahmedabad Property Guide: Prices, Areas and Homes",
+    metaDescription: "Property guide to Ahmedabad: market highlights, an indicative price per sq.ft, live homes for sale and rent, plots, shops and new projects, and what to check first.",
     description:
       "Ahmedabad combines Gujarat's business spirit with planned urban growth. SG Highway and GIFT City are key areas for residential and commercial investment.",
     avgPrice: "₹5,500/sq.ft",
@@ -111,9 +102,8 @@ export const cities = [
     slug: "coimbatore",
     name: "Coimbatore",
     state: "Tamil Nadu",
-    metaTitle: "Coimbatore Real Estate Guide | HomiqueGuide India",
-    metaDescription:
-      "Coimbatore property guide for textile hub professionals and investors seeking quality of life.",
+    metaTitle: "Coimbatore Property Guide: Prices, Areas and Homes",
+    metaDescription: "Property guide to Coimbatore: market highlights, an indicative price per sq.ft, live homes for sale and rent, plots, shops and new projects, and what to check first.",
     description:
       "Coimbatore offers a balanced lifestyle with growing demand in Saravanampatti, Peelamedu, and RS Puram. Ideal for end-users seeking cleaner, quieter living.",
     avgPrice: "₹4,800/sq.ft",

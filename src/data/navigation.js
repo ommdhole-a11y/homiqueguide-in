@@ -1,37 +1,81 @@
+import { dealHref } from "@/lib/deals";
+
 export const mainNav = [
+  { label: "Home", href: "/" },
   { label: "Properties", href: "/properties" },
-  { label: "Cities", href: "/cities" },
+  { label: "For Dealers / Builders", href: "/for-dealers-builders" },
   { label: "Advisor", href: "/advisor" },
-  { label: "Calculators", href: "/calculators" },
-  { label: "Blog", href: "/blog" },
-  { label: "About", href: "/about-us" },
+  { label: "Contact us", href: "/contact-us" },
+];
+
+// The "Services" menu. `deal` links open in the visitor's own city.
+export const serviceMenu = [
+  { key: "buyers", label: "For Buyers", groups: [
+    { title: "Buy a home", links: [{ label: "Property for sale", deal: "buy" }, { label: "New projects", deal: "projects" }, { label: "Plots and land", deal: "plots" }, { label: "Commercial property", deal: "commercial" }, { label: "Property map", href: "/property-map" }] },
+    { title: "Decide with facts", links: [{ label: "Locality reports", href: "/localities" }, { label: "Check property papers", href: "/document-check" }, { label: "Buying guide", href: "/advisor/buying" }, { label: "Safety guide", href: "/safety-guide" }, { label: "City guides", href: "/cities" }] },
+  ] },
+  { key: "tenants", label: "For Tenants", groups: [
+    { title: "Rent a home", links: [{ label: "Property for rent", deal: "rent" }, { label: "Homes on the map", href: "/property-map" }, { label: "Search by voice", href: "/search" }] },
+    { title: "Before you move in", links: [{ label: "Rent cost calculator", href: "/calculators/rent-cost" }, { label: "Rent vs buy", href: "/calculators/rent-vs-buy" }, { label: "Renting guide", href: "/advisor/renting" }] },
+  ] },
+  { key: "owners", label: "For Owners", groups: [
+    { title: "Sell or rent out", links: [{ label: "Post property free", href: "/post-property" }, { label: "List by voice", href: "/list-property-with-ai" }, { label: "How posting works", href: "/post-property", info: true }, { label: "Seller packages", href: "/seller-packages" }] },
+    { title: "Know the worth", links: [{ label: "Rental yield calculator", href: "/calculators/rental-yield" }, { label: "Property ROI calculator", href: "/calculators/roi" }, { label: "Selling guide", href: "/advisor/selling" }] },
+  ] },
+  { key: "dealers", label: "For Dealers / Builders", groups: [
+    { title: "Grow your business", links: [{ label: "How it works", href: "/for-dealers-builders" }, { label: "Post a property or project", href: "/post-property" }, { label: "Seller packages", href: "/seller-packages" }] },
+    { title: "Services", links: [{ label: "Jai Construction", href: "/jai-construction-service" }, { label: "Talk to our team", href: "/contact-us" }] },
+  ] },
+  { key: "loans", label: "Home Loans", groups: [
+    { title: "Loan tools", links: [{ label: "Home loan EMI", href: "/calculators/home-loan-emi" }, { label: "Loan eligibility", href: "/calculators/loan-eligibility" }, { label: "Home buying budget", href: "/calculators/home-buying-budget" }] },
+    { title: "Costs", links: [{ label: "Stamp duty", href: "/calculators/stamp-duty" }, { label: "Total cost of a home", href: "/calculators/total-cost" }, { label: "All calculators", href: "/calculators" }] },
+  ] },
+  { key: "insights", label: "Insights", tag: "New", groups: [
+    { title: "Area insights", links: [{ label: "Locality reports", href: "/localities" }, { label: "City guides", href: "/cities" }, { label: "Property map", href: "/property-map" }] },
+    { title: "Land records", links: [{ label: "7/12 extract guide", href: "/7-12" }, { label: "Check property papers", href: "/document-check" }] },
+  ] },
+  { key: "articles", label: "Articles & News", groups: [
+    { title: "Read", links: [{ label: "News & insights", href: "/news-insights" }, { label: "Blog and guides", href: "/blog" }, { label: "Write for us", href: "/write-for-us" }] },
+    { title: "Popular topics", links: [{ label: "Buying", href: "/blog/buying" }, { label: "Renting", href: "/blog/renting" }, { label: "Home loans", href: "/blog/home-loans" }] },
+  ] },
+  { key: "about", label: "About Us", groups: [
+    { title: "HomiqueGuide", links: [{ label: "About us", href: "/about-us" }, { label: "Contact us", href: "/contact-us" }, { label: "Sitemap", href: "/sitemap" }] },
+  ] },
 ];
 
 export const footerLinks = {
   explore: [
-    { label: "Properties", href: "/properties" },
-    { label: "Smart Search", href: "/search" },
-    { label: "Locality Reports", href: "/localities" },
+    { label: "Property for sale", href: dealHref("buy") },
+    { label: "Property for rent", href: dealHref("rent") },
+    { label: "New projects", href: dealHref("projects") },
+    { label: "Plots and land", href: dealHref("plots") },
+    { label: "Commercial property", href: dealHref("commercial") },
+    { label: "Property map", href: "/property-map" },
+    { label: "Smart search", href: "/search" },
     { label: "Cities", href: "/cities" },
-    { label: "Post Property", href: "/post-property" },
-    { label: "News & Insights", href: "/news-insights" },
   ],
   resources: [
     { label: "Calculators", href: "/calculators" },
-    { label: "Document Check", href: "/document-check" },
-    { label: "7/12 Extract Guide", href: "/7-12" },
-    { label: "Safety Guide", href: "/safety-guide" },
-    { label: "Write for Us", href: "/write-for-us" },
+    { label: "Locality reports", href: "/localities" },
+    { label: "Document check", href: "/document-check" },
+    { label: "7/12 extract guide", href: "/7-12" },
+    { label: "Safety guide", href: "/safety-guide" },
+    { label: "Blog", href: "/blog" },
+    { label: "News & insights", href: "/news-insights" },
   ],
   services: [
-    { label: "Seller Packages", href: "/seller-packages" },
-    { label: "Property Advisor", href: "/advisor" },
+    { label: "Post property", href: "/post-property", info: true },
+    { label: "For dealers / builders", href: "/for-dealers-builders" },
+    { label: "Seller packages", href: "/seller-packages" },
+    { label: "Property advisor", href: "/advisor" },
     { label: "Jai Construction", href: "/jai-construction-service" },
-    { label: "Contact Us", href: "/contact-us" },
-    { label: "About Us", href: "/about-us" },
+    { label: "Write for us", href: "/write-for-us" },
+    { label: "About us", href: "/about-us" },
+    { label: "Contact us", href: "/contact-us" },
   ],
   legal: [
-    { label: "Terms of Service", href: "/terms-of-service" },
-    { label: "Privacy Policy", href: "/privacy-policy" },
+    { label: "Sitemap", href: "/sitemap" },
+    { label: "Terms of service", href: "/terms-of-service" },
+    { label: "Privacy policy", href: "/privacy-policy" },
   ],
 };

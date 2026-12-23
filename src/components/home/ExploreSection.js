@@ -5,21 +5,21 @@ import { imageSrcSet, assetUrl } from "@/lib/api";
 
 // Card colours match the background of each illustration so the picture blends in.
 const EXPLORE = [
-  { title: "Buying a home", text: "Flats, villas & houses", href: "/properties?tab=buy", icon: "house", bg: "#f2f1fd" },
-  { title: "Renting a home", text: "Ready-to-move rentals", href: "/properties?tab=rent", icon: "key", bg: "#fef7ee" },
+  { title: "Buying a home", text: "Flats, villas & houses", href: "/property-for-sale", icon: "house", bg: "#f2f1fd" },
+  { title: "Renting a home", text: "Ready-to-move rentals", href: "/property-for-rent", icon: "key", bg: "#fef7ee" },
   { title: "Invest in real estate", text: "Yields, trends & advice", href: "/advisor", icon: "chart", bg: "#f0fafa", tag: "New" },
   { title: "Sell / Rent your property", text: "List free in 2 minutes", href: "/post-property", icon: "sign", bg: "#fef1f5" },
-  { title: "Plots / Land", text: "Clear-title plots", href: "/properties?tab=plots", icon: "land", bg: "#f0fbf0" },
-  { title: "Commercial", text: "Shops, offices & showrooms", href: "/properties?tab=commercial", icon: "buildings", bg: "#eaf5fe" },
+  { title: "Plots / Land", text: "Homes and farm plots", href: "/plots-for-sale", icon: "land", bg: "#f0fbf0" },
+  { title: "Commercial", text: "Shops, offices & showrooms", href: "/commercial-property", icon: "buildings", bg: "#eaf5fe" },
   { title: "Calculators", text: "EMI, stamp duty & more", href: "/calculators", icon: "calc", bg: "#f3effd" },
   { title: "News & insights", text: "Market updates", href: "/news-insights", icon: "news", bg: "#ecf3fe", tag: "New" },
 ];
 
 // The photo can be replaced from Admin → Banners → "Card: …".
 const QUICK = [
-  { key: "card-buy", title: "Buy Properties", text: "Explore homes that match your budget and lifestyle.", href: "/properties?tab=buy", cta: "Explore Now", photo: "buy" },
-  { key: "card-rent", title: "Rent Properties", text: "Find the right rental in your preferred locality.", href: "/properties?tab=rent", cta: "Explore Now", photo: "rent" },
-  { key: "card-commercial", title: "Commercial", text: "Shops, offices and showrooms for your business.", href: "/properties?tab=commercial", cta: "Explore Now", photo: "commercial" },
+  { key: "card-buy", title: "Buy Properties", text: "Explore homes that match your budget and lifestyle.", href: "/property-for-sale", cta: "Explore Now", photo: "buy" },
+  { key: "card-rent", title: "Rent Properties", text: "Find the right rental in your preferred locality.", href: "/property-for-rent", cta: "Explore Now", photo: "rent" },
+  { key: "card-commercial", title: "Commercial", text: "Shops, offices and showrooms for your business.", href: "/commercial-property", cta: "Explore Now", photo: "commercial" },
   { key: "card-list", title: "List Your Property", text: "Sell or rent out for free and reach genuine buyers.", href: "/post-property", cta: "List Now", photo: "list", solid: true },
 ];
 
