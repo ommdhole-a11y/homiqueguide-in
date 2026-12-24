@@ -31,13 +31,11 @@ export function listingSeo(p) {
     size && `Size ${size}`, p.furnishing && `${p.furnishing.replace(/_/g, " ")}`, p.floorNo != null && `floor ${p.floorNo}${p.totalFloors ? ` of ${p.totalFloors}` : ""}`,
     p.facing && `${p.facing.replace(/_/g, " ")} facing`, badges.join(", "), rent && WHO[p.preferredTenants] && `for ${WHO[p.preferredTenants]}`,
   ].filter(Boolean);
-  const by = { owner: "the owner", builder: "the builder", agent: "the agent" }[p.listedBy] || "the lister";
   const own = String(p.description || "").replace(/\s+/g, " ").trim();
   return {
     h1,
     name,
     title: cut([head, size, price && price.replace(" per Month", "/month")].filter(Boolean).join(", "), 70),
     description: cut([`${head}${price ? ` at ${price.replace(/ (Per|Onwards)/, (w) => w.toLowerCase())}` : ""}.`, facts.length ? `${facts.join(", ")}.` : "", own].filter(Boolean).join(" "), 158),
-    intro: `${facts.length ? `${facts.join(", ")}. `.replace(/^./, (c) => c.toUpperCase()) : ""}${p.images?.length ? `See ${p.images.length} ${p.images.length === 1 ? "photo" : "photos"}, the ${rent ? "rent and deposit" : "price"} and the location, then` : "See the details and location, then"} contact ${by} directly.`,
   };
 }

@@ -361,8 +361,7 @@ export default async function PropertyDetailPage({ params }) {
 
             <div className="min-w-0 space-y-6 px-4 sm:px-0">
               <header>
-                <h1 className="font-display text-[1.6rem] font-semibold leading-tight tracking-tight text-heading text-balance sm:text-[2rem]">{seo.h1}</h1>
-                <p className="mt-2 text-sm leading-6 text-body">{seo.intro}</p>
+                <h1 className="text-lg font-extrabold leading-snug tracking-tight text-heading sm:text-2xl">{seo.h1}</h1>
               </header>
               <SectionTabs tabs={tabs} />
 
