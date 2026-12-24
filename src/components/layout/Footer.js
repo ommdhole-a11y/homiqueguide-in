@@ -55,7 +55,6 @@ export default function Footer() {
           <div className="lg:col-span-4">
             <Link href="/" className="inline-flex items-center gap-2" aria-label="Homique India home">
               <img src="/logo-white.svg" alt="Homique" width="172" height="56" className="h-12 w-auto" loading="lazy" />
-              <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-violet-200 ring-1 ring-white/15">India</span>
             </Link>
             <p className="mt-4 max-w-sm text-sm leading-7 text-slate-400">
               Your trusted guide to buying, selling, and investing in Indian real estate. Expert insights, tools, and city guides.

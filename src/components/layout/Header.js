@@ -116,7 +116,6 @@ export default function Header() {
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
         <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="Homique India home">
           <img src="/logo.svg" alt="Homique" width="148" height="48" className="h-8 w-auto sm:h-11" />
-          <span className="hidden rounded-md sm:inline bg-primary-light px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-primary">India</span>
         </Link>
         <CityButton />
         </div>
