@@ -1,5 +1,5 @@
 // Search text for one listing, built only from its own details. The H1 and
-// title differ from the lister's own name for the property (shown as the H2).
+// title describe the listing; `name` is what the lister called it (shown as the H2).
 import { shortInr } from "@/lib/utils";
 
 const TYPE = { Apartment: "Flat", Studio: "Studio Flat", "Independent House": "Independent House", Warehouse: "Godown" };
@@ -19,7 +19,13 @@ export function listingSeo(p) {
   const price = p.price ? `${shortInr(p.price)}${rent ? " per Month" : project ? " Onwards" : ""}` : "";
   const deal = rent ? "for Rent" : project ? "in a New Project" : "for Sale";
   const head = `${what} ${deal}${place ? ` in ${place}` : ""}`;
-  const h1 = `${size ? `${size} ` : ""}${head}${price ? ` at ${price}` : ""}`;
+  // "Residential plot for sale in Ayodhya Extension, Bhopal": size and price are on the card.
+  const lead = `${units ? `${units} BHK ` : ""}${type.toLowerCase()} ${deal.toLowerCase()}`.replace(/^./, (c) => c.toUpperCase());
+  const h1 = `${lead}${place ? ` in ${place}` : ""}`;
+  // A listing without its own name was named from its details, the same words
+  // as the H1. The card then drops the place, which it shows on its own line.
+  const plain = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const name = plain(p.title) === plain(h1) ? lead : p.title;
   const badges = (p.approvals || []).filter((a) => !["bank"].includes(a.id)).map((a) => (a.id === "na" ? "NA order" : `${a.short} approved`));
   const facts = [
     size && `Size ${size}`, p.furnishing && `${p.furnishing.replace(/_/g, " ")}`, p.floorNo != null && `floor ${p.floorNo}${p.totalFloors ? ` of ${p.totalFloors}` : ""}`,
@@ -29,6 +35,7 @@ export function listingSeo(p) {
   const own = String(p.description || "").replace(/\s+/g, " ").trim();
   return {
     h1,
+    name,
     title: cut([head, size, price && price.replace(" per Month", "/month")].filter(Boolean).join(", "), 70),
     description: cut([`${head}${price ? ` at ${price.replace(/ (Per|Onwards)/, (w) => w.toLowerCase())}` : ""}.`, facts.length ? `${facts.join(", ")}.` : "", own].filter(Boolean).join(" "), 158),
     intro: `${facts.length ? `${facts.join(", ")}. `.replace(/^./, (c) => c.toUpperCase()) : ""}${p.images?.length ? `See ${p.images.length} ${p.images.length === 1 ? "photo" : "photos"}, the ${rent ? "rent and deposit" : "price"} and the location, then` : "See the details and location, then"} contact ${by} directly.`,

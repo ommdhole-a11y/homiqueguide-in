@@ -263,7 +263,7 @@ export default async function PropertyDetailPage({ params }) {
         <p className="mt-3 flex flex-wrap gap-1.5">{property.approvals.map((a) => <a key={a.id} href="#approvals" title={a.name} className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-white"><ShieldCheck className="h-3.5 w-3.5" /> {approvalText(a)}</a>)}</p>
       )}
 
-      <h2 className="mt-4 text-2xl font-extrabold leading-tight tracking-tight text-heading text-balance sm:text-[28px]">{property.title}</h2>
+      <h2 className="mt-4 text-2xl font-extrabold leading-tight tracking-tight text-heading text-balance sm:text-[28px]">{seo.name}</h2>
       {sizeText && <p className="mt-1 text-sm font-semibold text-primary">{sizeText}</p>}
       {(property.address || place) && (
         <p className="mt-3 flex items-start gap-2 text-sm text-body">
