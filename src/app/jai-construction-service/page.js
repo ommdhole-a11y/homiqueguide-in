@@ -7,6 +7,8 @@ import FeatureGrid from "@/components/ui/FeatureGrid";
 import Button from "@/components/ui/Button";
 import CtaBanner from "@/components/ui/CtaBanner";
 import FaqWithGuide from "@/components/faq/FaqWithGuide";
+import { GuideBody } from "@/components/guide/Guide";
+import { constructionGuide } from "@/data/pageGuides";
 import { pageFaqs } from "@/data/pageFaqs";
 
 export const metadata = withSeo("/jai-construction-service", {
@@ -58,6 +60,7 @@ export default function JaiConstructionPage() {
           </div>
         </div>
       </section>
+      <GuideBody id="guide" sections={constructionGuide} />
       <FaqWithGuide faqs={pageFaqs.construction} />
       <CtaBanner
         title="Planning a construction project?"

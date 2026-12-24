@@ -7,6 +7,8 @@ import FeatureGrid from "@/components/ui/FeatureGrid";
 import CtaBanner from "@/components/ui/CtaBanner";
 import { advisorTopics } from "@/data/advisors";
 import FaqWithGuide from "@/components/faq/FaqWithGuide";
+import { GuideBody } from "@/components/guide/Guide";
+import { advisorIndexGuide } from "@/data/pageGuides";
 import { pageFaqs } from "@/data/pageFaqs";
 
 export const metadata = withSeo("/advisor", {
@@ -37,6 +39,7 @@ export default function AdvisorPage() {
           />
         </div>
       </section>
+      <GuideBody id="guide" sections={advisorIndexGuide} />
       <FaqWithGuide faqs={pageFaqs.advisor} />
       <CtaBanner
         title="Need personalised advice?"

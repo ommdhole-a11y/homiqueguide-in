@@ -5,6 +5,8 @@ import { PenLine } from "lucide-react";
 import SectionHeading from "@/components/ui/SectionHeading";
 import ContactForm from "@/components/forms/ContactForm";
 import FaqWithGuide from "@/components/faq/FaqWithGuide";
+import { GuideBody } from "@/components/guide/Guide";
+import { writeForUsGuide } from "@/data/pageGuides";
 import { pageFaqs } from "@/data/pageFaqs";
 
 export const metadata = withSeo("/write-for-us", {
@@ -46,6 +48,7 @@ export default function WriteForUsPage() {
           </div>
         </div>
       </section>
+      <GuideBody id="guide" sections={writeForUsGuide} />
       <FaqWithGuide faqs={pageFaqs.writeForUs} />
     </>
   );
