@@ -40,7 +40,7 @@ export const calculators = [
     slug: "sip",
     name: "SIP Calculator",
     description:
-      "Project returns on your Systematic Investment Plan over time.",
+      "See what a monthly investment may grow to, and what it will be worth in today's money.",
     metaTitle: "SIP Calculator with Yearly Increase and Inflation",
     metaDescription:
       "Free SIP calculator for India. See what a monthly investment may grow to, with a yearly step-up and its value in today's money, to plan a home down payment.",
@@ -60,7 +60,7 @@ export const calculators = [
     slug: "rental-yield",
     name: "Rental Yield Calculator",
     description:
-      "Compute gross and net rental yield on your investment property.",
+      "See what the rent really earns on the price, after empty months, upkeep and buying charges.",
     metaTitle: "Rental Yield Calculator: Gross and Net Yield",
     metaDescription:
       "Find the gross and net rental yield of a flat, house or shop in India after empty months, yearly costs, stamp duty and registration.",
@@ -80,7 +80,7 @@ export const calculators = [
     slug: "home-buying-budget",
     name: "Home Buying Budget Calculator",
     description:
-      "Determine how much home you can afford based on income and expenses.",
+      "Find the home price that fits your income, your EMIs and the money you have saved.",
     metaTitle: "Home Buying Budget Calculator: What Can I Afford?",
     metaDescription:
       "Enter your salary, current EMIs and savings to see the home price you can afford in India, with the loan, down payment and stamp duty split.",
@@ -90,7 +90,7 @@ export const calculators = [
     slug: "area-converter",
     name: "Area Converter",
     description:
-      "Convert between sq.ft, sq.m, acres, bigha, and other area units.",
+      "Change sq.ft, sq.m, gaj, guntha, acre and the bigha of your own state, all at once.",
     metaTitle: "Land Area Converter: Sq.ft, Guntha, Bigha, Acre",
     metaDescription:
       "Convert land area between square feet, gaj, square metres, guntha, bigha by state, acre, hectare, cent, kanal and marla in one step.",
@@ -100,7 +100,7 @@ export const calculators = [
     slug: "roi",
     name: "ROI Calculator",
     description:
-      "Calculate return on investment for your property purchase.",
+      "Find the total profit and the return per year, with rent, buying and selling costs counted.",
     metaTitle: "Property ROI Calculator: Return Per Year",
     metaDescription:
       "See what a property in India really earned: total and yearly return after stamp duty, selling costs and the rent you kept.",

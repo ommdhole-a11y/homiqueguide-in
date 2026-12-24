@@ -9,6 +9,8 @@ import { smartGet } from "@/lib/smart";
 import CalculatorShell from "@/components/ui/CalculatorShell";
 import CalculatorWidget from "@/components/calculators/CalculatorWidget";
 import { calculators, getCalculatorBySlug } from "@/data/calculators";
+import CalcGuide from "@/components/calculators/CalcGuide";
+import { CALC_GUIDES } from "@/data/calcGuides";
 import FaqWithGuide from "@/components/faq/FaqWithGuide";
 import { calculatorFaqs } from "@/data/pageFaqs";
 
@@ -56,6 +58,7 @@ export default async function CalculatorDetailPage({ params }) {
           </div>
         </div>
       </section>
+      <CalcGuide guide={CALC_GUIDES[calc.slug]} ctx={config} />
       <RelatedContent purpose={hero.purpose} blog={hero.blog} current={calc.slug} />
       <FaqWithGuide faqs={calculatorFaqs(calc)} />
     </>

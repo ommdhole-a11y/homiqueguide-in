@@ -2,8 +2,8 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 
 // Hero for the tool pages: gradient background, one highlighted phrase, a
-// visual on the right (children) and room for a form or buttons (action).
-export default function ToolHero({ crumb, parents = [], eyebrow, Icon, before, highlight, after = "", lead, action, children }) {
+// visual on the right (children, "bare" when it has its own frame) and room for a form or buttons (action).
+export default function ToolHero({ crumb, parents = [], eyebrow, Icon, before, highlight, after = "", lead, action, children, bare }) {
   return (
     <section className="vh-bg relative overflow-hidden text-white">
       <span aria-hidden="true" className="vh-orb pointer-events-none absolute -left-20 -top-24 h-72 w-72 rounded-full bg-fuchsia-500/35 blur-3xl" />
@@ -25,7 +25,8 @@ export default function ToolHero({ crumb, parents = [], eyebrow, Icon, before, h
             <p className="mt-4 max-w-2xl animate-[fadeUp_.6s_.12s_ease-out_both] text-sm leading-relaxed text-white/85 sm:text-base">{lead}</p>
             {action && <div className="mt-6 animate-[fadeUp_.6s_.18s_ease-out_both]">{action}</div>}
           </div>
-          {children && <div className="vh-float min-w-0 rounded-[1.75rem] border border-white/15 bg-white/10 p-5 shadow-2xl shadow-black/30 backdrop-blur-xl">{children}</div>}
+          {children && bare && <div className="min-w-0 py-2">{children}</div>}
+          {children && !bare && <div className="vh-float min-w-0 rounded-[1.75rem] border border-white/15 bg-white/10 p-5 shadow-2xl shadow-black/30 backdrop-blur-xl">{children}</div>}
         </div>
       </div>
     </section>

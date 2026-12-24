@@ -13,9 +13,7 @@ import {
   CheckCircle2,
   Building2,
   Receipt,
-  CalendarDays,
   Lightbulb,
-  PiggyBank,
   Sparkles,
   Zap,
   KeyRound,
@@ -37,21 +35,7 @@ const costItems = [
   { icon: Receipt, title: "Brokerage Charges", description: "A one-time service fee paid to a property agent when a rental transaction is completed." },
 ];
 
-const steps = [
-  { number: "01", title: "Calculate Your Move-in Cost", formula: "Security Deposit + First Month's Rent + Maintenance + Brokerage", detail: "This is the estimated amount you need before occupying the property." },
-  { number: "02", title: "Calculate Monthly Rental Cost", formula: "Monthly Rent + Monthly Maintenance", detail: "This gives you the recurring housing expense, excluding one-time charges." },
-  { number: "03", title: "Calculate Total Cost of Stay", formula: "Total Rent Over Stay + Maintenance Over Stay + Brokerage", detail: "Rent increases are applied after every 12 months according to your selected percentage." },
-  { number: "04", title: "Calculate Suggested Salary", formula: "Monthly Rental Cost ÷ 0.30", detail: "This uses a budgeting guideline where housing expenses account for 30% of take-home income." },
-];
-
-const checks = [
-  { icon: Receipt, title: "Read the Rental Agreement", detail: "Check the monthly rent, agreement duration, notice period, rent revision, maintenance responsibility and payment dates. Keep a signed copy for your records." },
-  { icon: ShieldCheck, title: "Understand Deposit Refund Terms", detail: "Confirm when your security deposit will be returned and what deductions are permitted. Record the property's condition before moving in." },
-  { icon: CalendarDays, title: "Check the Agreement Duration", detail: "Many rental arrangements use 11-month terms. However, registration requirements depend on applicable central and state laws. Do not assume every 11-month agreement is exempt from registration." },
-  { icon: Building2, title: "Confirm Maintenance Charges", detail: "Ask whether society maintenance, water charges, parking and other common expenses are included in rent or billed separately." },
-];
-
-function RentCostPage({ related }) {
+function RentCostPage({ guide, related }) {
   // Read listing figures from the address after load, so the page itself stays
   // fully pre-rendered (heading and guide text in the HTML for search engines).
   const [searchParams, setSearchParams] = useState(null);
@@ -328,6 +312,9 @@ function RentCostPage({ related }) {
         </div>
       </section>
 
+      {/* Reading part (server-rendered) */}
+      {guide}
+
       {/* SECTION 3: UNDERSTANDING RENTAL COSTS */}
       <section className="bg-slate-50 px-4 py-16 sm:px-6 sm:py-20">
         <div className="mx-auto max-w-6xl">
@@ -369,160 +356,10 @@ function RentCostPage({ related }) {
         </div>
       </section>
 
-      {/* SECTION 4: HOW CALCULATION WORKS */}
+      {/* SECTION 4: NEXT STEP */}
       <section className="px-4 py-16 sm:px-6 sm:py-20">
         <div className="mx-auto max-w-6xl">
-          <Reveal>
-            <SectionTitle center eyebrow="Rent calculation guide" title="How to Calculate the Total Cost of Renting a House">
-              Calculating your rental expenses is simple when you understand the basic formulas. The calculator combines your upfront payments and
-              recurring monthly expenses into one complete estimate.
-            </SectionTitle>
-          </Reveal>
-
-          <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2">
-            {steps.map((item, i) => (
-              <Reveal as="article" key={item.number} delay={i * 90} className="group relative h-full overflow-hidden rounded-2xl border border-slate-100 bg-white p-6 hover:border-primary/20 hover:shadow-xl hover:shadow-primary/5">
-                <span className="pointer-events-none absolute -right-3 -top-6 text-[88px] font-extrabold leading-none text-primary/[0.06] transition group-hover:text-primary/10">
-                  {item.number}
-                </span>
-                <div className="relative flex items-center gap-3">
-                  <span className="rounded-lg bg-gradient-to-br from-primary to-secondary px-3 py-2 text-sm font-bold text-white shadow-md shadow-primary/25">{item.number}</span>
-                  <h3 className="text-base font-bold text-heading">{item.title}</h3>
-                </div>
-                <div className="relative mt-5 rounded-xl bg-slate-50 p-4 ring-1 ring-slate-100">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-muted">Formula</p>
-                  <p className="mt-1.5 text-sm font-semibold leading-6 text-primary">{item.formula}</p>
-                </div>
-                <p className="relative mt-4 text-sm leading-6 text-body">{item.detail}</p>
-              </Reveal>
-            ))}
-          </div>
-
-          {/* EXAMPLE */}
-          <Reveal className="mt-8 overflow-hidden rounded-3xl bg-gradient-to-br from-primary-light via-white to-secondary-light p-6 ring-1 ring-primary/10 sm:p-8">
-            <div className="flex items-center gap-3">
-              <span className="rounded-xl bg-white p-2.5 text-primary shadow-sm">
-                <Lightbulb size={20} />
-              </span>
-              <h3 className="text-lg font-bold text-heading sm:text-xl">Example: Renting a House for ₹20,000 Per Month</h3>
-            </div>
-            <p className="mt-3 text-sm leading-7 text-body">
-              Suppose you rent a flat for ₹20,000 per month, pay a ₹40,000 security deposit, ₹2,000 monthly maintenance and ₹20,000 brokerage. Your
-              estimated upfront payment will be ₹82,000.
-            </p>
-            <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {[
-                ["Monthly Rent", "₹20,000"],
-                ["Deposit", "₹40,000"],
-                ["Maintenance", "₹2,000"],
-                ["Brokerage", "₹20,000"],
-              ].map(([label, value]) => (
-                <div key={label} className="rounded-xl bg-white p-3.5 shadow-sm ring-1 ring-slate-100">
-                  <p className="text-xs text-muted">{label}</p>
-                  <p className="mt-1 text-lg font-bold text-heading">{value}</p>
-                </div>
-              ))}
-            </div>
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-primary px-5 py-4 text-white">
-              <span className="text-sm font-semibold">Total Estimated Move-in Cost</span>
-              <span className="text-2xl font-extrabold">₹82,000</span>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* SECTION 5: RENTING CHECKLIST */}
-      <section className="bg-slate-50 px-4 py-16 sm:px-6 sm:py-20">
-        <div className="mx-auto max-w-6xl">
-          <Reveal>
-            <SectionTitle eyebrow="Before you sign" title="Important Things to Check Before Renting a House in India">
-              A property may look affordable initially, but unclear rental terms can increase your expenses later. Review these points before paying
-              a deposit or signing your rental agreement.
-            </SectionTitle>
-          </Reveal>
-
-          <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2">
-            {checks.map((item, i) => {
-              const Icon = item.icon;
-              return (
-                <Reveal as="article" key={item.title} delay={i * 90} className="group flex h-full gap-4 rounded-2xl border border-slate-100 bg-white p-6 hover:border-primary/20 hover:shadow-xl hover:shadow-primary/5">
-                  <div className="h-fit rounded-xl bg-primary-light p-3 text-primary transition duration-300 group-hover:bg-primary group-hover:text-white">
-                    <Icon size={22} />
-                  </div>
-                  <div>
-                    <h3 className="flex items-center gap-2 text-base font-bold text-heading">
-                      {item.title}
-                    </h3>
-                    <p className="mt-2 text-sm leading-7 text-body">{item.detail}</p>
-                  </div>
-                </Reveal>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 6: RENT BUDGET TIPS */}
-      <section className="px-4 py-16 sm:px-6 sm:py-20">
-        <div className="mx-auto max-w-6xl">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:items-center">
-            <Reveal>
-              <SectionTitle eyebrow="Smart rental budgeting" title="How Much of Your Salary Should You Spend on House Rent?" />
-              <div className="mt-4 space-y-4 text-sm leading-7 text-body sm:text-base">
-                <p>
-                  Choosing a rental property is not just about finding the lowest monthly rent. Your housing expenses should also leave enough money
-                  for groceries, transportation, savings, EMIs and other everyday needs.
-                </p>
-                <p>
-                  A commonly used budgeting guideline is to keep housing expenses within 30% of your monthly take-home salary. This is a planning
-                  guideline, not a fixed financial rule. Your ideal budget depends on your income, location, family size and existing expenses.
-                </p>
-                <p>The calculator uses this 30% guideline to suggest a monthly take-home salary based on rent and maintenance.</p>
-              </div>
-            </Reveal>
-
-            <Reveal delay={120} className="rounded-3xl border border-slate-100 bg-gradient-to-br from-slate-50 to-white p-6 shadow-sm sm:p-8">
-              <div className="flex items-center gap-3">
-                <div className="rounded-xl bg-primary-light p-3 text-primary">
-                  <PiggyBank size={24} />
-                </div>
-                <div>
-                  <h3 className="font-bold text-heading">Simple Rent Budget Example</h3>
-                  <p className="text-xs text-muted">Based on a 30% housing budget</p>
-                </div>
-              </div>
-              {/* 30 / 70 split */}
-              <div className="mt-6 flex h-3 overflow-hidden rounded-full">
-                <span className="w-[30%] bg-primary" />
-                <span className="flex-1 bg-emerald-400" />
-              </div>
-              <div className="mt-2 flex justify-between text-[11px] font-semibold">
-                <span className="text-primary">30% housing</span>
-                <span className="text-emerald-600">70% everything else</span>
-              </div>
-              <div className="mt-6 space-y-4">
-                {[
-                  ["Monthly Take-home Salary", "₹50,000"],
-                  ["Suggested Housing Budget", "₹15,000"],
-                  ["Remaining Monthly Income", "₹35,000"],
-                ].map(([label, value]) => (
-                  <div key={label} className="flex items-center justify-between gap-3 border-b border-slate-200 pb-4 last:border-0 last:pb-0">
-                    <span className="text-sm text-body">{label}</span>
-                    <span className="text-base font-bold text-heading">{value}</span>
-                  </div>
-                ))}
-              </div>
-              <div className="mt-6 rounded-xl bg-white p-4 ring-1 ring-slate-100">
-                <div className="flex items-center gap-2 text-primary">
-                  <CheckCircle2 size={18} />
-                  <span className="text-sm font-semibold">Plan beyond monthly rent</span>
-                </div>
-                <p className="mt-2 text-xs leading-6 text-muted">Keep a separate amount for your deposit, moving expenses, utilities and emergency savings.</p>
-              </div>
-            </Reveal>
-          </div>
-
-          <Reveal className="relative mt-12 overflow-hidden rounded-3xl bg-gradient-to-r from-brand-deep via-primary to-secondary p-7 text-white sm:p-10">
+          <Reveal className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-brand-deep via-primary to-secondary p-7 text-white sm:p-10">
             <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/10" />
             <div className="absolute -bottom-20 left-1/3 h-48 w-48 rounded-full bg-white/5" />
             <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
@@ -548,7 +385,7 @@ function RentCostPage({ related }) {
       {/* Related listings and guides (server-rendered), above the FAQ */}
       {related}
 
-      {/* SECTION 7: FAQ */}
+      {/* SECTION 5: FAQ */}
       <FaqWithGuide
         className="bg-slate-50"
         intro="Quick answers about house rent, security deposits, maintenance, brokerage and rental agreements."
@@ -567,6 +404,6 @@ function RentCostPage({ related }) {
   );
 }
 
-export default function RentCostCalculator({ related }) {
-  return <RentCostPage related={related} />;
+export default function RentCostCalculator({ guide, related }) {
+  return <RentCostPage guide={guide} related={related} />;
 }

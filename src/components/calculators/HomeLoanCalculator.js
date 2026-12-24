@@ -21,7 +21,6 @@ import {
   Coins,
   Wallet,
   AlertTriangle,
-  Lightbulb,
 } from "lucide-react";
 import Reveal from "@/components/home/Reveal";
 import FaqWithGuide from "@/components/faq/FaqWithGuide";
@@ -52,19 +51,6 @@ const buyCosts = [
   { icon: Coins, title: "GST (under-construction only)", text: "5% on under-construction homes (1% for affordable housing). Ready-to-move homes with an occupancy certificate attract no GST." },
 ];
 
-const ltvRows = [
-  ["Up to ₹30 lakh", "90%", "10%"],
-  ["₹30 lakh – ₹75 lakh", "80%", "20%"],
-  ["Above ₹75 lakh", "75%", "25%"],
-];
-
-const tips = [
-  ["Pay a bigger down payment", "Every extra lakh you pay upfront is a lakh you never pay interest on."],
-  ["Choose tenure with care", "A longer tenure lowers the EMI but raises total interest. Pick the shortest tenure your budget can handle."],
-  ["Prepay when you can", "Floating-rate home loans taken by individuals usually carry no prepayment charge. Even one extra EMI a year cuts years off the loan."],
-  ["Keep your credit score high", "A strong CIBIL score (750+) helps you get a lower rate. Compare offers from at least three lenders."],
-];
-
 const faqs = [
   {
     q: "How is home loan EMI calculated?",
@@ -92,7 +78,7 @@ const faqs = [
   },
 ];
 
-function HomeLoanPage({ related }) {
+function HomeLoanPage({ guide, related }) {
   // Read listing figures from the address after load, so the page itself stays
   // fully pre-rendered (heading and guide text in the HTML for search engines).
   const [searchParams, setSearchParams] = useState(null);
@@ -356,34 +342,8 @@ function HomeLoanPage({ related }) {
         </div>
       </section>
 
-      {/* WHAT IS EMI (answer first) */}
-      <section className="px-4 pb-16 sm:px-6 sm:pb-20">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-center">
-          <Reveal>
-            <SectionTitle eyebrow="The basics" title="What Is a Home Loan EMI?" />
-            <div className="mt-4 space-y-4 text-sm leading-7 text-body sm:text-base">
-              <p>
-                <strong className="text-heading">A home loan EMI (equated monthly instalment) is the fixed amount you pay your lender every month until the loan is
-                repaid.</strong> Each EMI has two parts: interest on the balance and a slice of the principal. Early EMIs are mostly interest; later ones
-                mostly repay principal.
-              </p>
-              <p>Three things decide your EMI: the loan amount, the interest rate and the tenure. Raise the loan or the rate and the EMI rises. Stretch the tenure and the EMI falls, but total interest climbs.</p>
-            </div>
-          </Reveal>
-          <Reveal delay={120} className="rounded-3xl bg-gradient-to-br from-primary-light via-white to-secondary-light p-6 ring-1 ring-primary/10 sm:p-8">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-muted">EMI formula</p>
-            <p className="mt-2 font-mono text-lg font-bold text-primary sm:text-xl">EMI = P × r × (1+r)ⁿ ÷ ((1+r)ⁿ − 1)</p>
-            <ul className="mt-4 space-y-1.5 text-sm text-body">
-              <li><strong className="text-heading">P</strong> = loan amount</li>
-              <li><strong className="text-heading">r</strong> = monthly rate (annual rate ÷ 12 ÷ 100)</li>
-              <li><strong className="text-heading">n</strong> = number of monthly EMIs</li>
-            </ul>
-            <p className="mt-4 rounded-xl bg-white p-3 text-sm text-body ring-1 ring-slate-100">
-              <strong className="text-heading">Example:</strong> ₹50 lakh at 8.5% for 20 years = EMI of about <strong className="text-primary">₹43,391</strong>.
-            </p>
-          </Reveal>
-        </div>
-      </section>
+      {/* Reading part (server-rendered) */}
+      {guide}
 
       {/* TOTAL COST OF BUYING */}
       <section className="bg-slate-50 px-4 py-16 sm:px-6 sm:py-20">
@@ -411,61 +371,10 @@ function HomeLoanPage({ related }) {
         </div>
       </section>
 
-      {/* LTV */}
+      {/* NEXT STEP */}
       <section className="px-4 py-16 sm:px-6 sm:py-20">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 lg:grid-cols-2 lg:items-center">
-          <Reveal>
-            <SectionTitle eyebrow="Loan eligibility" title="How Much Home Loan Can You Get?">
-              RBI caps how much of a home&apos;s value a bank can lend, called the loan-to-value (LTV) ratio. The rest is your down payment. Your income,
-              existing EMIs, age and credit score then decide the final amount a lender approves.
-            </SectionTitle>
-          </Reveal>
-          <Reveal delay={120} className="overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-sm">
-            <table className="w-full text-left text-sm">
-              <caption className="sr-only">RBI loan-to-value limits for home loans</caption>
-              <thead className="bg-primary text-white">
-                <tr>
-                  <th scope="col" className="px-5 py-3.5 font-semibold">Loan amount</th>
-                  <th scope="col" className="px-5 py-3.5 font-semibold">Max loan (LTV)</th>
-                  <th scope="col" className="px-5 py-3.5 font-semibold">Min down payment</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {ltvRows.map(([a, b, c]) => (
-                  <tr key={a} className="transition hover:bg-primary-light/50">
-                    <td className="px-5 py-3.5 font-medium text-heading">{a}</td>
-                    <td className="px-5 py-3.5 font-bold text-primary">{b}</td>
-                    <td className="px-5 py-3.5 text-body">{c}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* TIPS */}
-      <section className="bg-slate-50 px-4 py-16 sm:px-6 sm:py-20">
         <div className="mx-auto max-w-6xl">
-          <Reveal>
-            <SectionTitle center eyebrow="Save money" title="4 Smart Ways to Lower Your Home Loan EMI and Interest" />
-          </Reveal>
-          <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2">
-            {tips.map(([title, text], i) => (
-              <Reveal as="article" key={title} delay={i * 80} className="group relative h-full overflow-hidden rounded-2xl border border-slate-100 bg-white p-6 hover:border-primary/20 hover:shadow-xl hover:shadow-primary/5">
-                <span className="pointer-events-none absolute -right-2 -top-6 text-[88px] font-extrabold leading-none text-primary/[0.06]">0{i + 1}</span>
-                <div className="relative flex items-start gap-3">
-                  <span className="rounded-lg bg-amber-50 p-2 text-amber-500"><Lightbulb size={18} /></span>
-                  <div>
-                    <h3 className="text-base font-bold text-heading">{title}</h3>
-                    <p className="mt-2 text-sm leading-6 text-body">{text}</p>
-                  </div>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-
-          <Reveal className="relative mt-12 overflow-hidden rounded-3xl bg-gradient-to-r from-brand-deep via-primary to-secondary p-7 text-white sm:p-10">
+          <Reveal className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-brand-deep via-primary to-secondary p-7 text-white sm:p-10">
             <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/10" />
             <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
               <div>
@@ -506,6 +415,6 @@ function HomeLoanPage({ related }) {
   );
 }
 
-export default function HomeLoanCalculator({ related }) {
-  return <HomeLoanPage related={related} />;
+export default function HomeLoanCalculator({ guide, related }) {
+  return <HomeLoanPage guide={guide} related={related} />;
 }

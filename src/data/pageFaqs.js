@@ -114,7 +114,7 @@ export const pageFaqs = {
     { q: "Which calculators are available?", a: `${names.join(", ")}.` },
     { q: "Are the calculators free?", a: "Yes. All calculators are free and you do not need to sign up." },
     { q: "Are the results exact?", a: "No. They are estimates based on the numbers you enter. Banks, builders and state rules can change the final figures, so confirm with them before you decide." },
-    { q: "Which calculator should I use before buying a home?", a: "Start with the Home Loan EMI calculator for your monthly payment and upfront cost, then the Stamp Duty calculator for registration costs." },
+    { q: "Which calculator should I use before buying a home?", a: "Start with the Home Buying Budget calculator to find a price you can afford. Then check the Home Loan EMI, Stamp Duty and Total Home Cost calculators for a home you like." },
   ],
   blog: (cats) => [
     { q: "What does the HomiqueGuide blog cover?", a: `Practical guides for Indian home buyers, tenants, sellers and investors, across ${cats.join(", ")}.` },
@@ -158,6 +158,27 @@ const CALC_EXTRA = {
   "rent-vs-buy": [
     { q: "How are renting and buying compared?", a: "For buying, we take the home's future value less the loan left. For renting, we take what your down payment and monthly savings could grow to if invested. The bigger amount is ahead." },
     { q: "Which number matters the most?", a: "Usually home price growth and how many years you stay. Try a low and a high growth figure before you decide." },
+  ],
+  sip: [
+    { q: "Can a SIP lose money?", a: "Yes. The value moves with the market and can fall below what you put in, mostly over short periods. No return is guaranteed." },
+    { q: "What return should I enter in the SIP calculator?", a: "Try a low and a high number, such as 8% and 12%, instead of trusting one. Past returns do not tell you what will happen next." },
+  ],
+  "rental-yield": [
+    { q: "What is the difference between gross and net rental yield?", a: "Gross yield is the yearly rent divided by the price. Net yield takes away empty months, upkeep and tax, and adds buying charges to the price. Net yield is what you really earn." },
+    { q: "Is rental yield the same as ROI?", a: "No. Yield looks only at the rent. ROI also counts the rise or fall in the property's price and the cost of selling." },
+  ],
+  "home-buying-budget": [
+    { q: "How much home can I afford on a salary of ₹1 lakh?", a: "With ₹1 lakh take-home pay, ₹20 lakh saved and no other EMI, about ₹61 lakh at 8.5% for 20 years. This lets 40% of income go to the EMI and keeps 8% for charges." },
+    { q: "Should I use all my savings for the down payment?", a: "No. Keep about six months of expenses and EMIs aside, and enter only the money you are ready to spend on the home." },
+  ],
+  "area-converter": [
+    { q: "How many guntha are there in 1 acre?", a: "40 guntha make 1 acre. One guntha is 1,089 sq.ft." },
+    { q: "How many sq.ft are there in 1 bigha?", a: "It depends on the state. It is commonly 27,000 sq.ft in Uttar Pradesh, 17,424 in Gujarat and 12,000 in Madhya Pradesh. Confirm it at the local revenue office." },
+    { q: "Are gaj and square yard the same?", a: "Yes. One gaj is one square yard, which is 9 sq.ft." },
+  ],
+  roi: [
+    { q: "What does return per year mean?", a: "It is the steady yearly rate that turns the money you paid into the money you got back, counting the rent and the years in between." },
+    { q: "Does the ROI calculator count tax and loan interest?", a: "No. The result is before income tax and capital gains tax, and it does not take away loan interest." },
   ],
   "stamp-duty": [
     { q: "Do women pay less stamp duty?", a: "In some states, yes. Choose the city and buyer above to see the rate we have, then confirm it with the sub-registrar." },

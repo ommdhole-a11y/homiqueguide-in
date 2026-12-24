@@ -3,6 +3,7 @@
 // Shared pieces for the full-page calculators (rent cost, home loan).
 import { useEffect, useRef, useState } from "react";
 import { IndianRupee } from "lucide-react";
+import { shortInr } from "@/lib/utils";
 
 export const money = (value) =>
   new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Math.round(value || 0));
@@ -74,7 +75,7 @@ export function NumberInput({ id, label, value, onChange, helper, chips, placeho
         />
       </div>
       {chips && <div className="mt-2 flex flex-wrap gap-1.5">{chips}</div>}
-      {helper && <p className="mt-1.5 text-xs text-muted">{helper}</p>}
+      {(helper || value >= 100000) && <p className="mt-1.5 text-xs text-muted">{helper || shortInr(value)}</p>}
     </div>
   );
 }
@@ -125,6 +126,11 @@ export function Slider({ id, label, value, min, max, step = 1, onChange, unit, p
       </div>
     </div>
   );
+}
+
+// Shown in place of a result until the visitor has typed their own numbers.
+export function AskFirst({ children }) {
+  return <p role="status" className="rounded-2xl border-2 border-dashed border-primary/25 bg-primary-light/40 p-6 text-center text-sm font-semibold text-heading">{children}</p>;
 }
 
 // Section heading used across the page: small label, H2 and a short intro.

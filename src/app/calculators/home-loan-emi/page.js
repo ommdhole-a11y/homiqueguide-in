@@ -1,20 +1,16 @@
 import HomeLoanCalculator from "@/components/calculators/HomeLoanCalculator";
 import { getCalculatorBySlug } from "@/data/calculators";
-import { SITE_URL } from "@/lib/site";
+import { pageMeta } from "@/lib/seo";
+import CalcGuide from "@/components/calculators/CalcGuide";
+import { CALC_GUIDES } from "@/data/calcGuides";
 import RelatedContent from "@/components/related/RelatedContent";
 
 // Its own full page (heading, guide content, FAQ). Sale listings link here with ?price=.
-// Structured data (schema) will come from the site-wide dynamic schema system.
 const calc = getCalculatorBySlug("home-loan-emi");
-const url = `${SITE_URL}/calculators/home-loan-emi`;
 
-export const metadata = {
-  title: calc.metaTitle,
-  description: calc.metaDescription,
-  alternates: { canonical: url },
-  openGraph: { title: calc.metaTitle, description: calc.metaDescription, url, type: "website" },
-};
+// Links filled in from listings all point Google at this one clean address.
+export const metadata = pageMeta("/calculators/home-loan-emi", { title: calc.metaTitle, description: calc.metaDescription });
 
 export default function HomeLoanEmiPage() {
-  return <HomeLoanCalculator related={<RelatedContent purpose="buy" blog={["home-loans", "home-loan-finance", "buying"]} current="home-loan-emi" />} />;
+  return <HomeLoanCalculator guide={<CalcGuide guide={CALC_GUIDES["home-loan-emi"]} className="bg-white" />} related={<RelatedContent purpose="buy" blog={["home-loans", "home-loan-finance", "buying"]} current="home-loan-emi" />} />;
 }
