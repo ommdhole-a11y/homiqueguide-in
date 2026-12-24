@@ -125,7 +125,7 @@ function PropertySlide({ p, index }) {
           </span>
           <span className="rounded-full bg-white/20 px-2.5 py-1 text-xs font-medium backdrop-blur">{p.type}</span>
         </div>
-        <h3 className="mt-4 text-2xl font-extrabold tracking-tight sm:text-4xl">{p.title}</h3>
+        <h3 className="mt-4 text-2xl font-extrabold tracking-tight !text-white sm:text-4xl">{p.title}</h3>
         <p className="mt-2 flex items-center gap-1.5 text-sm text-white/85">
           <MapPin className="h-4 w-4" /> {p.location || p.city}
         </p>
@@ -199,9 +199,9 @@ export default function LaunchShowcase({ slides = [], properties = [] }) {
                 <Building2 className="h-8 w-8" />
               </div>
               <p className="text-2xl font-extrabold leading-snug tracking-tight text-heading">
-                <span className="text-brand-purple">Handpicked</span> homes and projects
+                <span className="text-brand-purple">Featured</span> homes and projects
               </p>
-              <p className="mt-2 text-sm text-muted">Verified listings and new launches chosen by our team.</p>
+              <p className="mt-2 text-sm text-muted">Promoted by their owners, agents and builders.</p>
               <Link
                 href="/properties"
                 className="group mt-6 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-brand-purple to-brand-indigo px-5 py-3 text-sm font-semibold text-white shadow-md shadow-brand-purple/25 transition hover:shadow-brand-purple/45"

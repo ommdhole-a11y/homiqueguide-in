@@ -42,7 +42,7 @@ export default async function SearchPage({ searchParams = {} }) {
         <ul className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">{examples.map((e) => <li key={e}><Link href={`/search?q=${encodeURIComponent(e)}`} className={`block h-full text-sm font-semibold text-body transition hover:text-primary hover:ring-primary/40 ${heroCard}`}>“{e}”</Link></li>)}</ul>
       </ReelHero>
       {active && (
-        <section className="bg-slate-50/70 py-10">
+        <section id="results" className="scroll-mt-16 bg-slate-50/70 py-10">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             {!res ? <p role="alert" className="rounded-2xl bg-white p-8 text-center text-body">Search is not available right now. <Link className="font-bold text-primary" href="/properties">See all properties</Link></p> : (
               <>

@@ -69,7 +69,7 @@ export default function FaqWithGuide({ faqs = [], intro, children, className = "
                       aria-controls={`faq-a-${i}`}
                       className="flex w-full items-center gap-4 px-5 py-4 text-left sm:px-6"
                     >
-                      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-extrabold transition ${isOpen ? "bg-gradient-to-br from-primary to-secondary text-white shadow-md shadow-primary/30" : "bg-slate-100 text-muted"}`}>
+                      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-extrabold transition ${isOpen ? "bg-gradient-to-br from-primary to-secondary text-white shadow-md shadow-primary/30" : "bg-slate-100 text-body"}`}>
                         {String(i + 1).padStart(2, "0")}
                       </span>
                       <h3 className={`flex-1 text-sm font-bold leading-6 sm:text-base ${isOpen ? "text-primary" : "text-heading"}`}>{f.q}</h3>

@@ -17,9 +17,9 @@ export const TABS = [
   {
     key: "buy",
     label: "Buy",
-    heading: "Find your",
-    highlight: "dream home",
-    sub: "Flats, villas and houses across India, checked by our team",
+    heading: "Find a home and",
+    highlight: "know what to check",
+    sub: "Homes to buy or rent, with free tools for papers, price and loan",
     placeholder: 'Search "2 BHK in Baner, Pune"',
     types: ["All Residential", "Apartment", "Villa", "House"],
   },
@@ -28,7 +28,7 @@ export const TABS = [
     label: "Rent",
     heading: "Rent a home",
     highlight: "near your work",
-    sub: "Ready-to-move rentals with real photos and honest prices",
+    sub: "See who each home is for, the monthly rent and the deposit",
     placeholder: 'Search "Flats for rent in Powai"',
     types: ["All Residential", "Apartment", "Villa", "House"],
   },
@@ -36,9 +36,9 @@ export const TABS = [
     key: "new-launch",
     label: "New Launch",
     dot: true,
-    heading: "New launches at",
-    highlight: "launch prices",
-    sub: "New projects with RERA number, prices and floor plans",
+    heading: "New launches and",
+    highlight: "upcoming projects",
+    sub: "Look up the RERA number and possession date before you book",
     placeholder: 'Search "New launch in Whitefield"',
     types: ["All Residential", "Apartment", "Villa"],
   },
@@ -75,7 +75,7 @@ export const TABS = [
     badge: "FREE",
     heading: "Sell or rent out",
     highlight: "for free",
-    sub: "List your property in 2 minutes and reach genuine buyers",
+    sub: "List by form or by voice. We review it, then it goes live",
   },
 ];
 
@@ -290,9 +290,9 @@ export default function HeroSearch({ banners = {} }) {
         <div className="pointer-events-none absolute inset-x-0 top-[5%] flex justify-center px-4 md:top-[8%] md:px-6">
           <div key={`c-${headKey}`} className="mx-auto flex max-w-4xl flex-col items-center text-center">
             <span className="mb-2 inline-flex animate-[fadeUp_.5s_ease-out_both] items-center gap-1.5 rounded-full bg-brand-purple/90 px-2.5 py-1 text-[10px] font-semibold text-white shadow-lg shadow-primary/30 ring-1 ring-white/20 backdrop-blur sm:mb-3 sm:px-3 sm:text-xs">
-              <BadgeCheck className="h-3 w-3 sm:h-3.5 sm:w-3.5" /> Verified listings · RERA guidance · Zero spam
+              <BadgeCheck className="h-3 w-3 sm:h-3.5 sm:w-3.5" /> Every listing reviewed · Free to post · Your number is not sold
             </span>
-            <Heading className="mx-auto w-full text-balance text-center text-[24px] font-extrabold leading-[1.2] tracking-tight text-white [text-shadow:0_2px_24px_rgba(0,0,0,0.55)] sm:text-4xl md:text-[44px] lg:text-[54px]" />
+            <Heading className="mx-auto w-full text-balance text-center text-[24px] font-extrabold leading-[1.2] tracking-tight text-white [text-shadow:0_2px_24px_rgba(0,0,0,0.55)] sm:text-4xl sm:leading-[1.12] md:text-[44px] lg:text-[54px]" />
             {sub && (
               <p className="mx-auto mt-1.5 line-clamp-2 max-w-xl animate-[fadeUp_.6s_.45s_ease-out_both] text-balance text-xs text-white/90 [text-shadow:0_1px_10px_rgba(0,0,0,0.7)] sm:mt-3 sm:text-base lg:text-lg">
                 {sub}
@@ -360,7 +360,7 @@ export default function HeroSearch({ banners = {} }) {
       </div>
 
       {/* Search card: overlaps the banner on desktop, sits under it on phones */}
-      <div className="relative z-10 mx-auto -mt-6 max-w-5xl animate-[fadeUp_.7s_.2s_ease-out_both] px-3 sm:px-6 md:absolute md:inset-x-0 md:bottom-0 md:mt-0">
+      <div className="relative z-10 mx-auto -mt-6 max-w-5xl px-3 sm:px-6 md:absolute md:inset-x-0 md:bottom-0 md:mt-0">
         <div className="overflow-hidden rounded-2xl bg-white shadow-[0_20px_50px_-12px_rgba(15,23,42,0.35)] ring-1 ring-slate-900/5">
           <div
             ref={tabsRef}
@@ -383,7 +383,7 @@ export default function HeroSearch({ banners = {} }) {
                 {t.label}
                 {t.dot && <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />}
                 {t.badge && (
-                  <span className="rounded bg-emerald-500 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
+                  <span className="rounded bg-emerald-700 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
                     {t.badge}
                   </span>
                 )}
@@ -400,8 +400,8 @@ export default function HeroSearch({ banners = {} }) {
           {tab === "post-property" ? (
             <div className="flex flex-col items-start gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
               <div>
-                <p className="font-semibold text-heading">List your property in under 2 minutes</p>
-                <p className="mt-0.5 text-sm text-muted">Free listing · Verified buyers & tenants · No brokerage</p>
+                <p className="font-semibold text-heading">List your property in a few minutes</p>
+                <p className="mt-0.5 text-sm text-muted">Free listing · Reviewed before it goes live · Enquiries on call and WhatsApp</p>
               </div>
               <Link
                 href="/post-property"
@@ -449,8 +449,8 @@ export default function HeroSearch({ banners = {} }) {
             </form>
           )}
           <div className="flex flex-col gap-2 border-t border-slate-100 bg-slate-50/80 px-4 py-2.5 text-sm sm:flex-row sm:items-center sm:justify-between">
-            <Link href="/search" className="inline-flex items-center gap-1.5 font-semibold text-primary hover:underline"><Mic className="h-4 w-4 shrink-0" /> Describe your home in one line or by voice</Link>
-            <Link href="/post-property" className="inline-flex items-center gap-1.5 text-body hover:text-primary">Are you a property owner? <span className="font-bold text-primary underline underline-offset-2">Sell / Rent for FREE</span></Link>
+            <Link href="/search" className="inline-flex min-h-9 items-center gap-1.5 font-semibold text-primary hover:underline"><Mic className="h-4 w-4 shrink-0" /> Describe your home in one line or by voice</Link>
+            <Link href="/post-property" className="inline-flex min-h-9 items-center gap-1.5 text-body hover:text-primary">Are you a property owner? <span className="font-bold text-primary underline underline-offset-2">Sell / Rent for FREE</span></Link>
           </div>
         </div>
       </div>

@@ -27,12 +27,12 @@ export default function VoiceListingBanner() {
             <p className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider ring-1 ring-white/25">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-300" /> New · AI voice assistant
             </p>
-            <h2 className="mt-3 font-display text-2xl font-extrabold leading-tight !text-white sm:text-3xl">
+            <h2 className="mt-3 text-2xl font-extrabold leading-tight !text-white sm:text-3xl">
               No forms. Just <span className="vh-shine inline-block bg-clip-text pb-[0.1em] text-transparent">talk</span> and list your property.
             </h2>
             <p className="mt-2 text-sm text-white/85 sm:text-base">Boliye, aur listing taiyaar. Answer a few questions in Hindi or English, add photos and submit.</p>
             <ul className="mt-4 flex flex-wrap justify-center gap-2 text-xs font-semibold md:justify-start">
-              {[[Languages, "Hindi · English · Hinglish"], [Clock, "About 3 minutes"], [ShieldCheck, "Free · reviewed before going live"]].map(([Icon, t]) => (
+              {[[Languages, "Hindi · English · Hinglish"], [Clock, "Takes a few minutes"], [ShieldCheck, "Free · reviewed before going live"]].map(([Icon, t]) => (
                 <li key={t} className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 ring-1 ring-white/20">
                   <Icon className="h-3.5 w-3.5" /> {t}
                 </li>

@@ -114,8 +114,9 @@ export default function Header() {
     <header className={`sticky top-0 z-50 border-b bg-white transition-shadow duration-300 ${scrolled ? "border-transparent shadow-[0_8px_30px_-12px_rgba(27,20,102,.25)]" : "border-slate-100"}`}>
       <div className="mx-auto flex h-[60px] max-w-7xl items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6 lg:h-[72px] lg:px-8">
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-        <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="Homique India home">
-          <img src="/logo.svg" alt="Homique" width="148" height="48" className="h-8 w-auto sm:h-11" />
+        <Link href="/" className="flex shrink-0 items-center gap-1.5 sm:gap-2" aria-label="HomiqueGuide India home">
+          <img src="/logo-mark.svg" alt="" width="34" height="40" className="h-8 w-auto sm:h-10" />
+          <span className="bg-gradient-to-r from-brand-purple to-brand-indigo bg-clip-text text-[17px] font-extrabold tracking-tight text-transparent sm:text-[22px]">HomiqueGuide</span>
         </Link>
         <CityButton />
         </div>
@@ -186,7 +187,7 @@ export default function Header() {
             <button
               type="button"
               onClick={login}
-              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-primary/30 px-3.5 text-sm sm:px-4 font-bold text-primary transition hover:border-primary hover:bg-primary-light"
+              className="hidden h-10 items-center gap-1.5 rounded-full border border-primary/30 sm:inline-flex px-3.5 text-sm sm:px-4 font-bold text-primary transition hover:border-primary hover:bg-primary-light"
             >
               Login
             </button>
@@ -222,7 +223,7 @@ export default function Header() {
               ))}
             </ul>
             <ul className="mt-3 divide-y divide-slate-100 rounded-2xl border border-slate-100">
-              {[{ label: "Calculators", href: "/calculators" }, ...mainNav.filter((i) => i.href), { label: "Contact us", href: "/contact-us" }].map((i) => (
+              {[{ label: "Calculators", href: "/calculators" }, ...mainNav.filter((i) => i.href), { label: "My activity", href: "/activity" }, { label: "Contact us", href: "/contact-us" }].map((i) => (
                 <li key={i.href}><Link href={i.href} onClick={() => setMobileOpen(false)} className={`flex items-center justify-between px-4 py-3 text-[15px] font-semibold ${pathname?.startsWith(i.href) ? "text-primary" : "text-heading"}`}>{i.long || i.label}<ChevronDown aria-hidden="true" className="h-4 w-4 -rotate-90 text-muted" /></Link></li>
               ))}
             </ul>

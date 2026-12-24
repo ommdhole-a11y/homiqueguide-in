@@ -53,8 +53,9 @@ export default function Footer() {
         {/* brand + link columns */}
         <div className="grid gap-12 py-14 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <Link href="/" className="inline-flex items-center gap-2" aria-label="Homique India home">
-              <img src="/logo-white.svg" alt="Homique" width="172" height="56" className="h-12 w-auto" loading="lazy" />
+            <Link href="/" className="inline-flex items-center gap-2" aria-label="HomiqueGuide India home">
+              <img src="/logo-mark-white.svg" alt="" width="41" height="48" className="h-12 w-auto" loading="lazy" />
+              <span className="text-2xl font-extrabold tracking-tight text-white">HomiqueGuide</span>
             </Link>
             <p className="mt-4 max-w-sm text-sm leading-7 text-slate-400">
               Your trusted guide to buying, selling, and investing in Indian real estate. Expert insights, tools, and city guides.
