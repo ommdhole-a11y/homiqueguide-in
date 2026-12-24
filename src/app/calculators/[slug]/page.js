@@ -1,9 +1,9 @@
 import { JsonLd, breadcrumbLd, pageMeta } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { Calculator, Check, ListChecks, Sigma } from "lucide-react";
+import { Calculator, Home, ListChecks, Sigma } from "lucide-react";
 import { CALC_HERO, CALC_ICON } from "@/data/calculatorMeta";
-import ToolHero from "@/components/smart/ToolHero";
+import CalcHero from "@/components/calculators/CalcHero";
 import RelatedContent from "@/components/related/RelatedContent";
 import { smartGet } from "@/lib/smart";
 import CalculatorShell from "@/components/ui/CalculatorShell";
@@ -30,19 +30,17 @@ export async function generateMetadata({ params }) {
 export default async function CalculatorDetailPage({ params }) {
   const calc = getCalculatorBySlug(params.slug);
   if (!calc) notFound();
-  const hero = CALC_HERO[calc.slug] || { before: calc.name.replace(/ Calculator$/, ""), highlight: "calculator", points: ["Free to use", "No sign-up", "Instant answer"], purpose: "all", blog: calc.blog || ["buying"] };
+  const hero = CALC_HERO[calc.slug] || { tag: "Free calculator", line: calc.description, lead: "Enter your own numbers and see the answer at once.", chips: ["Instant results", "100% free", "No sign-up"], purpose: "all", blog: calc.blog || ["buying"] };
   const Icon = CALC_ICON[calc.slug] || Calculator;
   const config = ["stamp-duty", "total-cost", "loan-eligibility", "rent-vs-buy"].includes(calc.type) ? (await smartGet("/finance-config", 300))?.data || null : null;
 
   return (
     <>
       <JsonLd data={breadcrumbLd([["Calculators", "/calculators"], [calc.name, `/calculators/${params.slug}`]])} />
-      <ToolHero crumb={calc.name} parents={[["Calculators", "/calculators"]]} Icon={Icon} eyebrow={calc.name} before={hero.before} highlight={hero.highlight} lead={calc.description} action={<a href="#calculator" className="btn-shine inline-flex rounded-xl bg-white px-5 py-3 text-sm font-bold text-primary">Start now</a>}>
-          <ul className="space-y-2">{hero.points.map((p) => <li key={p} className="flex items-center gap-2 rounded-xl bg-white/15 px-4 py-3 text-sm font-semibold text-white ring-1 ring-white/15"><Check className="h-4 w-4 shrink-0" />{p}</li>)}</ul>
-      </ToolHero>
-      <section id="calculator" className="scroll-mt-20 py-12 md:py-16">
+      <CalcHero name={hero.name || calc.name} tag={hero.tag} line={hero.line} lead={hero.lead} chips={hero.chips} Left={Home} Right={Icon} />
+      <section id="calculator" className="relative -mt-20 scroll-mt-28 pb-12 sm:-mt-24 md:pb-16">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <CalculatorShell title={calc.name} description={calc.description}>
+          <CalculatorShell title="Enter your details" description="Every result updates as you type.">
             <CalculatorWidget type={calc.type} config={config} />
           </CalculatorShell>
           {hero.how && (

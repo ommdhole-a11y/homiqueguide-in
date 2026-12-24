@@ -13,7 +13,7 @@ export const calculators = [
     slug: "total-cost",
     name: "Total Home Cost Calculator",
     description: "Add stamp duty, registration, GST, brokerage and interiors to the price, and see how much of your own money you need.",
-    metaTitle: "Total Cost of Buying a Home: Stamp Duty, GST & Registration",
+    metaTitle: "Total Home Cost Calculator: Stamp Duty, GST, Registration",
     metaDescription: "Find the full cost of buying a home in India: price, stamp duty by city, registration, GST on under-construction flats, brokerage and interiors.",
     type: "total-cost",
     blog: ["buying", "home-loans"],

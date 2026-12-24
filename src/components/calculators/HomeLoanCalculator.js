@@ -10,20 +10,17 @@ import {
   TrendingUp,
   ArrowRight,
   Info,
-  CheckCircle2,
   Receipt,
   FileText,
   Sparkles,
-  Zap,
-  ShieldCheck,
   KeyRound,
-  ChevronRight,
   Coins,
   Wallet,
   AlertTriangle,
 } from "lucide-react";
 import Reveal from "@/components/home/Reveal";
 import FaqWithGuide from "@/components/faq/FaqWithGuide";
+import CalcHero from "./CalcHero";
 import { money, Money, Chip, NumberInput, Slider, SectionTitle } from "./calcKit";
 
 // Home loan EMI and home buying cost calculator. Sale listings link here with
@@ -131,54 +128,15 @@ function HomeLoanPage({ guide, related }) {
 
   return (
     <div className="w-full overflow-x-clip bg-white text-body">
-      {/* HERO */}
-      <section className="relative isolate overflow-hidden px-4 pb-28 pt-10 sm:px-6 sm:pb-32 sm:pt-14">
-        <div className="gradient-hero absolute inset-0 -z-10" />
-        <div className="absolute -left-24 -top-24 -z-10 h-72 w-72 rounded-full bg-primary/20 blur-3xl" />
-        <div className="absolute -right-20 top-10 -z-10 h-80 w-80 rounded-full bg-secondary/20 blur-3xl" />
-        <span className="absolute left-[8%] top-40 hidden rounded-2xl bg-white p-3 text-primary shadow-lg shadow-primary/10 motion-safe:animate-[floaty_6s_ease-in-out_infinite] lg:block">
-          <Home size={26} />
-        </span>
-        <span className="absolute right-[9%] top-28 hidden rounded-2xl bg-white p-3 text-amber-500 shadow-lg shadow-primary/10 motion-safe:animate-[floaty_7s_ease-in-out_1s_infinite] lg:block">
-          <Landmark size={26} />
-        </span>
-
-        <div className="mx-auto max-w-6xl">
-          <nav aria-label="Breadcrumb" className="mb-6 flex items-center justify-center gap-1 text-xs text-muted">
-            <Link href="/" className="hover:text-primary">Home</Link>
-            <ChevronRight size={13} />
-            <Link href="/calculators" className="hover:text-primary">Calculators</Link>
-            <ChevronRight size={13} />
-            <span className="font-semibold text-heading">Home Loan EMI Calculator</span>
-          </nav>
-
-          <div className="mx-auto max-w-3xl text-center motion-safe:animate-[fadeUp_0.6s_ease-out_both]">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/80 px-4 py-2 text-xs font-bold tracking-wide text-primary shadow-sm ring-1 ring-primary/10 backdrop-blur">
-              <Sparkles size={14} />
-              EMI + FULL BUYING COST IN ONE PLACE
-            </span>
-            <h1 className="mt-5 text-3xl font-extrabold leading-[1.12] tracking-tight text-heading text-balance sm:text-5xl lg:text-[56px]">
-              <span className="bg-gradient-to-r from-primary via-secondary to-brand-blue bg-clip-text text-transparent">Home Loan EMI Calculator</span>{" "}
-              <span className="mt-2 block text-2xl font-bold text-heading sm:text-3xl lg:text-4xl">Plan the true cost of buying a home in India</span>
-            </h1>
-            <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-body sm:text-base">
-              Find your monthly EMI, total interest and the cash you need upfront for the down payment, stamp duty and loan fees. Change any value
-              and see the effect instantly.
-            </p>
-            <ul className="mt-6 flex flex-wrap justify-center gap-2 text-xs font-semibold text-heading sm:gap-3 sm:text-sm">
-              {[
-                [Zap, "Instant results"],
-                [CheckCircle2, "100% free"],
-                [ShieldCheck, "Uses RBI loan limits"],
-              ].map(([Icon, text]) => (
-                <li key={text} className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 shadow-sm ring-1 ring-slate-100">
-                  <Icon size={15} className="text-primary" /> {text}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
+      <CalcHero
+        name="Home Loan EMI Calculator"
+        tag="EMI + full buying cost in one place"
+        line="Plan the true cost of buying a home in India"
+        lead="Find your monthly EMI, total interest and the cash you need upfront for the down payment, stamp duty and loan fees. Change any value and see the effect instantly."
+        chips={["Instant results", "100% free", "Uses RBI loan limits"]}
+        Left={Home}
+        Right={Landmark}
+      />
 
       {/* CALCULATOR */}
       <section className="relative -mt-20 px-4 pb-14 sm:-mt-24 sm:px-6 sm:pb-20">
