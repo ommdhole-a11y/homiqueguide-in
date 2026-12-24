@@ -3,7 +3,7 @@ import { Building2, Sparkles } from "lucide-react";
 import { JsonLd, breadcrumbLd, pageMeta } from "@/lib/seo";
 import { smartGet } from "@/lib/smart";
 import { shortInr } from "@/lib/utils";
-import ToolHero from "@/components/smart/ToolHero";
+import { ReelHero, heroCard, heroSrc } from "@/components/hero/Hero";
 import SearchBox from "@/components/smart/SearchBox";
 import SaveSearch from "@/components/smart/SaveSearch";
 import ListingCard from "@/components/property/ListingCard";
@@ -37,10 +37,10 @@ export default async function SearchPage({ searchParams = {} }) {
   return (
     <>
       <JsonLd data={breadcrumbLd([["Smart search", "/search"]])} />
-      <ToolHero crumb="Smart search" Icon={Sparkles} eyebrow="Understands English, Hinglish and Hindi speech" before="Say it your way." highlight="Find your home." lead="Write one simple line with your city, budget and BHK, or tap the mic and speak. No long filter form." action={<SearchBox defaultValue={sp.q || ""} />}>
-        <p className="text-sm font-bold text-white">Try one of these</p>
-        <ul className="mt-3 space-y-2">{examples.map((e) => <li key={e}><Link href={`/search?q=${encodeURIComponent(e)}`} className="block rounded-xl bg-white/15 px-4 py-3 text-sm text-white ring-1 ring-white/15 transition hover:bg-white/25">“{e}”</Link></li>)}</ul>
-      </ToolHero>
+      <ReelHero artOnPhone={!sp.q} crumb="Smart search" Icon={Sparkles} eyebrow="Understands English, Hinglish and Hindi speech" before="Say it your way." highlight="Find your home." lead="Write one simple line with your city, budget and BHK, or tap the mic and speak. No long filter form." left={["loft", "towns", "villa", "plots"].map(heroSrc)} right={["skyline", "cream", "office", "white"].map(heroSrc)} action={<SearchBox defaultValue={sp.q || ""} />}>
+        <p className="text-sm font-bold text-heading">Try one of these</p>
+        <ul className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">{examples.map((e) => <li key={e}><Link href={`/search?q=${encodeURIComponent(e)}`} className={`block h-full text-sm font-semibold text-body transition hover:text-primary hover:ring-primary/40 ${heroCard}`}>“{e}”</Link></li>)}</ul>
+      </ReelHero>
       {active && (
         <section className="bg-slate-50/70 py-10">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

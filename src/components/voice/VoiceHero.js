@@ -14,20 +14,18 @@ const CHAT = [
 
 export default function VoiceHero() {
   return (
-    <section className="vh-bg relative overflow-hidden text-white">
-      {/* drifting glow */}
-      <span aria-hidden="true" className="vh-orb pointer-events-none absolute -left-20 -top-24 h-72 w-72 rounded-full bg-fuchsia-500/35 blur-3xl" />
-      <span aria-hidden="true" className="vh-orb vh-orb-2 pointer-events-none absolute -bottom-28 right-10 h-80 w-80 rounded-full bg-sky-400/25 blur-3xl" />
-      <span aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.06] [background-image:radial-gradient(white_1px,transparent_1px)] [background-size:20px_20px]" />
-
-      <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-10 sm:px-6 md:py-12 lg:grid-cols-[1fr_380px] lg:px-8">
+    <section className="p-2 sm:p-3.5">
+      <div className="relative isolate overflow-hidden rounded-[1.6rem] bg-brand-deep text-white sm:rounded-[2.1rem]">
+      <img src="/hero/cream.webp" srcSet="/hero/cream-s.webp 760w, /hero/cream.webp 1700w" sizes="100vw" alt="" width="1700" height="1062" fetchPriority="high" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(10,8,34,.92),rgba(10,8,34,.74)_55%,rgba(10,8,34,.5))]" />
+      <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-10 sm:px-6 md:py-16 lg:grid-cols-[1fr_380px] lg:px-8">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-3" style={{ animation: "fadeUp .5s ease-out both" }}>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider backdrop-blur">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider backdrop-blur">
               <Sparkles className="h-3.5 w-3.5 text-amber-300" /> New · 100% free
             </span>
             {/* small live mic, mobile only (the call card shows on large screens) */}
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 py-1 pl-1 pr-3 text-[11px] font-semibold ring-1 ring-white/15 lg:hidden">
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/15 py-1 pl-1 pr-3 text-[11px] font-semibold ring-1 ring-white/15 lg:hidden">
               <span className="relative flex h-6 w-6 items-center justify-center rounded-full bg-white text-primary">
                 <span className="vh-ring absolute inset-0 rounded-full" />
                 <Mic className="h-3 w-3" />
@@ -41,9 +39,9 @@ export default function VoiceHero() {
             </span>
           </div>
 
-          <h1 className="mt-4 font-display text-[2rem] font-semibold leading-[1.12] tracking-tight !text-white sm:text-4xl lg:text-[2.9rem] text-balance">
+          <h1 className="mt-4 text-[2.15rem] font-bold leading-[1.06] tracking-[-0.035em] !text-white sm:text-5xl lg:text-[3.6rem] text-balance">
             <span className="inline-block" style={{ animation: "wordIn .6s .1s ease-out both" }}>List your property</span>{" "}
-            <span className="vh-shine inline-block bg-clip-text pb-[0.14em] text-transparent">
+            <span className="inline-block">
               just by talking
             </span>
           </h1>
@@ -57,7 +55,7 @@ export default function VoiceHero() {
               [Clock, "A few minutes"],
               [ShieldCheck, "Checked before going live"],
             ].map(([Icon, t]) => (
-              <li key={t} className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 font-semibold ring-1 ring-white/15 backdrop-blur transition hover:bg-white/20">
+              <li key={t} className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 font-semibold ring-1 ring-white/15 backdrop-blur transition hover:bg-white/20">
                 <Icon className="h-3.5 w-3.5 text-amber-200" /> {t}
               </li>
             ))}
@@ -65,11 +63,11 @@ export default function VoiceHero() {
 
           <a
             href="#voice-start"
-            className="btn-shine group mt-6 inline-flex items-center gap-3 overflow-hidden rounded-2xl bg-white py-2.5 pl-2.5 pr-5 text-sm font-extrabold text-primary shadow-xl shadow-black/20 transition hover:-translate-y-0.5 hover:shadow-2xl"
+            className="btn-shine group mt-6 inline-flex items-center gap-3 overflow-hidden rounded-full bg-white py-2.5 pl-2.5 pr-5 text-sm font-extrabold text-primary shadow-xl shadow-black/20 transition hover:-translate-y-0.5 hover:shadow-2xl"
             style={{ animation: "fadeUp .6s .75s ease-out both" }}
           >
-            <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-secondary text-white">
-              <span className="vh-ring absolute inset-0 rounded-xl" />
+            <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-primary to-secondary text-white">
+              <span className="vh-ring absolute inset-0 rounded-full" />
               <Mic className="h-4 w-4" />
             </span>
             Start talking
@@ -79,7 +77,7 @@ export default function VoiceHero() {
 
         {/* call card: large screens */}
         <div className="relative hidden lg:block" aria-hidden="true" style={{ animation: "fadeUp .7s .3s ease-out both" }}>
-          <div className="vh-float rounded-[1.75rem] border border-white/15 bg-white/10 p-5 shadow-2xl shadow-black/30 backdrop-blur-xl">
+          <div className="vh-float rounded-[1.75rem] border border-white/15 bg-white/15 p-5 shadow-2xl shadow-black/30 backdrop-blur-xl">
             <div className="flex items-center gap-3">
               <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white text-primary shadow-lg">
                 <span className="vh-ring absolute inset-0 rounded-full" />
@@ -122,6 +120,7 @@ export default function VoiceHero() {
             <p className="mt-1 text-center text-[10px] uppercase tracking-wider text-white/50">Example conversation</p>
           </div>
         </div>
+      </div>
       </div>
     </section>
   );

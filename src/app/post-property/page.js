@@ -1,7 +1,7 @@
 import { withSeo } from "@/lib/seo";
 import Link from "next/link";
 import { UserPlus, ClipboardList, ShieldCheck, Users, Mic, ArrowRight, Check, Megaphone } from "lucide-react";
-import ToolHero from "@/components/smart/ToolHero";
+import { PhotoHero } from "@/components/hero/Hero";
 import RelatedContent from "@/components/related/RelatedContent";
 import { JsonLd, breadcrumbLd } from "@/lib/seo";
 import PostPropertyGate from "@/components/property/PostPropertyGate";
@@ -25,9 +25,7 @@ export default function PostPropertyPage() {
   return (
     <>
       <JsonLd data={breadcrumbLd([["Post property", "/post-property"]])} />
-      <ToolHero crumb="Post property" Icon={Megaphone} eyebrow="Free for owners, dealers and builders" before="Sell or rent out your property," highlight="free of charge" lead="Fill a short form, add photos and choose who you want: family, boys, girls or a company. Enquiries come to your own dashboard." action={<PostPropertyGate />}>
-        <ul className="space-y-2">{["Flat, house, plot, shop, office or project", "Approvals and RERA shown as badges", "Edit, pause or delete any time", "Direct calls, no brokerage to us"].map((t) => <li key={t} className="flex items-center gap-2 rounded-xl bg-white/15 px-4 py-3 text-sm font-semibold text-white ring-1 ring-white/15"><Check className="h-4 w-4 shrink-0" />{t}</li>)}</ul>
-      </ToolHero>
+      <PhotoHero crumb="Post property" Icon={Megaphone} eyebrow="Free for owners, dealers and builders" before="Sell or rent out your property," highlight="free of charge" lead="Fill a short form, add photos and choose who you want: family, boys, girls or a company. Enquiries come to your own dashboard." photo="white" action={<PostPropertyGate />} items={["Flat, house, plot, shop, office or project", "Approvals and RERA shown as badges", "Edit, pause or delete any time", "Direct calls, no brokerage to us"].map((t) => [Check, t])} />
       <section className="py-12 md:py-16">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <Link href="/list-property-with-ai" className="group flex items-center gap-4 rounded-2xl border border-primary/20 bg-gradient-to-r from-primary-light to-white p-5 transition hover:border-primary hover:shadow-md">

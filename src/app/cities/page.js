@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, MapPinned } from "lucide-react";
 import { JsonLd, breadcrumbLd, itemListLd, withSeo } from "@/lib/seo";
-import ToolHero from "@/components/smart/ToolHero";
+import { ReelHero, heroSide } from "@/components/hero/Hero";
 import CityTile from "@/components/city/CityTile";
 import { CityButton } from "@/components/city/CityProvider";
 import TopCities from "@/components/home/TopCities";
@@ -24,9 +24,9 @@ export default async function CitiesPage() {
   return (
     <>
       <JsonLd data={[breadcrumbLd([["Cities", "/cities"]]), itemListLd(cities.map((c) => [`${c.name} property guide`, `/cities/${c.slug}`]))]} />
-      <ToolHero crumb="Cities" Icon={MapPinned} eyebrow="Every state and union territory" before="Which city are you" highlight="looking in?" lead="Pick your city once. Homes, maps and articles on the site then follow it, and you can change it at any time." action={<div className="flex flex-wrap items-center gap-3"><CityButton className="!bg-white !px-4 !py-3 !text-primary" /><Link href="/property-map" className="inline-flex rounded-xl bg-white/15 px-5 py-3 text-sm font-bold ring-1 ring-white/30 hover:bg-white/25">See homes on a map</Link></div>}>
-        <div className="grid grid-cols-3 gap-2.5">{photos.slice(0, 6).map((c) => <CityTile key={c.slug} {...c} small />)}</div>
-      </ToolHero>
+      <ReelHero crumb="Cities" Icon={MapPinned} eyebrow="Every state and union territory" before="Which city are you" highlight="looking in?" lead="Pick your city once. Homes, maps and articles on the site then follow it, and you can change it at any time." left={["mumbai", "jaipur", "bhopal", "kolkata", "kochi"].map((c) => `/cities/${c}.webp`)} right={["hyderabad", "delhi", "pune", "varanasi", "bangalore"].map((c) => `/cities/${c}.webp`)} action={<div className="flex flex-wrap items-center gap-3"><CityButton className="!h-[52px] !bg-primary !px-6 !text-[15px] !text-white hover:!bg-primary-hover [&_svg]:!text-white" /><Link href="/property-map" className={heroSide}>See homes on a map</Link></div>}>
+        <div className="grid grid-cols-3 gap-2.5 sm:gap-4 lg:grid-cols-6">{photos.slice(0, 6).map((c) => <CityTile key={c.slug} {...c} small />)}</div>
+      </ReelHero>
       <section className="py-12 md:py-16"><div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <h2 className="text-2xl font-extrabold tracking-tight text-heading sm:text-3xl">Property guides</h2><p className="mb-6 mt-1 text-sm text-body">What each market is like, popular areas and live homes.</p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">{cities.map((c) => <CityTile key={c.slug} slug={c.slug} name={c.name} state={c.state} />)}</div>

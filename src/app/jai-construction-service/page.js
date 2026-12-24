@@ -1,5 +1,7 @@
 import { withSeo } from "@/lib/seo";
-import PageHero from "@/components/ui/PageHero";
+import Link from "next/link";
+import { DuoHero, heroMain, heroSide } from "@/components/hero/Hero";
+import { HardHat } from "lucide-react";
 import SectionHeading from "@/components/ui/SectionHeading";
 import FeatureGrid from "@/components/ui/FeatureGrid";
 import Button from "@/components/ui/Button";
@@ -16,12 +18,8 @@ export const metadata = withSeo("/jai-construction-service", {
 export default function JaiConstructionPage() {
   return (
     <>
-      <PageHero
-        title="Jai Construction Service"
-        subtitle="End-to-end construction, renovation, and interior solutions for residential and commercial projects."
-        compact
-      />
-      <section className="py-12 md:py-16">
+      <DuoHero crumb="Jai Construction Service" Icon={HardHat} eyebrow="Build, renovate, design interiors" before="Jai Construction Service." highlight="From foundation to finishing." lead="End-to-end construction, renovation, and interior solutions for residential and commercial projects." photo="crane" photo2="loft" action={<div className="flex flex-wrap gap-3"><a href="#start" className={heroMain}>See the services</a><Link href="/contact-us" className={heroSide}>Contact us</Link></div>} />
+      <section id="start" className="scroll-mt-16 py-12 md:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeading
             title="Our Services"

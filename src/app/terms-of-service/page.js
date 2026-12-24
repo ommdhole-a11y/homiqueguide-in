@@ -1,6 +1,7 @@
 import { withSeo } from "@/lib/seo";
 import Link from "next/link";
-import PageHero from "@/components/ui/PageHero";
+import { DuoHero, heroMain, heroSide } from "@/components/hero/Hero";
+import { FileText } from "lucide-react";
 import SectionHeading from "@/components/ui/SectionHeading";
 
 export const metadata = withSeo("/terms-of-service", {
@@ -98,13 +99,8 @@ const sections = [
 export default function TermsOfServicePage() {
   return (
     <>
-      <PageHero
-        title="Terms of Service"
-        subtitle="Please read these terms carefully before using HomiqueGuide India."
-        eyebrow="Legal"
-        compact
-      />
-      <section className="py-12 md:py-16">
+      <DuoHero crumb="Terms of service" Icon={FileText} eyebrow="Legal" before="Terms of Service." highlight="The rules of this site." lead="Please read these terms carefully before using HomiqueGuide India." photo="desk" photo2="sign" action={<div className="flex flex-wrap gap-3"><a href="#start" className={heroMain}>Read the terms</a><Link href="/contact-us" className={heroSide}>Ask us a question</Link></div>} />
+      <section id="start" className="scroll-mt-16 py-12 md:py-16">
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
           <p className="mb-8 text-sm text-muted">Last updated: 26 July 2026</p>
 

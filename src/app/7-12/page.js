@@ -1,5 +1,7 @@
 import { withSeo } from "@/lib/seo";
-import PageHero from "@/components/ui/PageHero";
+import Link from "next/link";
+import { DuoHero, heroMain, heroSide } from "@/components/hero/Hero";
+import { FileText } from "lucide-react";
 import SectionHeading from "@/components/ui/SectionHeading";
 import CtaBanner from "@/components/ui/CtaBanner";
 import FaqWithGuide from "@/components/faq/FaqWithGuide";
@@ -14,12 +16,8 @@ export const metadata = withSeo("/7-12", {
 export default function SevenTwelvePage() {
   return (
     <>
-      <PageHero
-        title="7/12 Extract Guide"
-        subtitle="Understanding the Saat Baara Utara — an essential land record document in Maharashtra."
-        compact
-      />
-      <section className="py-12 md:py-16">
+      <DuoHero crumb="7/12 extract" Icon={FileText} eyebrow="Maharashtra land record" before="7/12 Extract Guide." highlight="Read it with ease." lead="Understanding the Saat Baara Utara, the land record you should read before buying land in Maharashtra." photo="plots" photo2="sign" card={["Owner, area, survey no.", "All on one paper"]} action={<div className="flex flex-wrap gap-3"><a href="#start" className={heroMain}>Read the guide</a><Link href="/document-check" className={heroSide}>Check my 7/12</Link></div>} />
+      <section id="start" className="scroll-mt-16 py-12 md:py-16">
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
           <SectionHeading title="What is a 7/12 Extract?" />
           <p className="leading-relaxed text-body">

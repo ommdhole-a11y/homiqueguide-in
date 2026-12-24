@@ -1,6 +1,6 @@
 import nextDynamic from "next/dynamic";
 import { LocateFixed, Map, SlidersHorizontal } from "lucide-react";
-import ToolHero from "@/components/smart/ToolHero";
+import { DuoHero, heroCard, heroMain, heroSide } from "@/components/hero/Hero";
 import RelatedContent from "@/components/related/RelatedContent";
 import FaqWithGuide from "@/components/faq/FaqWithGuide";
 import { JsonLd, breadcrumbLd, pageMeta } from "@/lib/seo";
@@ -26,9 +26,9 @@ export default function PropertyMapPage() {
   return (
     <>
       <JsonLd data={breadcrumbLd([["Properties", "/properties"], ["Property map", "/property-map"]])} />
-      <ToolHero crumb="Property map" parents={[["Properties", "/properties"]]} Icon={Map} eyebrow="Live listings only" before="See every home" highlight="around you on the map" lead="Price pins, a distance slider and a matching list, so you can judge the area before you visit." action={<a href="#map" className="btn-shine inline-flex rounded-xl bg-white px-5 py-3 text-sm font-bold text-primary">Open the map</a>}>
-        <ul className="space-y-2">{POINTS.map(([Icon, t]) => <li key={t} className="flex items-center gap-3 rounded-xl bg-white/15 px-4 py-3 text-sm font-semibold text-white ring-1 ring-white/15"><Icon className="h-5 w-5 shrink-0" /> {t}</li>)}</ul>
-      </ToolHero>
+      <DuoHero crumb="Property map" parents={[["Properties", "/properties"]]} Icon={Map} eyebrow="Live listings only" before="See every home" highlight="around you on the map" lead="Price pins, a distance slider and a matching list, so you can judge the area before you visit." photo="green" photo2="map" card={["Tap a price pin", "The home opens at once"]} action={<a href="#map" className={heroMain}>Open the map</a>}>
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">{POINTS.map(([Icon, t]) => <li key={t} className={`flex items-center gap-3 text-sm font-semibold text-heading ${heroCard}`}><Icon className="h-5 w-5 shrink-0 text-primary" /> {t}</li>)}</ul>
+      </DuoHero>
       <section id="map" className="scroll-mt-20 bg-slate-50/70 py-8 sm:py-10"><PropertyMap /></section>
       <RelatedContent blog={["buying", "renting"]} />
       <FaqWithGuide faqs={FAQS} />

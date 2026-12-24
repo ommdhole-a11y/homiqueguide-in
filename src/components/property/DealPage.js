@@ -4,7 +4,7 @@ import { ArrowRight, BedDouble, Building2, Map, MapPin, Search, Sparkles } from 
 import ListingCard from "@/components/property/ListingCard";
 import RelatedContent from "@/components/related/RelatedContent";
 import FaqWithGuide from "@/components/faq/FaqWithGuide";
-import ToolHero from "@/components/smart/ToolHero";
+import { PhotoHero } from "@/components/hero/Hero";
 import { CityButton } from "@/components/city/CityProvider";
 import { createSiteApi } from "@/lib/api";
 import { smartGet } from "@/lib/smart";
@@ -13,10 +13,10 @@ import { inCity, nearFirst } from "@/lib/city";
 import { DEALS, DEAL_KEYS, dealHref } from "@/lib/deals";
 import { JsonLd, breadcrumbLd, itemListLd, pageMeta } from "@/lib/seo";
 import { shortInr } from "@/lib/utils";
-import { CITY_PHOTOS } from "@/data/cityPhotos";
 import { cities as GUIDES } from "@/data/cities";
 import { pageFaqs } from "@/data/pageFaqs";
 
+const HERO_PHOTO = { buy: "villa", rent: "loft", projects: "skyline", commercial: "office", plots: "plots" };
 const api = createSiteApi("India");
 const ALL = { noun: "Property for sale and rent", label: "All", lead: "Flats, houses, plots, shops and new projects, each checked by our team before it goes live.", blog: ["buying", "renting"], purpose: "all", match: () => true };
 
@@ -68,7 +68,6 @@ export default async function DealPage({ deal = "", path = [] }) {
   const name = nameOf(r);
   const where = city ? `in ${city.name}` : "in India";
   const h = name.lastIndexOf(" in ");
-  const photo = city && (CITY_PHOTOS[city.slug] ? city.slug : "");
   const sizes = ["plots", "commercial", ""].includes(deal) ? [] : [...new Set(deals.filter((p) => !city || inCity(p, city)).map((p) => p.bhk).filter((n) => n > 0))].sort((a, b) => a - b);
   const counts = Object.values(deals.reduce((m, p) => { if (p.citySlug) (m[p.citySlug] ||= { slug: p.citySlug, name: p.city, n: 0 }).n++; return m; }, {})).sort((a, b) => b.n - a.n);
   const guide = city && GUIDES.find((g) => g.slug === city.slug);
@@ -80,9 +79,10 @@ export default async function DealPage({ deal = "", path = [] }) {
   return (
     <>
       <JsonLd data={[breadcrumbLd(deal || city ? crumbs : crumbs.slice(0, 1)), itemListLd((city ? here : list).slice(0, 30).map((p) => [p.title, `/properties/${p.slug}`]))]} />
-      <ToolHero
+      <PhotoHero
         crumb={crumbs[crumbs.length - 1][0]} parents={crumbs.slice(0, -1)} Icon={Building2} eyebrow={`${here.length} live ${mine ? `near ${mine.name}` : "across India"}`}
-        before={name.slice(0, h)} highlight={name.slice(h + 1)} lead={D.lead}
+        before={name.slice(0, h)} highlight={name.slice(h + 1)} lead={D.lead} photo={HERO_PHOTO[deal] || "skyline"}
+        items={DEAL_KEYS.map((k) => [String(all.filter((p) => DEALS[k].match(p) && (!city || inCity(p, city))).length), DEALS[k].label, "", dealHref(k, city?.slug)])}
         action={(
           <div className="space-y-4">
             <form action="/search" method="get" role="search" className="flex max-w-2xl items-center gap-2 rounded-2xl bg-white p-2 shadow-2xl shadow-black/20">
@@ -100,15 +100,7 @@ export default async function DealPage({ deal = "", path = [] }) {
             </div>
           </div>
         )}
-      >
-        {photo ? (
-          <figure className="overflow-hidden rounded-2xl"><img src={`/cities/${photo}.webp`} alt={`${city.name}, ${city.state}`} width="800" height="500" className="aspect-[16/10] w-full object-cover" /></figure>
-        ) : (
-          <ul className="grid grid-cols-2 gap-2.5">
-            {DEAL_KEYS.map((k) => <li key={k}><Link href={dealHref(k, city?.slug)} className="flex h-full flex-col rounded-2xl bg-white/15 p-4 ring-1 ring-white/15 transition hover:bg-white/25"><span className="text-2xl font-extrabold text-white">{all.filter((p) => DEALS[k].match(p) && (!city || inCity(p, city))).length}</span><span className="text-sm font-semibold text-white/85">{DEALS[k].label}</span></Link></li>)}
-          </ul>
-        )}
-      </ToolHero>
+      />
 
       {/* Stays under the header while scrolling. */}
       <div className="sticky top-[60px] z-30 border-b border-slate-200 bg-white/95 backdrop-blur lg:top-[72px]">

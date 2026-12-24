@@ -1,5 +1,7 @@
 import { withSeo } from "@/lib/seo";
-import PageHero from "@/components/ui/PageHero";
+import Link from "next/link";
+import { DuoHero, heroMain, heroSide } from "@/components/hero/Hero";
+import { ShieldCheck } from "lucide-react";
 import SectionHeading from "@/components/ui/SectionHeading";
 import CtaBanner from "@/components/ui/CtaBanner";
 import FaqWithGuide from "@/components/faq/FaqWithGuide";
@@ -41,12 +43,8 @@ export default function SafetyGuidePage() {
 
   return (
     <>
-      <PageHero
-        title="Property Safety Guide"
-        subtitle="Protect yourself from fraud and make safe property decisions in India."
-        compact
-      />
-      <section className="py-12 md:py-16">
+      <DuoHero crumb="Safety guide" Icon={ShieldCheck} eyebrow="Read this before you pay anyone" before="Property Safety Guide." highlight="Stay away from fraud." lead="Protect yourself from fraud and make safe property decisions in India." photo="keys" photo2="sign" card={["Check first, pay later", "Papers, person, property"]} action={<div className="flex flex-wrap gap-3"><a href="#start" className={heroMain}>See the safety tips</a><Link href="/document-check" className={heroSide}>Check a paper</Link></div>} />
+      <section id="start" className="scroll-mt-16 py-12 md:py-16">
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
           <SectionHeading
             title="Essential Safety Tips"

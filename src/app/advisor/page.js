@@ -1,6 +1,7 @@
 import { withSeo } from "@/lib/seo";
 import Link from "next/link";
-import PageHero from "@/components/ui/PageHero";
+import { DuoHero, heroMain, heroSide } from "@/components/hero/Hero";
+import { Compass } from "lucide-react";
 import SectionHeading from "@/components/ui/SectionHeading";
 import FeatureGrid from "@/components/ui/FeatureGrid";
 import CtaBanner from "@/components/ui/CtaBanner";
@@ -17,12 +18,8 @@ export const metadata = withSeo("/advisor", {
 export default function AdvisorPage() {
   return (
     <>
-      <PageHero
-        title="Property Advisor"
-        subtitle="Step-by-step guides tailored for every stage of your real estate journey in India."
-        compact
-      />
-      <section className="py-12 md:py-16">
+      <DuoHero crumb="Property Advisor" Icon={Compass} eyebrow="Free step by step guides" before="Property Advisor." highlight="Know your next step." lead="Buying, selling, renting or investing in India: follow one clear guide, from the first visit to the final papers." photo="white" photo2="keys" card={["Four guides", "Buy, sell, rent, invest"]} action={<div className="flex flex-wrap gap-3"><a href="#start" className={heroMain}>Choose your guide</a><Link href="/calculators" className={heroSide}>Open calculators</Link></div>} />
+      <section id="start" className="scroll-mt-16 py-12 md:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeading
             title="Choose your path"
