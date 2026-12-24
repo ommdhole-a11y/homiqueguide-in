@@ -4,11 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { assetUrl } from "@/lib/api";
 import { usePathname } from "next/navigation";
-import { Menu, X, ChevronDown, LayoutDashboard, Heart, MessageSquareText, Building, Bell, UserRound, LogOut, LogIn, Plus, Mic } from "lucide-react";
-import { mainNav } from "@/data/navigation";
+import { Menu, X, ChevronDown, LayoutDashboard, Heart, MessageSquareText, Building, Bell, UserRound, LogOut, LogIn, Plus, Mic, Search } from "lucide-react";
+import { mainNav, quickNav } from "@/data/navigation";
 import Button from "@/components/ui/Button";
-import { CityButton } from "@/components/city/CityProvider";
-import { ServiceAccordion, ServicePanel } from "@/components/layout/ServiceMenu";
+import NavMenu, { NavIcon, navItem } from "@/components/layout/NavMenu";
+import { CityButton, useCity } from "@/components/city/CityProvider";
+import { ServiceAccordion, ServicePanel, linkHref } from "@/components/layout/ServiceMenu";
 import { siteFetch, DASHBOARD_URL, loginUrl } from "@/lib/account";
 
 const LISTING_ROLES = ["owner", "agent", "broker", "agency", "developer"];
@@ -53,8 +54,10 @@ function menuLinks(account) {
 export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [services, setServices] = useState(false);
-  const servicesRef = useRef(null);
+  const [nav, setNav] = useState(""); // open menu of the top bar: a mainNav key or "services"
+  const [scrolled, setScrolled] = useState(false);
+  const navRef = useRef(null);
+  const { city } = useCity();
   const [account, setAccount] = useState(undefined); // undefined = checking, null = signed out
   const menuRef = useRef(null);
   const pathname = usePathname();
@@ -68,14 +71,26 @@ export default function Header() {
   useEffect(() => {
     setMobileOpen(false);
     setMenuOpen(false);
-    setServices(false);
+    setNav("");
   }, [pathname]);
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 8);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
+  // The page behind the phone menu stays still.
+  useEffect(() => {
+    if (!mobileOpen) return undefined;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = ""; };
+  }, [mobileOpen]);
   useEffect(() => {
     const close = (e) => {
       if (menuRef.current && !menuRef.current.contains(e.target)) setMenuOpen(false);
-      if (servicesRef.current && !servicesRef.current.contains(e.target)) setServices(false);
+      if (navRef.current && !navRef.current.contains(e.target)) setNav("");
     };
-    const esc = (e) => e.key === "Escape" && (setMenuOpen(false), setServices(false));
+    const esc = (e) => e.key === "Escape" && (setMenuOpen(false), setNav(""), setMobileOpen(false));
     document.addEventListener("mousedown", close);
     document.addEventListener("keydown", esc);
     return () => {
@@ -96,8 +111,8 @@ export default function Header() {
   const postHref = "/post-property"; // PostPropertyLinks opens the form, login or sign-up
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-100 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+    <header className={`sticky top-0 z-50 border-b bg-white transition-shadow duration-300 ${scrolled ? "border-transparent shadow-[0_8px_30px_-12px_rgba(27,20,102,.25)]" : "border-slate-100"}`}>
+      <div className="mx-auto flex h-[60px] max-w-7xl items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6 lg:h-[72px] lg:px-8">
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
         <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="Homique India home">
           <img src="/logo.svg" alt="Homique" width="148" height="48" className="h-8 w-auto sm:h-11" />
@@ -106,29 +121,31 @@ export default function Header() {
         <CityButton />
         </div>
 
-        <nav className="hidden items-center gap-5 whitespace-nowrap xl:flex" aria-label="Main">
-          {mainNav.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`text-sm font-medium transition-colors hover:text-primary ${(item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href)) ? "text-primary" : "text-body"}`}
-            >
-              {item.label}
-            </Link>
-          ))}
-          <div className="relative" ref={servicesRef} onMouseLeave={() => setServices(false)}>
-            <button type="button" aria-expanded={services} aria-haspopup="true" onMouseEnter={() => setServices(true)} onClick={() => setServices(true)} className={`inline-flex items-center gap-1 text-sm font-medium transition-colors hover:text-primary ${services ? "text-primary" : "text-body"}`}>
-              Services <ChevronDown className={`h-4 w-4 transition ${services ? "rotate-180" : ""}`} />
-            </button>
-            {services && <div className="fixed inset-x-0 top-[60px] z-50 mx-auto w-fit pt-3 lg:top-[56px]"><ServicePanel /></div>}
-          </div>
+        <nav ref={navRef} className="hidden whitespace-nowrap xl:block" aria-label="Main" onBlur={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setNav(""); }}>
+          <ul className="flex items-center gap-0.5">
+            {mainNav.map((item) => {
+              const active = item.match ? item.match.test(pathname || "") : pathname?.startsWith(item.href);
+              return item.menu ? (
+                <NavMenu key={item.key} item={item} active={active} open={nav === item.key} setOpen={setNav} />
+              ) : (
+                <li key={item.href}><Link href={item.href} aria-current={active ? "page" : undefined} className={navItem(active)}>{item.label}</Link></li>
+              );
+            })}
+            <li onMouseEnter={() => setNav("services")} onMouseLeave={() => setNav("")}>
+              <button type="button" aria-expanded={nav === "services"} onClick={() => setNav("services")} className={navItem(nav === "services")}>
+                Services <ChevronDown aria-hidden="true" className={`h-4 w-4 opacity-60 transition ${nav === "services" ? "rotate-180" : ""}`} />
+              </button>
+              {nav === "services" && <div className="absolute inset-x-0 top-[56px] z-50 mx-auto w-fit pt-4"><ServicePanel /></div>}
+            </li>
+          </ul>
         </nav>
 
-        <div className="flex shrink-0 items-center gap-2 whitespace-nowrap lg:gap-3">
-          <Button href={postHref} variant="outline" size="sm" className="hidden sm:inline-flex">
+        <div className="flex shrink-0 items-center gap-1 whitespace-nowrap sm:gap-2">
+          <Link href="/search" aria-label="Search homes" title="Search homes" className="hidden h-10 w-9 items-center justify-center rounded-full text-heading transition hover:bg-slate-100 hover:text-primary sm:inline-flex"><Search className="h-5 w-5" /></Link>
+          <Link href={postHref} className="btn-shine relative hidden h-10 items-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-primary to-secondary pl-4 pr-2 text-sm font-bold text-white shadow-md shadow-primary/25 transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/30 sm:inline-flex">
             Post Property
-            <span className="rounded bg-emerald-500 px-1.5 py-0.5 text-[10px] font-bold uppercase leading-none text-white">Free</span>
-          </Button>
+            <span className="rounded-full bg-white px-2 py-1 text-[11px] font-extrabold leading-none text-emerald-700">FREE</span>
+          </Link>
 
           {account === undefined ? (
             <span className="h-9 w-9 animate-pulse rounded-full bg-slate-100 lg:w-24" aria-hidden="true" />
@@ -137,13 +154,13 @@ export default function Header() {
               <button
                 type="button"
                 onClick={() => setMenuOpen((o) => !o)}
-                className="flex items-center gap-2 rounded-full border border-slate-200 py-1 pl-1 pr-2 transition hover:border-primary/40 hover:bg-primary-light/40"
+                className="flex h-10 items-center gap-2 rounded-full border border-slate-200 pl-1 pr-2.5 transition hover:border-primary/40 hover:bg-primary-light/40"
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
-                aria-label="Account menu"
+                aria-label={`Account menu for ${account.name}`}
               >
                 <Avatar account={account} size="h-8 w-8" />
-                <span className="hidden max-w-[110px] truncate text-sm font-semibold text-heading sm:block">{account.name.split(/\s+/)[0]}</span>
+                <span className="hidden max-w-[110px] truncate text-sm font-semibold text-heading sm:block xl:hidden">{account.name.split(/\s+/)[0]}</span>
                 <ChevronDown className={`h-4 w-4 text-muted transition ${menuOpen ? "rotate-180" : ""}`} />
               </button>
               {menuOpen && (
@@ -170,15 +187,15 @@ export default function Header() {
             <button
               type="button"
               onClick={login}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-sm font-semibold text-white shadow-sm shadow-primary/20 transition hover:bg-primary-hover lg:px-4"
+              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-primary/30 px-3.5 text-sm sm:px-4 font-bold text-primary transition hover:border-primary hover:bg-primary-light"
             >
-              <LogIn className="hidden h-4 w-4 sm:block" /> Login
+              Login
             </button>
           )}
 
           <button
             type="button"
-            className="rounded-lg p-2 text-body xl:hidden"
+            className="-mr-2 flex h-10 w-10 items-center justify-center rounded-full text-heading transition hover:bg-slate-100 xl:hidden"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
@@ -189,7 +206,7 @@ export default function Header() {
       </div>
 
       {mobileOpen && (
-        <div className="max-h-[calc(100vh-64px)] overflow-y-auto border-t border-slate-100 bg-white px-4 py-4 xl:hidden">
+        <div className="absolute inset-x-0 top-full h-[calc(100dvh-60px)] overflow-y-auto border-t border-slate-100 bg-white px-4 pb-10 pt-4 sm:px-6 lg:h-[calc(100dvh-72px)] xl:hidden">
           {account && (
             <a href={DASHBOARD_URL} className="mb-3 flex items-center gap-3 rounded-2xl bg-primary-light/60 p-3">
               <Avatar account={account} size="h-10 w-10" />
@@ -199,18 +216,20 @@ export default function Header() {
               </div>
             </a>
           )}
-          <nav className="flex flex-col gap-1" aria-label="Main">
-            {mainNav.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="rounded-lg px-3 py-2.5 text-sm font-medium text-body hover:bg-primary-light hover:text-primary"
-              >
-                {item.label}
-              </Link>
-            ))}
+          <nav aria-label="Main">
+            <ul className="grid grid-cols-3 gap-2.5">
+              {quickNav.map((q) => (
+                <li key={q.label}><Link href={linkHref(q, city)} onClick={() => setMobileOpen(false)} className="flex flex-col items-center gap-2 rounded-2xl bg-slate-50 px-2 py-3.5 text-center text-[13px] font-bold text-heading ring-1 ring-slate-100 active:bg-primary-light"><span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-primary shadow-sm"><NavIcon name={q.icon} className="h-5 w-5" /></span>{q.label}</Link></li>
+              ))}
+            </ul>
+            <ul className="mt-3 divide-y divide-slate-100 rounded-2xl border border-slate-100">
+              {[{ label: "Calculators", href: "/calculators" }, ...mainNav.filter((i) => i.href), { label: "Contact us", href: "/contact-us" }].map((i) => (
+                <li key={i.href}><Link href={i.href} onClick={() => setMobileOpen(false)} className={`flex items-center justify-between px-4 py-3 text-[15px] font-semibold ${pathname?.startsWith(i.href) ? "text-primary" : "text-heading"}`}>{i.long || i.label}<ChevronDown aria-hidden="true" className="h-4 w-4 -rotate-90 text-muted" /></Link></li>
+              ))}
+            </ul>
           </nav>
-          <div className="mt-3"><ServiceAccordion /></div>
+          <p className="mb-2 mt-5 text-sm font-extrabold text-heading">More services</p>
+          <div><ServiceAccordion /></div>
           {account && (
             <div className="mt-3 grid grid-cols-2 gap-2 border-t border-slate-100 pt-3">
               {menuLinks(account).slice(1).map(({ href, label, Icon }) => (

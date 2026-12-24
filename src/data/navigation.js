@@ -1,11 +1,44 @@
 import { dealHref } from "@/lib/deals";
 
+// The top bar. `menu` items open a small panel; `match` lights the item up.
+// `deal` links open in the visitor's own city. Icons are in layout/NavMenu.js.
 export const mainNav = [
-  { label: "Home", href: "/" },
-  { label: "Properties", href: "/properties" },
-  { label: "For Dealers / Builders", href: "/for-dealers-builders" },
+  { key: "buy", label: "Buy", match: /^\/(property-for-sale|new-projects|plots-for-sale|commercial-property|properties|property-map)/, menu: [
+    { label: "Homes for sale", text: "Flats, houses and villas", deal: "buy", icon: "home" },
+    { label: "New projects", text: "Direct from builders", deal: "projects", icon: "project" },
+    { label: "Plots and land", text: "For a home, farm or business", deal: "plots", icon: "plot" },
+    { label: "Commercial property", text: "Shops, offices and godowns", deal: "commercial", icon: "shop" },
+    { label: "All properties", text: "See every live listing", href: "/properties", icon: "all" },
+    { label: "Search on map", text: "Find homes near a place", href: "/property-map", icon: "map" },
+  ] },
+  { key: "rent", label: "Rent", match: /^\/property-for-rent/, menu: [
+    { label: "Homes for rent", text: "Flats, houses and rooms", deal: "rent", icon: "key" },
+    { label: "Move-in cost", text: "Deposit, rent and brokerage", href: "/calculators/rent-cost", icon: "budget" },
+    { label: "Know the area", text: "Locality reports", href: "/localities", icon: "area" },
+    { label: "Rent or buy?", text: "Compare with your numbers", href: "/calculators/rent-vs-buy", icon: "scale" },
+    { label: "Safety guide", text: "Avoid rent fraud", href: "/safety-guide", icon: "safe" },
+    { label: "Renting advice", text: "Agreement and deposit help", href: "/advisor/renting", icon: "talk" },
+  ] },
+  { key: "tools", label: "Calculators", match: /^\/calculators/, menu: [
+    { label: "Home loan EMI", text: "Monthly payment and interest", href: "/calculators/home-loan-emi", icon: "emi" },
+    { label: "Home budget", text: "What price can you afford?", href: "/calculators/home-buying-budget", icon: "budget" },
+    { label: "Loan eligibility", text: "Loan amount by salary", href: "/calculators/loan-eligibility", icon: "loan" },
+    { label: "Stamp duty", text: "Charges in every state", href: "/calculators/stamp-duty", icon: "duty" },
+    { label: "Area converter", text: "Sq.ft, guntha, bigha, acre", href: "/calculators/area-converter", icon: "ruler" },
+    { label: "All calculators", text: "See all 11 free tools", href: "/calculators", icon: "tools" },
+  ] },
   { label: "Advisor", href: "/advisor" },
-  { label: "Contact us", href: "/contact-us" },
+  { label: "For Builders", long: "For Dealers / Builders", href: "/for-dealers-builders" },
+];
+
+// Big buttons at the top of the phone menu.
+export const quickNav = [
+  { label: "Buy", deal: "buy", icon: "home" },
+  { label: "Rent", deal: "rent", icon: "key" },
+  { label: "New projects", deal: "projects", icon: "project" },
+  { label: "Plots", deal: "plots", icon: "plot" },
+  { label: "Commercial", deal: "commercial", icon: "shop" },
+  { label: "Map", href: "/property-map", icon: "map" },
 ];
 
 // The "Services" menu. `deal` links open in the visitor's own city.

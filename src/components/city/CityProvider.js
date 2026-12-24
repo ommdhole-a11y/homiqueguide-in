@@ -56,7 +56,7 @@ export default function CityProvider({ children }) {
 export function CityButton({ className = "", dark = false }) {
   const { city, openPicker } = useCity();
   return (
-    <button type="button" onClick={openPicker} aria-label={`City: ${city?.name || "All India"}. Change city`} className={`inline-flex min-w-0 items-center gap-1 rounded-full px-2.5 py-1.5 text-sm font-semibold transition ${dark ? "bg-white/15 text-white ring-1 ring-white/25 hover:bg-white/25" : "bg-slate-100 text-heading hover:bg-primary-light hover:text-primary"} ${className}`}>
+    <button type="button" onClick={openPicker} aria-label={`City: ${city?.name || "All India"}. Change city`} className={`inline-flex h-9 min-w-0 items-center gap-1 rounded-full px-2.5 text-sm font-semibold transition ${dark ? "bg-white/15 text-white ring-1 ring-white/25 hover:bg-white/25" : "bg-slate-100 text-heading hover:bg-primary-light hover:text-primary"} ${className}`}>
       <MapPin className="h-4 w-4 shrink-0 text-primary" /> <span className="max-w-[92px] truncate sm:max-w-[120px]">{city?.name || "All India"}</span>
       <svg viewBox="0 0 12 12" className="h-3 w-3 shrink-0" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
     </button>
