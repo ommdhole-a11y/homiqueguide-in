@@ -81,7 +81,7 @@ export const pageFaqs = {
   sevenTwelve: [
     { q: "What is a 7/12 extract?", a: "The 7/12 extract (Saat Baara Utara) is a land record in Maharashtra. It shows who owns and cultivates a piece of land, along with details such as area and any loans or liens recorded against it." },
     { q: "Why is the 7/12 extract important when buying land?", a: "It helps verify ownership, shows government liens, encumbrances or pending disputes, and is needed for registration and home loan processing." },
-    { q: "How can I get a 7/12 extract online?", a: "Visit the Maharashtra Bhulekh portal or your local Tehsildar office, enter the survey number, village and taluka, pay the small fee (usually ₹15 to ₹30 online) and download the extract." },
+    { q: "How can I get a 7/12 extract online?", a: "Choose the district, taluka and village, enter the survey number, and view it free on bhulekh.mahabhumi.gov.in. For a digitally signed copy you can use officially, pay ₹15 on digitalsatbara.mahabhumi.gov.in." },
     { q: "Is the 7/12 extract enough to prove ownership?", a: "No. It is a record of rights, not a title deed. Check it together with the title documents and get a property lawyer to verify them." },
     { q: "Is there a 7/12 extract outside Maharashtra?", a: "The 7/12 extract is specific to Maharashtra. Other states keep their own land records under different names, on their own state portals." },
   ],
@@ -135,14 +135,6 @@ export function cityFaqs(city) {
     { q: `Why consider buying property in ${city.name}?`, a: `${city.description} Key points: ${city.highlights.join("; ")}.` },
     { q: `How do I check a project in ${city.name} before buying?`, a: `Check the project's RERA number on the official ${city.state} RERA portal, verify the title documents with a lawyer and visit the site before paying any booking amount.` },
     { q: `How can I find property for sale or rent in ${city.name}?`, a: `Use the Homes for sale and Homes for rent buttons on this page, or choose ${city.name} with the city button at the top. Then contact the lister from the listing page.` },
-  ];
-}
-
-export function advisorFaqs(advisor) {
-  return [
-    { q: `What are the steps in the ${advisor.title}?`, a: `${advisor.steps.map((s, i) => `${i + 1}. ${s.title}`).join(", ")}.` },
-    ...advisor.steps.map((s) => ({ q: `${s.title}: what should I do?`, a: s.text })),
-    { q: "Is this legal or financial advice?", a: "No. This guide is general information. For a specific deal, speak to a property lawyer, a bank or a registered adviser." },
   ];
 }
 

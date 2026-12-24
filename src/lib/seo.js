@@ -100,6 +100,23 @@ export function itemListLd(items) {
   };
 }
 
+// Guide pages (advisor, safety, 7/12) with their official sources.
+export function guideLd({ path, title, description, updated, place, sources = [] }) {
+  return {
+    "@type": "Article",
+    "@id": `${absUrl(path)}#guide`,
+    headline: title,
+    description,
+    dateModified: updated,
+    mainEntityOfPage: absUrl(path),
+    author: { "@id": `${SITE_URL}/#organization` },
+    publisher: { "@id": `${SITE_URL}/#organization` },
+    inLanguage: "en-IN",
+    ...(place ? { about: { "@type": "City", name: place } } : {}),
+    ...(sources.length ? { citation: sources.map(([name, url]) => ({ "@type": "CreativeWork", name, url })) } : {}),
+  };
+}
+
 // <JsonLd data={...} /> renders one script tag with a @graph of all objects.
 export function JsonLd({ data }) {
   const graph = (Array.isArray(data) ? data : [data]).filter(Boolean);

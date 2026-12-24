@@ -10,9 +10,9 @@ import FaqWithGuide from "@/components/faq/FaqWithGuide";
 import { pageFaqs } from "@/data/pageFaqs";
 
 export const metadata = withSeo("/advisor", {
-  title: "Property Advisor",
+  title: "Property Advice: Buy, Sell, Rent or Invest in India",
   description:
-    "Expert guidance for buying, selling, renting, and investing in Indian real estate.",
+    "Free step-by-step guides to buying, selling, renting and investing in property in India, with loan limits, RERA rights, TDS and capital gains tax explained.",
 });
 
 export default function AdvisorPage() {

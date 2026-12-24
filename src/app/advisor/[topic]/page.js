@@ -1,12 +1,12 @@
-import { JsonLd, breadcrumbLd, pageMeta } from "@/lib/seo";
+import { JsonLd, breadcrumbLd, guideLd, pageMeta } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { DuoHero, heroMain, heroSide } from "@/components/hero/Hero";
 import { Compass } from "lucide-react";
 import CtaBanner from "@/components/ui/CtaBanner";
-import { advisorTopics, getAdvisorBySlug } from "@/data/advisors";
+import { GuideBody } from "@/components/guide/Guide";
+import { ADVISOR_UPDATED, ADVISOR_UPDATED_LABEL, advisorTopics, getAdvisorBySlug } from "@/data/advisors";
 import FaqWithGuide from "@/components/faq/FaqWithGuide";
-import { advisorFaqs } from "@/data/pageFaqs";
 
 // Hero photos and words for each guide.
 const HERO = {
@@ -32,31 +32,10 @@ export default function AdvisorTopicPage({ params }) {
 
   return (
     <>
-      <JsonLd data={breadcrumbLd([["Advisor", "/advisor"], [advisor.title||advisor.name||advisor.metaTitle, `/advisor/${params.topic}`]])} />
-      <DuoHero crumb={advisor.title} parents={[["Advisor", "/advisor"]]} Icon={Compass} eyebrow={`${advisor.steps.length} simple steps`} before={`${advisor.title}:`} highlight={HERO[advisor.slug].line} lead={advisor.description} photo={HERO[advisor.slug].photo} photo2={HERO[advisor.slug].photo2} card={HERO[advisor.slug].card} action={<div className="flex flex-wrap gap-3"><a href="#start" className={heroMain}>See the steps</a><Link href={HERO[advisor.slug].link[1]} className={heroSide}>{HERO[advisor.slug].link[0]}</Link></div>} />
-      <section id="start" className="scroll-mt-16 py-12 md:py-16">
-        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-          <div className="space-y-8">
-            {advisor.steps.map((step, index) => (
-              <div key={step.title} className="flex gap-5">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-white">
-                  {index + 1}
-                </div>
-                <div>
-                  <h2 className="text-lg font-semibold text-heading">{step.title}</h2>
-                  <p className="mt-2 leading-relaxed text-body">{step.text}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="mt-10">
-            <Link href="/advisor" className="text-sm font-medium text-primary hover:text-primary-hover">
-              ← All Advisor Guides
-            </Link>
-          </div>
-        </div>
-      </section>
-      <FaqWithGuide faqs={advisorFaqs(advisor)} />
+      <JsonLd data={[breadcrumbLd([["Advisor", "/advisor"], [advisor.title, `/advisor/${advisor.slug}`]]), guideLd({ path: `/advisor/${advisor.slug}`, title: advisor.metaTitle, description: advisor.metaDescription, updated: ADVISOR_UPDATED, sources: advisor.sources })]} />
+      <DuoHero crumb={advisor.title} parents={[["Advisor", "/advisor"]]} Icon={Compass} eyebrow="Free guide, no sign-up" before={`${advisor.title}:`} highlight={HERO[advisor.slug].line} lead={advisor.lead} photo={HERO[advisor.slug].photo} photo2={HERO[advisor.slug].photo2} card={HERO[advisor.slug].card} action={<div className="flex flex-wrap gap-3"><a href="#start" className={heroMain}>Start reading</a><Link href={HERO[advisor.slug].link[1]} className={heroSide}>{HERO[advisor.slug].link[0]}</Link></div>} />
+      <GuideBody sections={advisor.sections} sources={advisor.sources} related={advisor.related} updated={ADVISOR_UPDATED_LABEL} />
+      <FaqWithGuide faqs={advisor.faqs} />
       <CtaBanner />
     </>
   );

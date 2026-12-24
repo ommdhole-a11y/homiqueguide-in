@@ -1,6 +1,8 @@
 // Google Analytics 4 (homiqueguide.com property) and Search Console verification.
 // Override with NEXT_PUBLIC_GA_ID / NEXT_PUBLIC_GSC_VERIFICATION if they ever change.
 export const GA_ID = process.env.NEXT_PUBLIC_GA_ID || "G-XDZYTP4C5H";
+// Google AdSense account. The meta tag proves we own the site; no ads load from it.
+export const ADSENSE_ACCOUNT = "ca-pub-4741687646980546";
 export const GSC_VERIFICATION =
   process.env.NEXT_PUBLIC_GSC_VERIFICATION || "8tiQ9TxjBSKtNUYWb-EAxy2lto9VBB6Y_4oEM3pzhwQ";
 

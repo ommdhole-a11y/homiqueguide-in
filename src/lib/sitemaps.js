@@ -8,7 +8,7 @@ import { getPosts } from "@/lib/blog";
 import { getNewsList } from "@/lib/news";
 import { cities } from "@/data/cities";
 import { calculators } from "@/data/calculators";
-import { advisorTopics } from "@/data/advisors";
+import { ADVISOR_UPDATED, advisorTopics } from "@/data/advisors";
 import { smartGet } from "@/lib/smart";
 import { DEALS, DEAL_KEYS, dealHref } from "@/lib/deals";
 
@@ -77,7 +77,7 @@ export const SECTIONS = {
   pages: async () => [
     ...STATIC.map(([path, changefreq, priority]) => ({ path, changefreq, priority })),
     ...calculators.map((c) => ({ path: `/calculators/${c.slug}`, changefreq: "monthly", priority: 0.6 })),
-    ...advisorTopics.map((a) => ({ path: `/advisor/${a.slug}`, changefreq: "monthly", priority: 0.5 })),
+    ...advisorTopics.map((a) => ({ path: `/advisor/${a.slug}`, lastmod: ADVISOR_UPDATED, changefreq: "monthly", priority: 0.5 })),
   ],
   posts: async () =>
     (await getPosts()).map((p) => ({ path: `/blog/${p.category}/${p.slug}`, lastmod: day(p.updatedAt || p.date), changefreq: "monthly", priority: 0.6 })),
