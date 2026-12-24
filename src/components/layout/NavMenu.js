@@ -14,7 +14,7 @@ const ICONS = {
 export const NavIcon = ({ name, className }) => { const I = ICONS[name] || Home; return <I className={className} aria-hidden="true" />; };
 
 export const navItem = (active) =>
-  `inline-flex h-10 items-center gap-0.5 rounded-full px-2.5 text-sm font-semibold transition-colors ${active ? "bg-primary-light text-primary" : "text-heading hover:bg-slate-100 hover:text-primary"}`;
+  `relative inline-flex h-10 items-center gap-1 px-2.5 text-[15px] font-semibold transition-colors after:absolute after:inset-x-2.5 after:bottom-0 after:h-[3px] after:origin-left after:rounded-full after:bg-gradient-to-r after:from-primary after:to-secondary after:transition-transform after:duration-300 xl:px-4 xl:after:inset-x-4 ${active ? "text-primary after:scale-x-100" : "text-heading after:scale-x-0 hover:text-primary hover:after:scale-x-100"}`;
 
 // One menu of the top bar. The links stay in the page's HTML while closed.
 export default function NavMenu({ item, active, open, setOpen }) {

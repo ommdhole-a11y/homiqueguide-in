@@ -5,7 +5,7 @@ import Link from "next/link";
 import { assetUrl } from "@/lib/api";
 import { usePathname } from "next/navigation";
 import { Menu, X, ChevronDown, LayoutDashboard, Heart, MessageSquareText, Building, Bell, UserRound, LogOut, LogIn, Plus, Mic, Search } from "lucide-react";
-import { mainNav, quickNav } from "@/data/navigation";
+import { mainNav, phoneNav, quickNav } from "@/data/navigation";
 import Button from "@/components/ui/Button";
 import NavMenu, { NavIcon, navItem } from "@/components/layout/NavMenu";
 import { CityButton, useCity } from "@/components/city/CityProvider";
@@ -113,15 +113,14 @@ export default function Header() {
   return (
     <header className={`sticky top-0 z-50 border-b bg-white transition-shadow duration-300 ${scrolled ? "border-transparent shadow-[0_8px_30px_-12px_rgba(27,20,102,.25)]" : "border-slate-100"}`}>
       <div className="mx-auto flex h-[60px] max-w-7xl items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6 lg:h-[72px] lg:px-8">
-        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-        <Link href="/" className="flex shrink-0 items-center gap-1.5 sm:gap-2" aria-label="HomiqueGuide India home">
-          <img src="/logo-mark.svg" alt="" width="34" height="40" className="h-8 w-auto sm:h-10" />
-          <span className="bg-gradient-to-r from-brand-purple to-brand-indigo bg-clip-text text-[17px] font-extrabold tracking-tight text-transparent sm:text-[22px]">HomiqueGuide</span>
+        <div className="flex min-w-0 items-center gap-3 xl:flex-1 xl:gap-4">
+        <Link href="/" className="shrink-0" aria-label="HomiqueGuide India home">
+          <img src="/logo-mark.svg" alt="" width="34" height="40" className="h-10 w-auto lg:h-12" />
         </Link>
         <CityButton />
         </div>
 
-        <nav ref={navRef} className="hidden whitespace-nowrap xl:block" aria-label="Main" onBlur={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setNav(""); }}>
+        <nav ref={navRef} className="hidden whitespace-nowrap lg:block" aria-label="Main" onBlur={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setNav(""); }}>
           <ul className="flex items-center gap-0.5">
             {mainNav.map((item) => {
               const active = item.match ? item.match.test(pathname || "") : pathname?.startsWith(item.href);
@@ -140,15 +139,15 @@ export default function Header() {
           </ul>
         </nav>
 
-        <div className="flex shrink-0 items-center gap-1 whitespace-nowrap sm:gap-2">
-          <Link href="/search" aria-label="Search homes" title="Search homes" className="hidden h-10 w-9 items-center justify-center rounded-full text-heading transition hover:bg-slate-100 hover:text-primary sm:inline-flex"><Search className="h-5 w-5" /></Link>
-          <Link href={postHref} className="btn-shine relative hidden h-10 items-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-primary to-secondary pl-4 pr-2 text-sm font-bold text-white shadow-md shadow-primary/25 transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/30 sm:inline-flex">
+        <div className="flex shrink-0 items-center gap-1 whitespace-nowrap sm:gap-2 xl:flex-1 xl:justify-end">
+          <Link href="/search" aria-label="Search homes" title="Search homes" className="hidden h-10 w-9 items-center justify-center rounded-full text-heading transition hover:bg-slate-100 hover:text-primary sm:inline-flex lg:hidden xl:inline-flex"><Search className="h-5 w-5" /></Link>
+          <Link href={postHref} className="btn-shine relative hidden h-10 items-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-primary to-secondary pl-4 pr-2 lg:pr-4 xl:pr-2 text-sm font-bold text-white shadow-md shadow-primary/25 transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/30 sm:inline-flex">
             Post Property
-            <span className="rounded-full bg-white px-2 py-1 text-[11px] font-extrabold leading-none text-emerald-700">FREE</span>
+            <span className="rounded-full bg-white px-2 py-1 lg:hidden xl:inline text-[11px] font-extrabold leading-none text-emerald-700">FREE</span>
           </Link>
 
           {account === undefined ? (
-            <span className="h-9 w-9 animate-pulse rounded-full bg-slate-100 lg:w-24" aria-hidden="true" />
+            <span className="h-9 w-9 animate-pulse rounded-full bg-slate-100" aria-hidden="true" />
           ) : account ? (
             <div className="relative" ref={menuRef}>
               <button
@@ -160,7 +159,7 @@ export default function Header() {
                 aria-label={`Account menu for ${account.name}`}
               >
                 <Avatar account={account} size="h-8 w-8" />
-                <span className="hidden max-w-[110px] truncate text-sm font-semibold text-heading sm:block xl:hidden">{account.name.split(/\s+/)[0]}</span>
+                <span className="hidden max-w-[110px] truncate text-sm font-semibold text-heading sm:block lg:hidden">{account.name.split(/\s+/)[0]}</span>
                 <ChevronDown className={`h-4 w-4 text-muted transition ${menuOpen ? "rotate-180" : ""}`} />
               </button>
               {menuOpen && (
@@ -195,7 +194,7 @@ export default function Header() {
 
           <button
             type="button"
-            className="-mr-2 flex h-10 w-10 items-center justify-center rounded-full text-heading transition hover:bg-slate-100 xl:hidden"
+            className="-mr-2 flex h-10 w-10 items-center justify-center rounded-full text-heading transition hover:bg-slate-100 lg:hidden"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
@@ -206,7 +205,7 @@ export default function Header() {
       </div>
 
       {mobileOpen && (
-        <div className="absolute inset-x-0 top-full h-[calc(100dvh-60px)] overflow-y-auto border-t border-slate-100 bg-white px-4 pb-10 pt-4 sm:px-6 lg:h-[calc(100dvh-72px)] xl:hidden">
+        <div className="absolute inset-x-0 top-full h-[calc(100dvh-60px)] overflow-y-auto border-t border-slate-100 bg-white px-4 pb-10 pt-4 sm:px-6 lg:hidden">
           {account && (
             <a href={DASHBOARD_URL} className="mb-3 flex items-center gap-3 rounded-2xl bg-primary-light/60 p-3">
               <Avatar account={account} size="h-10 w-10" />
@@ -223,8 +222,8 @@ export default function Header() {
               ))}
             </ul>
             <ul className="mt-3 divide-y divide-slate-100 rounded-2xl border border-slate-100">
-              {[{ label: "Calculators", href: "/calculators" }, ...mainNav.filter((i) => i.href), { label: "My activity", href: "/activity" }, { label: "Contact us", href: "/contact-us" }].map((i) => (
-                <li key={i.href}><Link href={i.href} onClick={() => setMobileOpen(false)} className={`flex items-center justify-between px-4 py-3 text-[15px] font-semibold ${pathname?.startsWith(i.href) ? "text-primary" : "text-heading"}`}>{i.long || i.label}<ChevronDown aria-hidden="true" className="h-4 w-4 -rotate-90 text-muted" /></Link></li>
+              {phoneNav.map((i) => (
+                <li key={i.href}><Link href={i.href} onClick={() => setMobileOpen(false)} className={`flex items-center justify-between px-4 py-3 text-[15px] font-semibold ${(i.href === "/" ? pathname === "/" : pathname?.startsWith(i.href)) ? "text-primary" : "text-heading"}`}>{i.label}<ChevronDown aria-hidden="true" className="h-4 w-4 -rotate-90 text-muted" /></Link></li>
               ))}
             </ul>
           </nav>
