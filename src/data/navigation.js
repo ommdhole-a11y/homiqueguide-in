@@ -4,18 +4,19 @@ import { dealHref } from "@/lib/deals";
 export const mainNav = [
   { label: "Home", href: "/", match: /^\/$/ },
   { label: "Properties", href: "/properties", match: /^\/(property-for-sale|property-for-rent|new-projects|plots-for-sale|commercial-property|properties|property-map)/ },
+  { label: "For Developers / Builders", href: "/for-dealers-builders" },
+  { label: "Services", key: "services" }, // opens the ServicePanel
   { label: "Insights", href: "/news-insights" },
   { label: "Calculators", href: "/calculators" },
-  { label: "For Developers / Builders", href: "/for-dealers-builders" },
 ];
 
 // Links of the phone menu, under the big buttons.
 export const phoneNav = [
   { label: "Home", href: "/" },
   { label: "Properties", href: "/properties" },
+  { label: "For Developers / Builders", href: "/for-dealers-builders" },
   { label: "Insights", href: "/news-insights" },
   { label: "Calculators", href: "/calculators" },
-  { label: "For Developers / Builders", href: "/for-dealers-builders" },
   { label: "Property advisor", href: "/advisor" },
   { label: "My activity", href: "/activity" },
   { label: "Contact us", href: "/contact-us" },

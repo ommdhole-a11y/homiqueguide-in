@@ -123,17 +123,22 @@ export default function Header() {
         <nav ref={navRef} className="hidden whitespace-nowrap xl:block" aria-label="Main" onBlur={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setNav(""); }}>
           <ul className="flex items-center gap-0.5">
             {mainNav.map((item) => {
+              if (item.key === "services") {
+                const open = nav === "services";
+                return (
+                  <li key={item.key} onMouseEnter={() => setNav("services")} onMouseLeave={() => setNav("")}>
+                    <button type="button" aria-expanded={open} onClick={() => setNav("services")} className={navItem(open)}>
+                      {item.label} <ChevronDown aria-hidden="true" className={`h-4 w-4 opacity-60 transition ${open ? "rotate-180" : ""}`} />
+                    </button>
+                    {open && <div className="absolute inset-x-0 top-[56px] z-50 mx-auto w-fit pt-4"><ServicePanel /></div>}
+                  </li>
+                );
+              }
               const active = item.match ? item.match.test(pathname || "") : pathname?.startsWith(item.href);
               return (
                 <li key={item.href}><Link href={item.href} aria-current={active ? "page" : undefined} className={navItem(active)}>{item.label}</Link></li>
               );
             })}
-            <li onMouseEnter={() => setNav("services")} onMouseLeave={() => setNav("")}>
-              <button type="button" aria-expanded={nav === "services"} onClick={() => setNav("services")} className={navItem(nav === "services")}>
-                Services <ChevronDown aria-hidden="true" className={`h-4 w-4 opacity-60 transition ${nav === "services" ? "rotate-180" : ""}`} />
-              </button>
-              {nav === "services" && <div className="absolute inset-x-0 top-[56px] z-50 mx-auto w-fit pt-4"><ServicePanel /></div>}
-            </li>
           </ul>
         </nav>
 
