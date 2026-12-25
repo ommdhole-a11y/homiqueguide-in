@@ -72,7 +72,7 @@ export const NEWS_CATEGORIES = [
 export const newsCategory = (slug) => NEWS_CATEGORIES.find((c) => c.slug === slug) || NEWS_CATEGORIES[0];
 
 async function load(path) {
-  const res = await fetch(`${API_BASE}/public/${NEWS.region}${path}`, { next: { revalidate: 60 } });
+  const res = await fetch(`${API_BASE}/public/${NEWS.region}${path}`, { signal: AbortSignal.timeout(8000), next: { revalidate: 60 } });
   if (!res.ok) throw new Error(`News API ${res.status}`);
   return (await res.json()).data;
 }

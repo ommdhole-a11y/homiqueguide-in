@@ -11,6 +11,7 @@ export async function siteFetch(path, { method = "GET", body } = {}) {
   try {
     res = await fetch(`${API_BASE}${path}`, {
       method,
+      signal: AbortSignal.timeout(20_000),
       credentials: "include",
       headers: { "Content-Type": "application/json", "X-HQ-Client": "1" },
       body: body ? JSON.stringify(body) : undefined,

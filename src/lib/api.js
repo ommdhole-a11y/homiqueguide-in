@@ -1,9 +1,13 @@
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
 
+// A page never hangs on a slow API: reads give up after 8 seconds.
+export const READ_MS = 8000;
+
 async function request(path, options = {}) {
   const { next, cache, ...rest } = options;
   const init = {
+    signal: AbortSignal.timeout(rest.method === "POST" ? 20_000 : READ_MS),
     ...rest,
     headers: {
       "Content-Type": "application/json",
