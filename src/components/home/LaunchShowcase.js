@@ -199,9 +199,9 @@ export default function LaunchShowcase({ slides = [], properties = [] }) {
                 <Building2 className="h-8 w-8" />
               </div>
               <p className="text-2xl font-extrabold leading-snug tracking-tight text-heading">
-                <span className="text-brand-purple">Featured</span> homes and projects
+                <span className="text-brand-purple">Handpicked</span> homes and projects
               </p>
-              <p className="mt-2 text-sm text-muted">Promoted by their owners, agents and builders.</p>
+              <p className="mt-2 text-sm text-muted">Verified listings and new launches chosen by our team.</p>
               <Link
                 href="/properties"
                 className="group mt-6 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-brand-purple to-brand-indigo px-5 py-3 text-sm font-semibold text-white shadow-md shadow-brand-purple/25 transition hover:shadow-brand-purple/45"

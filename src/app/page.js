@@ -1,7 +1,11 @@
 import { withSeo, REGION_HOMES } from "@/lib/seo";
 import Link from "next/link";
 import {
+  MapPinned,
   ShieldCheck,
+  BadgeCheck,
+  Users,
+  Building2,
   ArrowRight,
   FileSearch,
 } from "lucide-react";
@@ -11,9 +15,7 @@ import ExploreSection from "@/components/home/ExploreSection";
 import FaqWithGuide from "@/components/faq/FaqWithGuide";
 import VoiceListingBanner from "@/components/home/VoiceListingBanner";
 import TopCities from "@/components/home/TopCities";
-import HomeListings from "@/components/home/HomeListings";
-import HowWeCheck from "@/components/home/HowWeCheck";
-import { looksRight } from "@/lib/listingSense";
+import NearListings from "@/components/property/NearListings";
 import { visitorCity } from "@/lib/cityServer";
 import { nearFirst } from "@/lib/city";
 import { photoCities } from "@/lib/cityList";
@@ -31,9 +33,16 @@ export const metadata = withSeo("/", {
   absoluteTitle: true,
   title: "HomiqueGuide India | Buy, Rent & Sell Property in India",
   description:
-    "Search homes, new launches, commercial spaces and plots across India, reviewed before they go live. Free property listing, city guides, EMI calculators and expert advice.",
+    "Search verified homes, new launches, commercial spaces and plots across India. Free property listing, city guides, EMI calculators and expert advice.",
   languages: REGION_HOMES,
 });
+
+const TRUST = [
+  { icon: BadgeCheck, value: "100%", label: "Listings checked by our team" },
+  { icon: MapPinned, value: "3,700+", label: "Indian towns you can search" },
+  { icon: Users, value: "0", label: "Spam calls — we never sell your number" },
+  { icon: ShieldCheck, value: "RERA", label: "Guidance on every project" },
+];
 
 const FALLBACK_FAQS = [
   { question: "Is listing my property on HomiqueGuide really free?", answer: "Yes. Posting a property for sale or rent is free. You only share your contact with buyers or tenants you choose to talk to." },
@@ -44,11 +53,11 @@ const FALLBACK_FAQS = [
 
 function Section({ title, sub, action, children, className = "" }) {
   return (
-    <section className={`py-10 md:py-16 ${className}`}>
+    <section className={`py-14 md:py-20 ${className}`}>
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-5 flex flex-col gap-1 sm:mb-8 sm:flex-row sm:gap-3 sm:items-end sm:justify-between">
+        <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h2>
+            <h2 className="font-display text-2xl font-semibold sm:text-3xl">{title}</h2>
             {sub && <p className="mt-1.5 text-sm text-muted sm:text-base">{sub}</p>}
           </div>
           {action}
@@ -60,7 +69,7 @@ function Section({ title, sub, action, children, className = "" }) {
 }
 
 const SeeAll = ({ href, children = "See all" }) => (
-  <Link href={href} className="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-primary hover:underline">
+  <Link href={href} className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">
     {children} <ArrowRight className="h-4 w-4" />
   </Link>
 );
@@ -84,16 +93,30 @@ export default async function HomePage() {
     <>
       <HeroSearch banners={banners} />
 
-      <HomeListings items={properties} />
+      <ExploreSection banners={banners} />
 
-      {/* Only slides from the admin panel or listings with featured placement */}
-      <LaunchShowcase slides={banners.showcase || []} properties={properties.filter((p) => p.featured && looksRight(p)).slice(0, 8)} />
+      {properties.length > 0 && <div className="px-4 py-14 sm:px-6 md:py-20 lg:px-8"><NearListings items={properties} limit={10} /></div>}
+
+      <LaunchShowcase slides={banners.showcase || []} properties={properties.slice(0, 8)} />
 
       <VoiceListingBanner />
 
-      <HowWeCheck />
-
-      <ExploreSection />
+      {/* Trust strip */}
+      <section className="bg-gradient-to-r from-primary to-secondary py-10 text-white">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 sm:px-6 lg:grid-cols-4 lg:px-8">
+          {TRUST.map(({ icon: Icon, value, label }) => (
+            <div key={label} className="flex items-center gap-3">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15">
+                <Icon className="h-5 w-5" />
+              </span>
+              <div>
+                <p className="text-xl font-bold leading-tight sm:text-2xl">{value}</p>
+                <p className="text-xs text-white/80 sm:text-sm">{label}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
 
       {/* Cities */}
       <Section title="Explore top cities" sub="City guides and live homes. The cities closest to you come first." action={<SeeAll href="/cities">All cities</SeeAll>}>
@@ -102,9 +125,9 @@ export default async function HomePage() {
 
       {/* Tools */}
       <Section className="bg-slate-50" title="Plan before you buy" sub="Free calculators and guides to make confident decisions." action={<SeeAll href="/calculators">All calculators</SeeAll>}>
-        <div className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-3 pt-1 no-scrollbar sm:mx-0 sm:grid sm:overflow-visible sm:px-0 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {calculators.slice(0, 4).map((calc) => { const Icon = CALC_ICON[calc.slug] || CALC_FALLBACK; return (
-            <Link key={calc.slug} href={`/calculators/${calc.slug}`} className="group w-[70%] shrink-0 snap-start rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-100 transition hover:shadow-md hover:ring-primary/20 sm:w-auto">
+            <Link key={calc.slug} href={`/calculators/${calc.slug}`} className="group rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-100 transition hover:shadow-md hover:ring-primary/20">
               <span className={`flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${calcTone(calc.slug).tone} text-white shadow-lg transition duration-300 group-hover:-rotate-6 group-hover:scale-110`}>
                 <Icon className="h-6 w-6" />
               </span>
@@ -133,9 +156,9 @@ export default async function HomePage() {
 
       {/* Blog */}
       <Section title="Latest guides & news" sub="Practical articles on buying, loans, RERA and market trends." action={<SeeAll href="/blog">Read the blog</SeeAll>}>
-        <div className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-3 pt-1 no-scrollbar sm:mx-0 sm:grid sm:overflow-visible sm:px-0 sm:gap-5 md:grid-cols-3">
+        <div className="grid gap-5 md:grid-cols-3">
           {blogPosts.slice(0, 3).map((post) => (
-            <Link key={post.slug} href={`/blog/${post.category}/${post.slug}`} className="group w-[80%] shrink-0 snap-start overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-100 transition hover:-translate-y-1 hover:shadow-lg sm:w-auto">
+            <Link key={post.slug} href={`/blog/${post.category}/${post.slug}`} className="group overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-100 transition hover:-translate-y-1 hover:shadow-lg">
               <div className="aspect-[16/9] overflow-hidden">
                 <PostCover post={post} />
               </div>
@@ -151,6 +174,29 @@ export default async function HomePage() {
 
       <FaqWithGuide intro="Quick answers about buying, renting and listing with HomiqueGuide." faqs={faqs.slice(0, 6).map((f) => ({ q: f.question, a: f.answer }))} />
 
+      {/* Post property CTA */}
+      <section className="py-14 md:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-heading via-brand-deep to-brand-purple px-6 py-10 text-white sm:px-12 sm:py-14">
+            <Building2 className="pointer-events-none absolute -right-10 -top-10 h-64 w-64 text-white/5" />
+            <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+              <div>
+                <span className="inline-flex rounded-full bg-emerald-400 px-2.5 py-1 text-xs font-bold text-emerald-950">FREE</span>
+                <h2 className="mt-3 font-display text-2xl font-semibold text-white sm:text-4xl">Are you a property owner?</h2>
+                <p className="mt-2 max-w-xl text-white/80">Sell or rent out faster. List your property free and get enquiries from verified buyers and tenants.</p>
+              </div>
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <Link href="/post-property" className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-semibold text-primary transition hover:bg-primary-light">
+                  Post property free <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link href="/contact-us" className="inline-flex items-center justify-center rounded-xl px-6 py-3.5 text-sm font-semibold ring-1 ring-white/40 transition hover:bg-white/10">
+                  Talk to an advisor
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </>
   );
 }
