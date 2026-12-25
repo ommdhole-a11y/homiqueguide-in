@@ -1,7 +1,5 @@
 import { withSeo } from "@/lib/seo";
-import Link from "next/link";
-import { DuoHero, heroMain, heroSide } from "@/components/hero/Hero";
-import { PenLine } from "lucide-react";
+import PageHero from "@/components/ui/PageHero";
 import SectionHeading from "@/components/ui/SectionHeading";
 import ContactForm from "@/components/forms/ContactForm";
 import FaqWithGuide from "@/components/faq/FaqWithGuide";
@@ -18,8 +16,12 @@ export const metadata = withSeo("/write-for-us", {
 export default function WriteForUsPage() {
   return (
     <>
-      <DuoHero crumb="Write for us" Icon={PenLine} eyebrow="For writers and property experts" before="Write for Us." highlight="Share what you know." lead="Share your real estate knowledge with Indian home buyers, tenants and investors." photo="desk" photo2="skyline" card={["Useful and original", "800 to 1500 words"]} action={<div className="flex flex-wrap gap-3"><a href="#start" className={heroMain}>See the guidelines</a><Link href="/blog" className={heroSide}>Read our blog</Link></div>} />
-      <section id="start" className="scroll-mt-16 py-12 md:py-16">
+      <PageHero
+        title="Write for Us"
+        subtitle="Share your real estate knowledge with thousands of Indian home buyers and investors."
+        compact
+      />
+      <section className="py-12 md:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-12 lg:grid-cols-2">
             <div>

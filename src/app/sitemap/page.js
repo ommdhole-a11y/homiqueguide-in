@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ListTree } from "lucide-react";
-import { DuoHero, heroSide } from "@/components/hero/Hero";
+import ToolHero from "@/components/smart/ToolHero";
 import RelatedContent from "@/components/related/RelatedContent";
 import FaqWithGuide from "@/components/faq/FaqWithGuide";
 import { JsonLd, breadcrumbLd, pageMeta } from "@/lib/seo";
@@ -24,9 +24,9 @@ export default async function SitemapPage() {
   return (
     <>
       <JsonLd data={breadcrumbLd([["Sitemap", "/sitemap"]])} />
-      <DuoHero crumb="Sitemap" Icon={ListTree} eyebrow={`${total} pages`} before="Everything on HomiqueGuide," highlight="one click away" lead="Pick a section to jump to it. The list updates by itself when something new goes live." photo="green" photo2="loft">
-        <ul className="flex flex-wrap gap-2">{groups.map((g) => <li key={g.title}><a href={`#${idOf(g.title)}`} className={`${heroSide} !px-4 !py-2 !text-sm`}>{g.title} ({g.links.length})</a></li>)}</ul>
-      </DuoHero>
+      <ToolHero crumb="Sitemap" Icon={ListTree} eyebrow={`${total} pages`} before="Everything on HomiqueGuide," highlight="one click away" lead="Pick a section to jump to it. The list updates by itself when something new goes live.">
+        <ul className="flex flex-wrap gap-2">{groups.map((g) => <li key={g.title}><a href={`#${idOf(g.title)}`} className="inline-flex rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold text-white ring-1 ring-white/15 hover:bg-white/25">{g.title} ({g.links.length})</a></li>)}</ul>
+      </ToolHero>
       <div className="bg-slate-50/70 py-12"><div className="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
         {groups.map((g) => (
           <section key={g.title} id={idOf(g.title)} className="scroll-mt-24 rounded-3xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8">

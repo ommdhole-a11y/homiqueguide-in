@@ -1,7 +1,5 @@
 import { JsonLd, breadcrumbLd, guideLd, withSeo } from "@/lib/seo";
-import Link from "next/link";
-import { DuoHero, heroMain, heroSide } from "@/components/hero/Hero";
-import { ShieldCheck } from "lucide-react";
+import PageHero from "@/components/ui/PageHero";
 import { GuideBody } from "@/components/guide/Guide";
 import CtaBanner from "@/components/ui/CtaBanner";
 import FaqWithGuide from "@/components/faq/FaqWithGuide";
@@ -178,7 +176,11 @@ export default function SafetyGuidePage() {
   return (
     <>
       <JsonLd data={[breadcrumbLd([["Safety guide", PATH]]), guideLd({ path: PATH, title: TITLE, description: DESCRIPTION, updated: "2026-12-24", sources })]} />
-      <DuoHero crumb="Safety guide" Icon={ShieldCheck} eyebrow="Read this before you pay anyone" before="Property Safety Guide." highlight="Stay away from fraud." lead="Protect yourself from fraud and make safe property decisions in India." photo="keys" photo2="sign" card={["Check first, pay later", "Papers, person, property"]} action={<div className="flex flex-wrap gap-3"><a href="#start" className={heroMain}>See the safety tips</a><Link href="/document-check" className={heroSide}>Check a paper</Link></div>} />
+      <PageHero
+        title="Property Safety Guide"
+        subtitle="Protect yourself from fraud and make safe property decisions in India."
+        compact
+      />
       <GuideBody sections={sections} sources={sources} related={related} updated="24 December 2026" />
       <FaqWithGuide faqs={pageFaqs.safety} />
       <CtaBanner

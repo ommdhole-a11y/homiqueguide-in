@@ -4,7 +4,7 @@ import { BRAND, JsonLd, breadcrumbLd, withSeo } from "@/lib/seo";
 import { smartGet } from "@/lib/smart";
 import { getPosts } from "@/lib/blog";
 import { calculators } from "@/data/calculators";
-import { ReelHero, heroCard, heroMain, heroSide, heroSrc } from "@/components/hero/Hero";
+import ToolHero from "@/components/smart/ToolHero";
 import RelatedContent from "@/components/related/RelatedContent";
 import FaqWithGuide from "@/components/faq/FaqWithGuide";
 import { pageFaqs } from "@/data/pageFaqs";
@@ -36,9 +36,9 @@ export default async function AboutPage() {
   return (
     <>
       <JsonLd data={[{ "@type": "AboutPage", name: "About HomiqueGuide", url: "https://homiqueguide.com/about-us", about: { "@id": "https://homiqueguide.com/#organization" } }, breadcrumbLd([["About Us", "/about-us"]])]} />
-      <ReelHero crumb="About us" Icon={MapPinned} eyebrow="HomiqueGuide India" before="Buying or renting a home" highlight="should feel clear, not scary." lead="We bring listings, prices, maps, calculators and plain guides together, so you can decide with facts and speak to the lister yourself." left={["villa", "skyline", "cream", "keys"].map(heroSrc)} right={["loft", "white", "night", "plots"].map(heroSrc)} action={<div className="flex flex-wrap gap-3"><Link href="/properties" className={heroMain}>See properties</Link><Link href="/contact-us" className={heroSide}>Contact us</Link></div>}>
-        <dl className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">{stats.map(([n, l]) => <div key={l} className={`flex flex-col-reverse justify-end ${heroCard} sm:p-5`}><dt className="text-sm text-body">{l}</dt><dd className="text-3xl font-extrabold text-heading">{n}</dd></div>)}</dl>
-      </ReelHero>
+      <ToolHero crumb="About us" Icon={MapPinned} eyebrow="HomiqueGuide India" before="Buying or renting a home" highlight="should feel clear, not scary." lead="We bring listings, prices, maps, calculators and plain guides together, so you can decide with facts and speak to the lister yourself." action={<div className="flex flex-wrap gap-3"><Link href="/properties" className="btn-shine inline-flex rounded-xl bg-white px-5 py-3 text-sm font-bold text-primary">See properties</Link><Link href="/contact-us" className="inline-flex rounded-xl bg-white/15 px-5 py-3 text-sm font-bold ring-1 ring-white/30 hover:bg-white/25">Contact us</Link></div>}>
+        <dl className="grid grid-cols-2 gap-3">{stats.map(([n, l]) => <div key={l} className="flex flex-col-reverse justify-end rounded-2xl bg-white/15 p-5 ring-1 ring-white/15"><dt className="text-sm text-white/80">{l}</dt><dd className="text-3xl font-extrabold text-white">{n}</dd></div>)}</dl>
+      </ToolHero>
 
       <section className="py-14 md:py-20"><div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mx-auto max-w-3xl text-center"><h2 className="text-2xl font-extrabold tracking-tight text-heading sm:text-3xl">Why we built it</h2><p className="mt-4 text-[17px] leading-8 text-body">A home is the biggest payment most families ever make, yet prices, papers and charges are often hard to understand. HomiqueGuide explains them in simple words, shows real listings, and lets owners, dealers and builders post without a fee.</p></div>

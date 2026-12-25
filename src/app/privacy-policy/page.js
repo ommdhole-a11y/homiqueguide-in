@@ -1,7 +1,6 @@
 import { withSeo } from "@/lib/seo";
 import Link from "next/link";
-import { DuoHero, heroMain, heroSide } from "@/components/hero/Hero";
-import { ShieldCheck } from "lucide-react";
+import PageHero from "@/components/ui/PageHero";
 import SectionHeading from "@/components/ui/SectionHeading";
 
 export const metadata = withSeo("/privacy-policy", {
@@ -93,8 +92,13 @@ const sections = [
 export default function PrivacyPolicyPage() {
   return (
     <>
-      <DuoHero crumb="Privacy policy" Icon={ShieldCheck} eyebrow="Legal" before="Privacy Policy." highlight="How we handle your data." lead="How HomiqueGuide India collects, uses, and protects your personal data." photo="sign" photo2="desk" action={<div className="flex flex-wrap gap-3"><a href="#start" className={heroMain}>Read the policy</a><Link href="/contact-us" className={heroSide}>Ask us a question</Link></div>} />
-      <section id="start" className="scroll-mt-16 py-12 md:py-16">
+      <PageHero
+        title="Privacy Policy"
+        subtitle="How HomiqueGuide India collects, uses, and protects your personal data."
+        eyebrow="Legal"
+        compact
+      />
+      <section className="py-12 md:py-16">
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
           <p className="mb-8 text-sm text-muted">Last updated: 22 December 2026</p>
 

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, MapPin, Map } from "lucide-react";
 import { JsonLd, breadcrumbLd, pageMeta } from "@/lib/seo";
 import { smartGet } from "@/lib/smart";
-import { DuoHero, heroCard, heroMain } from "@/components/hero/Hero";
+import ToolHero from "@/components/smart/ToolHero";
 import RelatedContent from "@/components/related/RelatedContent";
 import FaqWithGuide from "@/components/faq/FaqWithGuide";
 import { pageFaqs } from "@/data/pageFaqs";
@@ -18,9 +18,9 @@ export default async function LocalitiesPage() {
   return (
     <>
       <JsonLd data={breadcrumbLd([["Localities", "/localities"]])} />
-      <DuoHero crumb="Localities" Icon={Map} eyebrow="Numbers from live listings only" before="Know the area" highlight="before you move in." lead="See how many homes are live, what they cost per sq ft and what they rent for, area by area." photo="towns" photo2="map" card={["Real numbers", "Only from homes listed here"]} action={<a href="#areas" className={heroMain}>Choose an area</a>}>
-        {list.length > 0 && <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">{list.slice(0, 4).map((l) => <li key={l.citySlug + l.slug}><Link href={`/localities/${l.citySlug}/${l.slug}`} className={`flex h-full justify-between gap-3 text-sm text-body transition hover:text-primary hover:ring-primary/40 ${heroCard}`}><span>{l.locality}, {l.city}</span><strong className="shrink-0 text-heading">{l.listings} live</strong></Link></li>)}</ul>}
-      </DuoHero>
+      <ToolHero crumb="Localities" Icon={Map} eyebrow="Numbers from live listings only" before="Know the area" highlight="before you move in." lead="See how many homes are live, what they cost per sq ft and what they rent for, area by area." action={<a href="#areas" className="btn-shine inline-flex rounded-xl bg-white px-5 py-3 text-sm font-bold text-primary">Choose an area</a>}>
+        {list.length > 0 && <ul className="space-y-2">{list.slice(0, 4).map((l) => <li key={l.citySlug + l.slug}><Link href={`/localities/${l.citySlug}/${l.slug}`} className="flex justify-between gap-3 rounded-xl bg-white/15 px-4 py-3 text-sm text-white ring-1 ring-white/15 hover:bg-white/25"><span>{l.locality}, {l.city}</span><strong>{l.listings} live</strong></Link></li>)}</ul>}
+      </ToolHero>
       <section id="areas" className="scroll-mt-24 bg-slate-50/70 py-12"><div className="mx-auto max-w-6xl space-y-10 px-4 sm:px-6">
         {!byCity.length && <p className="rounded-3xl bg-white p-10 text-center text-body">Locality reports appear when listings go live. <Link href="/properties" className="font-bold text-primary">See properties</Link></p>}
         {byCity.map(([city, rows]) => (

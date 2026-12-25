@@ -4,7 +4,7 @@ import { MapPin } from "lucide-react";
 import { JsonLd, breadcrumbLd, itemListLd, pageMeta } from "@/lib/seo";
 import { smartGet } from "@/lib/smart";
 import { shortInr } from "@/lib/utils";
-import { DuoHero, heroCard, heroMain } from "@/components/hero/Hero";
+import ToolHero from "@/components/smart/ToolHero";
 import ListingCard from "@/components/property/ListingCard";
 import RelatedContent from "@/components/related/RelatedContent";
 import FaqWithGuide from "@/components/faq/FaqWithGuide";
@@ -38,9 +38,9 @@ export default async function LocalityReport({ params }) {
   return (
     <>
       <JsonLd data={[breadcrumbLd([["Localities", "/localities"], [place, home], ...(params.combo ? [[comboText(params.combo), pathOf(params)]] : [])]), itemListLd(d.properties.map((p) => [p.title, `/properties/${p.slug}`]))]} />
-      <DuoHero crumb={params.combo ? comboText(params.combo) : d.locality} parents={[["Localities", "/localities"], ...(params.combo ? [[d.locality, home]] : [])]} Icon={MapPin} eyebrow={d.city} before={params.combo ? comboText(params.combo) : "Living in"} highlight={params.combo ? `in ${d.locality}` : d.locality} lead={`${d.listings} live ${d.listings === 1 ? "home" : "homes"} in ${place}. Rates below come only from live listings, so they are asking prices.`} photo="towns" photo2="cream" action={<a href="#homes" className={heroMain}>See the homes</a>}>
-        <dl className="grid grid-cols-2 gap-3 lg:grid-cols-5">{stats.map(([k, v]) => <div key={k} className={heroCard}><dt className="text-xs text-muted">{k}</dt><dd className="mt-1 text-base font-extrabold text-heading">{v}</dd></div>)}</dl>
-      </DuoHero>
+      <ToolHero crumb={params.combo ? comboText(params.combo) : d.locality} parents={[["Localities", "/localities"], ...(params.combo ? [[d.locality, home]] : [])]} Icon={MapPin} eyebrow={d.city} before={params.combo ? comboText(params.combo) : "Living in"} highlight={params.combo ? `in ${d.locality}` : d.locality} lead={`${d.listings} live ${d.listings === 1 ? "home" : "homes"} in ${place}. Rates below come only from live listings, so they are asking prices.`} action={<a href="#homes" className="btn-shine inline-flex rounded-xl bg-white px-5 py-3 text-sm font-bold text-primary">See the homes</a>}>
+        <dl className="space-y-2">{stats.map(([k, v]) => <div key={k} className="flex justify-between gap-4 rounded-xl bg-white/15 px-4 py-3 text-sm ring-1 ring-white/15"><dt className="text-white/80">{k}</dt><dd className="font-bold text-white">{v}</dd></div>)}</dl>
+      </ToolHero>
       <section className="bg-slate-50/70 py-12"><div className="mx-auto max-w-6xl space-y-10 px-4 sm:px-6">
         {d.summary && <div className="rounded-3xl bg-white p-6 shadow-sm"><h2 className="text-xl font-extrabold text-heading">About {d.locality}</h2><p className="mt-3 text-sm leading-7 text-body">{d.summary}</p><p className="mt-2 text-xs text-muted">Written by AI from the numbers on this page.</p></div>}
         {d.combos.length > 0 && <nav aria-label="Homes by size" className="flex flex-wrap gap-2">{params.combo && <Link href={home} className="rounded-full bg-white px-4 py-2 text-sm font-semibold ring-1 ring-slate-200">All homes</Link>}{d.combos.map((c) => <Link key={c.slug} href={`${home}/${c.slug}`} aria-current={c.slug === params.combo ? "page" : undefined} className={`rounded-full px-4 py-2 text-sm font-semibold ring-1 ${c.slug === params.combo ? "bg-primary text-white ring-primary" : "bg-white ring-slate-200 hover:ring-primary/50"}`}>{c.label} ({c.listings})</Link>)}</nav>}

@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, Building2, Check, Home, KeyRound, LandPlot, Map, MapPin, Store } from "lucide-react";
 import { JsonLd, breadcrumbLd, pageMeta } from "@/lib/seo";
-import { DuoHero, heroMain, heroSide } from "@/components/hero/Hero";
+import ToolHero from "@/components/smart/ToolHero";
 import CityTile, { photoSlug } from "@/components/city/CityTile";
 import ListingCard from "@/components/property/ListingCard";
 import RelatedContent from "@/components/related/RelatedContent";
@@ -39,7 +39,9 @@ export default async function CityDetailPage({ params }) {
   return (
     <>
       <JsonLd data={breadcrumbLd([["Cities", "/cities"], [city.name, `/cities/${params.slug}`]])} />
-      <DuoHero crumb={city.name} parents={[["Cities", "/cities"]]} Icon={MapPin} eyebrow={city.state} before={city.name} highlight="property guide" lead={city.description} photo="skyline" photo2={photo ? "" : "loft"} main={photo ? { src: `/cities/${slug}.webp`, alt: `${photo.what}, ${city.name}` } : null} credit={photo ? <>{photo.what}. Photo: {photo.artist}, {photo.license}. <Link href="/sitemap#credits" className="underline">Credits</Link></> : null} action={<div className="flex flex-wrap gap-3"><Link href={dealHref("buy", slug)} className={heroMain}>Homes for sale</Link><Link href={dealHref("rent", slug)} className={heroSide}>Homes for rent</Link></div>} />
+      <ToolHero crumb={city.name} parents={[["Cities", "/cities"]]} Icon={MapPin} eyebrow={city.state} before={city.name} highlight="property guide" lead={city.description} action={<div className="flex flex-wrap gap-3"><Link href={dealHref("buy", slug)} className="btn-shine inline-flex rounded-xl bg-white px-5 py-3 text-sm font-bold text-primary">Homes for sale</Link><Link href={dealHref("rent", slug)} className="inline-flex rounded-xl bg-white/15 px-5 py-3 text-sm font-bold ring-1 ring-white/30 hover:bg-white/25">Homes for rent</Link></div>}>
+        {photo ? <figure className="overflow-hidden rounded-2xl"><img src={`/cities/${slug}.webp`} alt={`${photo.what}, ${city.name}`} className="aspect-[4/3] w-full object-cover" fetchPriority="high" /><figcaption className="bg-black/40 px-3 py-2 text-xs text-white/85">{photo.what}. Photo: {photo.artist}, {photo.license}. <Link href="/sitemap#credits" className="underline">Credits</Link></figcaption></figure> : null}
+      </ToolHero>
       <section className="py-12 md:py-16"><div className="mx-auto max-w-7xl space-y-12 px-4 sm:px-6 lg:px-8">
         <div><h2 className="text-2xl font-extrabold tracking-tight text-heading">What are you looking for in {city.name}?</h2>
           <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">{DEAL_KEYS.map((k) => { const Icon = ICON[k] || Home; return <li key={k}><Link href={dealHref(k, slug)} className="group flex h-full flex-col gap-3 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"><span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-light text-primary transition group-hover:bg-primary group-hover:text-white"><Icon className="h-5 w-5" /></span><span className="text-sm font-bold text-heading group-hover:text-primary">{DEALS[k].noun}</span></Link></li>; })}</ul>

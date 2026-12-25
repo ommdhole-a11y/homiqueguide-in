@@ -1,7 +1,5 @@
 import { JsonLd, breadcrumbLd, guideLd, withSeo } from "@/lib/seo";
-import Link from "next/link";
-import { DuoHero, heroMain, heroSide } from "@/components/hero/Hero";
-import { FileText } from "lucide-react";
+import PageHero from "@/components/ui/PageHero";
 import { GuideBody } from "@/components/guide/Guide";
 import CtaBanner from "@/components/ui/CtaBanner";
 import FaqWithGuide from "@/components/faq/FaqWithGuide";
@@ -203,7 +201,7 @@ export default function SevenTwelvePage() {
   return (
     <>
       <JsonLd data={[breadcrumbLd([["7/12 extract", PATH]]), guideLd({ path: PATH, title: TITLE, description: DESCRIPTION, updated: "2026-12-24", sources })]} />
-      <DuoHero crumb="7/12 extract" Icon={FileText} eyebrow="Maharashtra land record" before="7/12 Extract Guide." highlight="Read it with ease." lead="Understanding the Saat Baara Utara, the land record you should read before buying land in Maharashtra." photo="plots" photo2="sign" card={["Owner, area, survey no.", "All on one paper"]} action={<div className="flex flex-wrap gap-3"><a href="#start" className={heroMain}>Read the guide</a><Link href="/document-check" className={heroSide}>Check my 7/12</Link></div>} />
+      <PageHero title="7/12 Extract Guide" subtitle="Understanding the Saat Baara Utara, the land record you should read before buying land in Maharashtra." compact />
       <GuideBody sections={sections} sources={sources} related={related} updated="24 December 2026" />
       <FaqWithGuide faqs={pageFaqs.sevenTwelve} />
       <CtaBanner />

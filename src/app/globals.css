@@ -206,8 +206,3 @@
 @keyframes vhChat2 { 0%, 18% { opacity: 0; transform: translateY(8px); } 24%, 88% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; } }
 @keyframes vhChat3 { 0%, 32% { opacity: 0; } 36%, 50% { opacity: 1; } 53%, 100% { opacity: 0; } }
 @keyframes vhChat4 { 0%, 52% { opacity: 0; transform: translateY(8px); } 58%, 88% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; } }
-
-/* Moving photo columns in ReelHero: the list is drawn twice, so -50% loops cleanly */
-.hero-reel { animation: heroReel 46s linear infinite; }
-@keyframes heroReel { to { transform: translateY(-50%); } }
-@media (prefers-reduced-motion: reduce) { .hero-reel { animation: none; } }
