@@ -1,28 +1,21 @@
 import { dealHref } from "@/lib/deals";
 
-// The top bar. `menu` items open a small panel; `match` lights the item up.
-// `deal` links open in the visitor's own city. Icons are in layout/NavMenu.js.
+// The top bar. `match` lights the item up on more pages than its own address.
 export const mainNav = [
   { label: "Home", href: "/", match: /^\/$/ },
-  { key: "properties", label: "Properties", match: /^\/(property-for-sale|property-for-rent|new-projects|plots-for-sale|commercial-property|properties|property-map)/, menu: [
-    { label: "Homes for sale", text: "Flats, houses and villas", deal: "buy", icon: "home" },
-    { label: "Homes for rent", text: "Flats, houses and rooms", deal: "rent", icon: "key" },
-    { label: "New projects", text: "Direct from builders", deal: "projects", icon: "project" },
-    { label: "Plots and land", text: "For a home, farm or business", deal: "plots", icon: "plot" },
-    { label: "Commercial property", text: "Shops, offices and godowns", deal: "commercial", icon: "shop" },
-    { label: "Search on map", text: "Find homes near a place", href: "/property-map", icon: "map" },
-    { label: "Know the area", text: "Locality reports", href: "/localities", icon: "area" },
-    { label: "All properties", text: "See every live listing", href: "/properties", icon: "all" },
-  ] },
+  { label: "Properties", href: "/properties", match: /^\/(property-for-sale|property-for-rent|new-projects|plots-for-sale|commercial-property|properties|property-map)/ },
+  { label: "Insights", href: "/news-insights" },
+  { label: "Calculators", href: "/calculators" },
   { label: "For Developers / Builders", href: "/for-dealers-builders" },
 ];
 
 // Links of the phone menu, under the big buttons.
 export const phoneNav = [
   { label: "Home", href: "/" },
-  { label: "All properties", href: "/properties" },
-  { label: "For Developers / Builders", href: "/for-dealers-builders" },
+  { label: "Properties", href: "/properties" },
+  { label: "Insights", href: "/news-insights" },
   { label: "Calculators", href: "/calculators" },
+  { label: "For Developers / Builders", href: "/for-dealers-builders" },
   { label: "Property advisor", href: "/advisor" },
   { label: "My activity", href: "/activity" },
   { label: "Contact us", href: "/contact-us" },
