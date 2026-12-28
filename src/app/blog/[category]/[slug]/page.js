@@ -17,11 +17,9 @@ import { SITE_URL } from "@/lib/site";
 
 const REGION = "India";
 
-export const revalidate = 60;
-
-export async function generateStaticParams() {
-  return (await getPosts()).map((post) => ({ category: post.category, slug: post.slug }));
-}
+// Made on each visit (the post itself is cached for a minute). There is no
+// generateStaticParams on purpose: with it, Next.js keeps answering 404 for a post
+// that was opened before it was published.
 
 // Post titles in the data still end with the site name; the layout adds it already.
 const cleanTitle = (t = "") => t.replace(/\s*\|\s*HomiqueGuide India\s*$/i, "");
