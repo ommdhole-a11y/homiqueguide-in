@@ -27,12 +27,12 @@ export function listingSeo(p) {
   // as `auto`. The card then drops the place, which it shows on its own line.
   const plain = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
   const name = plain(p.title) === plain(auto) ? lead : p.title;
-  // "Sagar Apartment: 2 BHK flat for rent in Swavalambi Nagar" only needs the
+  // "Sagar Apartment, 2 BHK flat for rent in Swavalambi Nagar" only needs the
   // city; a bare name ("Kalpataru Ardene") gets the details after it.
   const called = name === p.title ? String(p.title || "").trim() : "";
   const described = /\b(for (rent|sale)|bhk|plots?|flats?|villas?|shops?|houses?)\b/i.test(called);
   const inCity = plain(called).includes(plain(p.city));
-  const h1 = !called ? auto : described ? `${called}${p.city && !inCity ? `, ${caps(p.city)}` : ""}` : `${called}: ${lead}${place ? ` in ${place}` : ""}`;
+  const h1 = !called ? auto : described ? `${called}${p.city && !inCity ? `, ${caps(p.city)}` : ""}` : `${called}, ${lead}${place ? ` in ${place}` : ""}`;
   const badges = (p.approvals || []).filter((a) => !["bank"].includes(a.id)).map((a) => (a.id === "na" ? "NA order" : `${a.short} approved`));
   const facts = [
     size && `Size ${size}`, p.furnishing && `${p.furnishing.replace(/_/g, " ")}`, p.floorNo != null && `floor ${p.floorNo}${p.totalFloors ? ` of ${p.totalFloors}` : ""}`,
