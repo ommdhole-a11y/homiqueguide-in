@@ -40,14 +40,14 @@ export default function AdvertiseSelector() {
     setBusy(true);
     router.push(`${packagePath(who)}#packages`);
   }
-  const chip = (on) => `rounded-full px-3.5 py-2 text-sm font-semibold transition ${on ? "bg-primary text-white" : "bg-slate-100 text-body hover:bg-primary-light hover:text-primary"}`;
+  const chip = (on) => `rounded-full px-3.5 py-2 text-sm font-semibold transition ${on ? "bg-heading text-white" : "bg-slate-100 text-body hover:bg-slate-200"}`;
   const key = `${old.name || ""}${city?.slug || ""}`;
   return (
-    <form onSubmit={submit} noValidate className="rounded-[1.75rem] bg-white p-5 text-heading shadow-2xl shadow-black/30 sm:p-6">
+    <form onSubmit={submit} noValidate className="rounded-2xl border border-slate-200 bg-white p-5 text-heading sm:p-7">
       <fieldset>
         <legend className="font-extrabold">I am a</legend>
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          {AUDIENCES.map((k) => { const Icon = WHO[k]; return <button key={k} type="button" aria-pressed={who === k} onClick={() => change(k)} className={`flex items-center gap-2.5 rounded-2xl border-2 px-3 py-3 text-left text-sm font-bold transition ${who === k ? "border-primary bg-primary-light text-primary" : "border-slate-100 text-heading hover:border-primary/40"}`}><Icon className="h-5 w-5 shrink-0" /> {AUDIENCE[k].label}</button>; })}
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {AUDIENCES.map((k) => { const Icon = WHO[k]; return <button key={k} type="button" aria-pressed={who === k} onClick={() => change(k)} className={`flex items-center gap-2.5 rounded-2xl border-2 px-3 py-3 text-left text-sm font-bold transition ${who === k ? "border-heading bg-slate-50 text-heading" : "border-slate-200 text-body hover:border-slate-400"}`}><Icon className="h-5 w-5 shrink-0" /> {AUDIENCE[k].label}</button>; })}
         </div>
       </fieldset>
       <fieldset className="mt-5">
@@ -61,8 +61,8 @@ export default function AdvertiseSelector() {
         <Field id="adv" k="email" label="Email" type="email" autoComplete="email" defaultValue={old.email} error={errors.email} />
         <Field id="adv" k="city" label="City" autoComplete="address-level2" defaultValue={old.city || city?.name || ""} error={errors.city} />
       </div>
-      <button type="submit" disabled={busy} className="btn-shine mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3.5 font-bold text-white shadow-lg shadow-primary/25 transition hover:bg-primary-hover disabled:opacity-70">{busy ? <Loader2 className="h-5 w-5 animate-spin" /> : null} Show me packages {!busy && <ArrowRight className="h-5 w-5" />}</button>
-      <p className="mt-3 text-center text-xs text-muted">Your details stay in this browser tab until you ask us to call.</p>
+      <button type="submit" disabled={busy} className="mt-5 inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3.5 font-bold text-white transition hover:bg-primary-hover disabled:opacity-70">{busy ? <Loader2 className="h-5 w-5 animate-spin" /> : null} Show me packages {!busy && <ArrowRight className="h-5 w-5" />}</button>
+      <p className="mt-3 text-xs text-muted">Your details stay in this browser tab until you ask us to call.</p>
     </form>
   );
 }

@@ -56,7 +56,7 @@ export default function PlanCards({ plans, audience, finder, dashboardUrl }) {
               <h3 className="text-lg font-extrabold text-heading">{p.name}</h3>
               <p className="mt-1 text-sm leading-6 text-body sm:min-h-12">{p.description}</p>
               <p className="mt-4 text-3xl font-extrabold tracking-tight text-heading">{p.price == null ? "On request" : p.price === 0 ? "Free" : rupees(p.price)}</p>
-              <p className="mt-1 text-sm text-muted">{p.price > 0 ? `${p.durationDays} days · ${p.gstRate > 0 ? (p.gstInclusive ? "GST included" : `plus ${p.gstRate}% GST`) : "no GST"}` : p.price == null ? "Written quote" : "No payment needed"}</p>
+              <p className="mt-1 text-sm text-muted">{p.price > 0 ? `${p.durationDays} days · ${p.gstRate > 0 ? (p.gstInclusive ? "GST included" : `plus ${p.gstRate}% GST`) : "final price"}` : p.price == null ? "Written quote" : "No payment needed"}</p>
               {p.leads && <p className="mt-4 rounded-2xl bg-primary-light px-4 py-3 text-primary"><b className="text-xl">{p.leads}</b> <span className="text-sm font-semibold">leads</span></p>}
               <ul className="mt-5 space-y-2.5 text-sm text-body">{p.features.map((f, i) => <li key={f} className={i >= SHOW && !all ? "hidden" : "flex gap-2.5"}><Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />{f}</li>)}</ul>
               {p.features.length > SHOW && <button type="button" aria-expanded={Boolean(all)} onClick={() => setOpen({ ...open, [p.code]: !all })} className="mt-3 inline-flex items-center gap-1 self-start text-sm font-bold text-primary">{all ? "Show less" : `See all ${p.features.length} features`} <ChevronDown className={`h-4 w-4 transition ${all ? "rotate-180" : ""}`} /></button>}

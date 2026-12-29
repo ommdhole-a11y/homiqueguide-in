@@ -30,7 +30,7 @@ export const AUDIENCE = {
       { q: "What counts as a lead?", a: "The rule is written on this page before you can buy, and it is saved with your order so it cannot change later." },
       { q: "What if a lead is wrong or repeated?", a: "Open the lead and report it within the time shown there. If our team agrees, it does not count and is replaced." },
       { q: "Do you promise sales?", a: "No. A package covers enquiries and tools. Whether a client buys depends on the property, price and your follow-up." },
-      { q: "Is GST added to the price?", a: "Each price says so clearly. Where it shows \"no GST\", you pay exactly that price and get a payment receipt." },
+      { q: "Will anything be added to the price later?", a: "No. The price you see on the package is the final price you pay. You get a payment receipt for it." },
       { q: "Does the package renew by itself?", a: "No. Every package is a one-time payment. We remind you before it ends and you decide." },
     ],
   },

@@ -10,7 +10,7 @@ import FaqWithGuide from "@/components/faq/FaqWithGuide";
 export const revalidate = 600;
 export const metadata = pageMeta("/faqs", {
   title: "FAQs on Listing, Packages, Payments and Leads",
-  description: "Answers on posting a property, packages, GST, payment safety, refunds, lead rules and the partner programme on HomiqueGuide, for owners, brokers and builders.",
+  description: "Answers on posting a property, packages, prices, payment safety, refunds, lead rules and the partner programme on HomiqueGuide, for owners, brokers and builders.",
 });
 export default function FaqsPage() {
   return (
