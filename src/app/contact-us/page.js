@@ -3,7 +3,6 @@ import { ArrowRight, Building2, FileWarning, Headset, Mail, MessageCircle, Phone
 import { BRAND, JsonLd, breadcrumbLd, withSeo } from "@/lib/seo";
 import ToolHero from "@/components/smart/ToolHero";
 import ContactForm from "@/components/forms/ContactForm";
-import RelatedContent from "@/components/related/RelatedContent";
 import FaqWithGuide from "@/components/faq/FaqWithGuide";
 import { pageFaqs } from "@/data/pageFaqs";
 
@@ -21,7 +20,7 @@ const WAYS = [
 ];
 const QUICK = [
   { Icon: Plus, title: "Post a property", text: "Opens the free listing form.", href: "/post-property" },
-  { Icon: Building2, title: "I am a dealer or builder", text: "See how to list many properties.", href: "/for-dealers-builders" },
+  { Icon: Building2, title: "I am a dealer or builder", text: "See the packages for dealers.", href: "/packages/brokers-agents" },
   { Icon: FileWarning, title: "Report a wrong listing", text: "Use “Report” on the listing page, or tell us here.", href: "/safety-guide" },
   { Icon: UserRound, title: "Learn about us", text: "Who we are and how listings are checked.", href: "/about-us" },
 ];
@@ -42,7 +41,6 @@ export default function ContactPage() {
           </div>
         </div>
       </section>
-      <RelatedContent blog={["buying", "renting"]} />
       <FaqWithGuide faqs={pageFaqs.contact} />
     </>
   );

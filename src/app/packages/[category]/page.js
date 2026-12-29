@@ -11,7 +11,6 @@ import PlanCompare from "@/components/packages/PlanCompare";
 import PackageForm from "@/components/packages/PackageForm";
 import YourChoice from "@/components/packages/YourChoice";
 import { Benefits, CrmPreview, FinalCta, Heading, LeadRules, Steps, Wrap, glassBtn, whiteBtn } from "@/components/packages/Sections";
-import RelatedContent from "@/components/related/RelatedContent";
 import FaqWithGuide from "@/components/faq/FaqWithGuide";
 
 export const dynamic = "force-dynamic";
@@ -25,7 +24,6 @@ const TALK = {
   developer: ["Ask for a quote", "Tell us about the project. You get the scope, days and price in writing."],
   partner: ["Apply to join", "It takes two minutes. Our team reviews every application."],
 };
-const RELATED = { owner: ["selling"], agent: ["selling", "rera"], developer: ["rera", "buying"], partner: ["selling"] };
 
 export default async function CategoryPage({ params }) {
   const k = bySlug(params.category);
@@ -65,7 +63,6 @@ export default async function CategoryPage({ params }) {
       <Steps title={k === "partner" ? "From application to first referral" : "How it works"} items={a.steps} />
 
       <Wrap id="talk"><div className="mx-auto max-w-3xl rounded-3xl border border-slate-100 bg-white p-5 shadow-xl shadow-slate-900/5 sm:p-8"><h2 className="text-2xl font-extrabold text-heading">{TALK[k][0]}</h2><p className="mb-6 mt-1 text-sm text-body">{TALK[k][1]}</p><PackageForm audience={k} /></div></Wrap>
-      <RelatedContent blog={RELATED[k]} showTools={k === "owner"} />
       <FaqWithGuide faqs={a.faqs} />
       <FinalCta title={k === "partner" ? "Ready to refer your first client?" : "Start with a free listing today"} text={k === "partner" ? "Apply now and get your link after approval." : "Post now. You can add a package later, or never."}>
         {k === "partner" ? <a href="#talk" className={whiteBtn}>Apply now <ArrowRight className="h-4 w-4" /></a> : <><Link href="/post-property" className={whiteBtn}>Post free <ArrowRight className="h-4 w-4" /></Link><a href="#packages" className={glassBtn}>See packages</a></>}

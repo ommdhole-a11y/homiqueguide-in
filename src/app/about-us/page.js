@@ -5,7 +5,6 @@ import { smartGet } from "@/lib/smart";
 import { getPosts } from "@/lib/blog";
 import { calculators } from "@/data/calculators";
 import ToolHero from "@/components/smart/ToolHero";
-import RelatedContent from "@/components/related/RelatedContent";
 import FaqWithGuide from "@/components/faq/FaqWithGuide";
 import { pageFaqs } from "@/data/pageFaqs";
 
@@ -55,7 +54,6 @@ export default async function AboutPage() {
         <div><h2 className="text-2xl font-extrabold tracking-tight text-heading sm:text-3xl">Who it is for</h2><ul className="mt-6 space-y-4">{FOR.map(([Icon, t, d]) => <li key={t} className="flex items-start gap-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-light text-primary"><Icon className="h-5 w-5" /></span><span><span className="block font-bold text-heading">{t}</span><span className="block text-sm leading-6 text-body">{d}</span></span></li>)}</ul></div>
         <div className="rounded-3xl bg-gradient-to-br from-brand-deep to-primary p-7 text-white shadow-xl shadow-primary/25"><h2 className="text-xl font-extrabold !text-white">Speak to us</h2><p className="mt-2 text-sm text-white/85">Questions, feedback or a partnership idea are all welcome.</p><a href={`tel:${BRAND.tel}`} className="mt-5 flex items-center gap-3 rounded-2xl bg-white/15 p-4 font-bold ring-1 ring-white/15 hover:bg-white/25"><Phone className="h-5 w-5" /> {BRAND.phone}</a><a href={`mailto:${BRAND.email}`} className="mt-3 flex items-center gap-3 break-all rounded-2xl bg-white/15 p-4 font-bold ring-1 ring-white/15 hover:bg-white/25"><Mail className="h-5 w-5 shrink-0" /> {BRAND.email}</a></div>
       </div></section>
-      <RelatedContent blog={["buying"]} />
       <FaqWithGuide faqs={pageFaqs.about} />
     </>
   );

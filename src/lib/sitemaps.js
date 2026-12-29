@@ -17,7 +17,6 @@ export const STATIC = [
   ["/properties", "daily", 0.9],
   ...DEAL_KEYS.map((k) => [DEALS[k].path, "daily", 0.9]),
   ["/property-map", "weekly", 0.7],
-  ["/for-dealers-builders", "monthly", 0.6],
   ["/sitemap", "daily", 0.3],
   ["/cities", "weekly", 0.8],
   ["/search", "weekly", 0.8],

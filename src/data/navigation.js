@@ -4,7 +4,6 @@ import { dealHref } from "@/lib/deals";
 export const mainNav = [
   { label: "Home", href: "/", match: /^\/$/ },
   { label: "Properties", href: "/properties", match: /^\/(property-for-sale|property-for-rent|new-projects|plots-for-sale|commercial-property|properties|property-map)/ },
-  { label: "For Developers / Builders", href: "/for-dealers-builders" },
   { label: "Services", key: "services" }, // opens the ServicePanel
   { label: "Insights", href: "/news-insights" },
   { label: "Calculators", href: "/calculators" },
@@ -14,7 +13,6 @@ export const mainNav = [
 export const phoneNav = [
   { label: "Home", href: "/" },
   { label: "Properties", href: "/properties" },
-  { label: "For Developers / Builders", href: "/for-dealers-builders" },
   { label: "Insights", href: "/news-insights" },
   { label: "Calculators", href: "/calculators" },
   { label: "Property advisor", href: "/advisor" },
@@ -48,7 +46,7 @@ export const serviceMenu = [
     { title: "Know the worth", links: [{ label: "Rental yield calculator", href: "/calculators/rental-yield" }, { label: "Property ROI calculator", href: "/calculators/roi" }, { label: "Selling guide", href: "/advisor/selling" }] },
   ] },
   { key: "dealers", label: "For Developers / Builders", groups: [
-    { title: "Grow your business", links: [{ label: "How it works", href: "/for-dealers-builders" }, { label: "Post a property or project", href: "/post-property" }, { label: "Advertise with us", href: "/advertise-with-us" }] },
+    { title: "Grow your business", links: [{ label: "Post a property or project", href: "/post-property" }, { label: "Advertise with us", href: "/advertise-with-us" }] },
     { title: "Packages", links: [{ label: "Brokers and agents", href: "/packages/brokers-agents" }, { label: "Builders and developers", href: "/packages/builders-developers" }, { label: "Channel partners", href: "/packages/channel-partners" }, { label: "Compare packages", href: "/packages/compare" }] },
     { title: "Services", links: [{ label: "Jai Construction", href: "/jai-construction-service" }, { label: "Talk to our team", href: "/contact-us" }] },
   ] },
@@ -91,7 +89,6 @@ export const footerLinks = {
   ],
   services: [
     { label: "Post property", href: "/post-property", info: true },
-    { label: "For dealers / builders", href: "/for-dealers-builders" },
     { label: "Advertise with us", href: "/advertise-with-us" },
     { label: "Packages", href: "/packages" },
     { label: "Partner with us", href: "/packages/channel-partners" },

@@ -8,7 +8,6 @@ import AdvertiseSelector from "@/components/packages/AdvertiseSelector";
 import PackageForm from "@/components/packages/PackageForm";
 import Reveal from "@/components/home/Reveal";
 import { Benefits, Categories, CrmPreview, FinalCta, Heading, Steps, Wrap, glassBtn, whiteBtn } from "@/components/packages/Sections";
-import RelatedContent from "@/components/related/RelatedContent";
 import FaqWithGuide from "@/components/faq/FaqWithGuide";
 
 export const dynamic = "force-dynamic";
@@ -54,7 +53,6 @@ export default async function AdvertisePage() {
         <ul className="mt-8 divide-y divide-slate-100 overflow-hidden rounded-3xl border border-slate-200 bg-white">{brokers.map((p) => <li key={p.code}><Link href={`${packagePath("agent")}#packages`} className="grid grid-cols-2 items-center gap-2 px-6 py-5 transition hover:bg-primary-light sm:grid-cols-4"><span className="font-extrabold text-heading">{p.name}</span><span className="text-right font-extrabold text-primary sm:text-left">₹{p.price.toLocaleString("en-IN")}</span><span className="text-sm text-body">{p.leads} leads</span><span className="text-right text-sm text-body">{p.durationDays} days</span></Link></li>)}</ul>
       </Wrap>}
       <Wrap id="callback" className="bg-slate-50"><div className="mx-auto max-w-3xl rounded-3xl border border-slate-100 bg-white p-5 shadow-xl shadow-slate-900/5 sm:p-8"><h2 className="text-2xl font-extrabold text-heading">Request a callback</h2><p className="mb-6 mt-1 text-sm text-body">Leave your details and our team will contact you.</p><PackageForm /></div></Wrap>
-      <RelatedContent blog={["selling"]} />
       <FaqWithGuide faqs={FAQS} />
       <FinalCta title="Your next buyer may be searching now" text="Put your property in front of them. Posting is free."><Link href="/post-property" className={whiteBtn}>Post free <ArrowRight className="h-4 w-4" /></Link><Link href="/packages" className={glassBtn}>See packages</Link></FinalCta>
     </>

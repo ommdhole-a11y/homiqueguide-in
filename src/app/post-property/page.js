@@ -2,7 +2,6 @@ import { withSeo } from "@/lib/seo";
 import Link from "next/link";
 import { UserPlus, ClipboardList, ShieldCheck, Users, Mic, ArrowRight, Check, Megaphone } from "lucide-react";
 import ToolHero from "@/components/smart/ToolHero";
-import RelatedContent from "@/components/related/RelatedContent";
 import { JsonLd, breadcrumbLd } from "@/lib/seo";
 import PostPropertyGate from "@/components/property/PostPropertyGate";
 import FaqWithGuide from "@/components/faq/FaqWithGuide";
@@ -55,7 +54,6 @@ export default function PostPropertyPage() {
           </ol>
         </div>
       </section>
-      <RelatedContent blog={["selling", "buying"]} />
       <FaqWithGuide faqs={pageFaqs.postProperty} />
     </>
   );

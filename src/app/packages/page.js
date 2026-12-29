@@ -7,7 +7,6 @@ import { AUDIENCE, AUDIENCES, GENERAL_FAQS, packagePath } from "@/data/packages"
 import ToolHero from "@/components/smart/ToolHero";
 import PlanCards from "@/components/packages/PlanCards";
 import { Categories, FinalCta, Heading, Steps, Wrap, glassBtn, whiteBtn } from "@/components/packages/Sections";
-import RelatedContent from "@/components/related/RelatedContent";
 import FaqWithGuide from "@/components/faq/FaqWithGuide";
 
 export const dynamic = "force-dynamic";
@@ -29,7 +28,6 @@ export default async function PackagesPage() {
       {broker.length > 0 && <Wrap id="packages" className="bg-slate-50"><Heading title="Broker packages" text="For agents and brokerages that want enquiries and a CRM." /><PlanCards plans={broker} audience="agent" finder={AUDIENCE.agent.finder} dashboardUrl={DASHBOARD_URL} /><p className="mt-6"><Link href={packagePath("agent")} className="inline-flex items-center gap-1 text-sm font-bold text-primary">More about broker packages <ArrowRight className="h-4 w-4" /></Link></p></Wrap>}
       <Steps title="How buying works" items={[["Pick a package", "See the price, days and features first."], ["Check your order", "Billing details, tax and the refund rule on one page."], ["Pay safely", "On the payment company's own page."], ["It starts", "Your dashboard shows the package, its end date and your receipt."]]} />
       <div id="talk" className="scroll-mt-24" />
-      <RelatedContent blog={["selling"]} />
       <FaqWithGuide faqs={GENERAL_FAQS} />
       <FinalCta title="Want help choosing?" text="Tell us who you are and what you need. We will show you the right page."><Link href="/advertise-with-us" className={whiteBtn}>Show me packages <ArrowRight className="h-4 w-4" /></Link></FinalCta>
     </>
