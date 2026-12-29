@@ -28,12 +28,6 @@ export const pageFaqs = {
     { q: "How often do the numbers change?", a: "They follow live listings, so they change as homes are added, sold or rented." },
     { q: "Do you show water, power or flooding information?", a: "No, because we do not have a reliable source for it. Ask neighbours and visit at different times of day." },
   ],
-  sellerPackages: [
-    { q: "Do I have to buy a package to list?", a: "No. Listing a property is free for owners, agents and builders." },
-    { q: "Do buyers or tenants pay anything?", a: "No. Search, enquiries, chat and visit booking are free for buyers and tenants." },
-    { q: "What does Featured mean?", a: "A featured listing is shown before others and carries a Featured label." },
-    { q: "How do I pay?", a: `Where a price is shown, choose the package in your dashboard, pay by UPI and enter the payment reference. Our team checks it before the package starts. Where no price is shown, ${CONTACT}.` },
-  ],
   about: [
     { q: "What is HomiqueGuide India?", a: "HomiqueGuide India is a property platform where you can find homes to buy or rent, list your own property for free, and use guides and calculators for each step of buying, selling or renting." },
     { q: "Is HomiqueGuide free to use?", a: "Yes. Searching for property, reading guides, using the calculators and posting your property are all free." },

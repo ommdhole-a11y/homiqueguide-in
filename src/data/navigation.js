@@ -18,6 +18,7 @@ export const phoneNav = [
   { label: "Insights", href: "/news-insights" },
   { label: "Calculators", href: "/calculators" },
   { label: "Property advisor", href: "/advisor" },
+  { label: "Advertise with us", href: "/advertise-with-us" },
   { label: "My activity", href: "/activity" },
   { label: "Contact us", href: "/contact-us" },
 ];
@@ -43,11 +44,12 @@ export const serviceMenu = [
     { title: "Before you move in", links: [{ label: "Rent cost calculator", href: "/calculators/rent-cost" }, { label: "Rent vs buy", href: "/calculators/rent-vs-buy" }, { label: "Renting guide", href: "/advisor/renting" }] },
   ] },
   { key: "owners", label: "For Owners", groups: [
-    { title: "Sell or rent out", links: [{ label: "Post property free", href: "/post-property" }, { label: "List by voice", href: "/list-property-with-ai" }, { label: "How posting works", href: "/post-property", info: true }, { label: "Seller packages", href: "/seller-packages" }] },
+    { title: "Sell or rent out", links: [{ label: "Post property free", href: "/post-property" }, { label: "List by voice", href: "/list-property-with-ai" }, { label: "How posting works", href: "/post-property", info: true }, { label: "Promote a property", href: "/packages/property-owners" }, { label: "Advertise with us", href: "/advertise-with-us" }] },
     { title: "Know the worth", links: [{ label: "Rental yield calculator", href: "/calculators/rental-yield" }, { label: "Property ROI calculator", href: "/calculators/roi" }, { label: "Selling guide", href: "/advisor/selling" }] },
   ] },
   { key: "dealers", label: "For Developers / Builders", groups: [
-    { title: "Grow your business", links: [{ label: "How it works", href: "/for-dealers-builders" }, { label: "Post a property or project", href: "/post-property" }, { label: "Seller packages", href: "/seller-packages" }] },
+    { title: "Grow your business", links: [{ label: "How it works", href: "/for-dealers-builders" }, { label: "Post a property or project", href: "/post-property" }, { label: "Advertise with us", href: "/advertise-with-us" }] },
+    { title: "Packages", links: [{ label: "Brokers and agents", href: "/packages/brokers-agents" }, { label: "Builders and developers", href: "/packages/builders-developers" }, { label: "Channel partners", href: "/packages/channel-partners" }, { label: "Compare packages", href: "/packages/compare" }] },
     { title: "Services", links: [{ label: "Jai Construction", href: "/jai-construction-service" }, { label: "Talk to our team", href: "/contact-us" }] },
   ] },
   { key: "loans", label: "Loans & Calculators", groups: [
@@ -90,7 +92,9 @@ export const footerLinks = {
   services: [
     { label: "Post property", href: "/post-property", info: true },
     { label: "For dealers / builders", href: "/for-dealers-builders" },
-    { label: "Seller packages", href: "/seller-packages" },
+    { label: "Advertise with us", href: "/advertise-with-us" },
+    { label: "Packages", href: "/packages" },
+    { label: "Partner with us", href: "/packages/channel-partners" },
     { label: "Property advisor", href: "/advisor" },
     { label: "Jai Construction", href: "/jai-construction-service" },
     { label: "Write for us", href: "/write-for-us" },
@@ -99,6 +103,9 @@ export const footerLinks = {
   ],
   legal: [
     { label: "Sitemap", href: "/sitemap" },
+    { label: "How it works", href: "/how-it-works" },
+    { label: "FAQs", href: "/faqs" },
+    { label: "Refund policy", href: "/refund-policy" },
     { label: "Terms of service", href: "/terms-of-service" },
     { label: "Privacy policy", href: "/privacy-policy" },
   ],
