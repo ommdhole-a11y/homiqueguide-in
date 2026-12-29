@@ -2,23 +2,24 @@ import { dealHref } from "@/lib/deals";
 
 // The top bar. `match` lights the item up on more pages than its own address.
 export const mainNav = [
-  { label: "Home", href: "/", match: /^\/$/ },
-  { label: "Properties", href: "/properties", match: /^\/(property-for-sale|property-for-rent|new-projects|plots-for-sale|commercial-property|properties|property-map)/ },
-  { label: "Services", key: "services" }, // opens the ServicePanel
-  { label: "Insights", href: "/news-insights" },
-  { label: "Calculators", href: "/calculators" },
+  { label: "Home", href: "/", icon: "home", match: /^\/$/ },
+  { label: "Properties", href: "/properties", icon: "project", match: /^\/(property-for-sale|property-for-rent|new-projects|plots-for-sale|commercial-property|properties|property-map)/ },
+  { label: "Services", key: "services", icon: "all" }, // opens the ServicePanel
+  { label: "Insights", href: "/news-insights", icon: "news" },
+  { label: "About", href: "/about-us", icon: "about" },
+  { label: "Advertise with us", short: "Advertise", href: "/advertise-with-us", icon: "advertise", cta: true }, // drawn as its own button
 ];
 
 // Links of the phone menu, under the big buttons.
 export const phoneNav = [
-  { label: "Home", href: "/" },
-  { label: "Properties", href: "/properties" },
-  { label: "Insights", href: "/news-insights" },
-  { label: "Calculators", href: "/calculators" },
-  { label: "Property advisor", href: "/advisor" },
-  { label: "Advertise with us", href: "/advertise-with-us" },
-  { label: "My activity", href: "/activity" },
-  { label: "Contact us", href: "/contact-us" },
+  { label: "Home", href: "/", icon: "home" },
+  { label: "Properties", href: "/properties", icon: "project" },
+  { label: "Insights", href: "/news-insights", icon: "news" },
+  { label: "About", href: "/about-us", icon: "about" },
+  { label: "Calculators", href: "/calculators", icon: "tools" },
+  { label: "Property advisor", href: "/advisor", icon: "talk" },
+  { label: "My activity", href: "/activity", icon: "activity" },
+  { label: "Contact us", href: "/contact-us", icon: "phone" },
 ];
 
 // Big buttons at the top of the phone menu.

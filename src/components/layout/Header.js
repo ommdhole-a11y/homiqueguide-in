@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import { Menu, X, ChevronDown, LayoutDashboard, Heart, MessageSquareText, Building, Bell, UserRound, LogOut, LogIn, Plus, Mic, Search } from "lucide-react";
 import { mainNav, phoneNav, quickNav } from "@/data/navigation";
 import Button from "@/components/ui/Button";
-import { NavIcon, navItem } from "@/components/layout/NavMenu";
+import { AdvertiseIcon, NavIcon, advertiseBtn, navItem } from "@/components/layout/NavMenu";
 import { CityButton, useCity } from "@/components/city/CityProvider";
 import { ServiceAccordion, ServicePanel, linkHref } from "@/components/layout/ServiceMenu";
 import { siteFetch, DASHBOARD_URL, loginUrl } from "@/lib/account";
@@ -128,15 +128,18 @@ export default function Header() {
                 return (
                   <li key={item.key} onMouseEnter={() => setNav("services")} onMouseLeave={() => setNav("")}>
                     <button type="button" aria-expanded={open} onClick={() => setNav("services")} className={navItem(open)}>
-                      {item.label} <ChevronDown aria-hidden="true" className={`h-4 w-4 opacity-60 transition ${open ? "rotate-180" : ""}`} />
+                      <NavIcon name={item.icon} className="h-[18px] w-[18px]" /> {item.label} <ChevronDown aria-hidden="true" className={`-ml-0.5 h-4 w-4 opacity-60 transition ${open ? "rotate-180" : ""}`} />
                     </button>
                     {open && <div className="absolute inset-x-0 top-[56px] z-50 mx-auto w-fit pt-4"><ServicePanel /></div>}
                   </li>
                 );
               }
               const active = item.match ? item.match.test(pathname || "") : pathname?.startsWith(item.href);
+              if (item.cta) return (
+                <li key={item.href} className="ml-2"><Link href={item.href} aria-current={active ? "page" : undefined} className={`${advertiseBtn} h-10 pl-1.5 pr-4 text-sm`}><AdvertiseIcon /><span className="2xl:hidden">{item.short}</span><span className="hidden 2xl:inline">{item.label}</span></Link></li>
+              );
               return (
-                <li key={item.href}><Link href={item.href} aria-current={active ? "page" : undefined} className={navItem(active)}>{item.label}</Link></li>
+                <li key={item.href}><Link href={item.href} aria-current={active ? "page" : undefined} className={navItem(active)}><NavIcon name={item.icon} className="h-[18px] w-[18px]" /> {item.label}</Link></li>
               );
             })}
           </ul>
@@ -224,9 +227,14 @@ export default function Header() {
                 <li key={q.label}><Link href={linkHref(q, city)} onClick={() => setMobileOpen(false)} className="flex flex-col items-center gap-2 rounded-2xl bg-slate-50 px-2 py-3.5 text-center text-[13px] font-bold text-heading ring-1 ring-slate-100 active:bg-primary-light"><span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-primary shadow-sm"><NavIcon name={q.icon} className="h-5 w-5" /></span>{q.label}</Link></li>
               ))}
             </ul>
+            <Link href="/advertise-with-us" onClick={() => setMobileOpen(false)} className={`${advertiseBtn} mt-3 w-full gap-3 !rounded-2xl p-3`}>
+              <AdvertiseIcon className="h-11 w-11" />
+              <span className="min-w-0 flex-1"><span className="block text-[15px] font-extrabold">Advertise with us</span><span className="block text-xs font-medium">For owners, brokers and builders</span></span>
+              <ChevronDown aria-hidden="true" className="h-4 w-4 -rotate-90" />
+            </Link>
             <ul className="mt-3 divide-y divide-slate-100 rounded-2xl border border-slate-100">
               {phoneNav.map((i) => (
-                <li key={i.href}><Link href={i.href} onClick={() => setMobileOpen(false)} className={`flex items-center justify-between px-4 py-3 text-[15px] font-semibold ${(i.href === "/" ? pathname === "/" : pathname?.startsWith(i.href)) ? "text-primary" : "text-heading"}`}>{i.label}<ChevronDown aria-hidden="true" className="h-4 w-4 -rotate-90 text-muted" /></Link></li>
+                <li key={i.href}><Link href={i.href} onClick={() => setMobileOpen(false)} className={`flex items-center gap-3 px-4 py-3 text-[15px] font-semibold ${(i.href === "/" ? pathname === "/" : pathname?.startsWith(i.href)) ? "text-primary" : "text-heading"}`}><NavIcon name={i.icon} className="h-5 w-5 text-muted" />{i.label}<ChevronDown aria-hidden="true" className="ml-auto h-4 w-4 -rotate-90 text-muted" /></Link></li>
               ))}
             </ul>
           </nav>
