@@ -76,7 +76,7 @@ export default function PackageForm({ audience = "", dealer = "", submitLabel })
         <label className="flex items-start gap-3 text-sm leading-6 text-body"><input id="pf-consent" name="consent" type="checkbox" aria-invalid={Boolean(errors.consent)} className="mt-1 h-4 w-4 shrink-0 accent-[#6633EC]" /><span>{dealer ? "I agree that this broker and HomiqueGuide may call, message or email me about this enquiry." : "I agree that HomiqueGuide may call, message or email me about this request."} See the <a href="/privacy-policy" className="font-semibold text-primary underline">privacy policy</a>.</span></label>
         {errors.consent && <p className="mt-1 text-xs font-medium text-red-600">{errors.consent}</p>}
       </div>
-      <button type="submit" disabled={state === "sending"} className="btn-shine inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3.5 font-bold text-white shadow-lg shadow-primary/25 transition hover:bg-primary-hover disabled:opacity-60">{state === "sending" ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />} {state === "sending" ? "Sending…" : submitLabel || (partner ? "Send application" : audience === "developer" ? "Ask for a quote" : "Request a callback")}</button>
+      <button type="submit" disabled={state === "sending"} className="btn-shine inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3.5 font-bold text-white shadow-lg shadow-primary/25 transition hover:bg-primary-hover disabled:opacity-60">{state === "sending" ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />} {state === "sending" ? "Sending…" : submitLabel || (partner ? "Send application" : "Request a callback")}</button>
     </form>
   );
 }
