@@ -91,8 +91,9 @@ export default async function PropertyDetailPage({ params }) {
   try {
     const res = await api.getProperty(params.slug);
     property = res.data;
-  } catch {
-    property = null;
+  } catch (error) {
+    // Only a listing that is really gone is a 404; a slow or failed read is an error page.
+    if (error.status !== 404) throw error;
   }
   if (!property) notFound();
   // Trust, price check, visit times and brochure: always the current values.

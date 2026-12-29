@@ -31,7 +31,9 @@ async function request(path, options = {}) {
   }
 
   if (!res.ok) {
-    throw new Error(payload?.error || `API error (${res.status})`);
+    const error = new Error(payload?.error || `API error (${res.status})`);
+    error.status = res.status;
+    throw error;
   }
 
   return payload;
@@ -42,7 +44,8 @@ export function createSiteApi(region) {
     getProperties: () =>
       request(`/public/${region}/properties`, { next: { revalidate: 30 } }),
     getProperty: (slug) =>
-      request(`/public/${region}/properties/${slug}`, { next: { revalidate: 30 } }),
+      // Never cached: a cached copy would keep a removed listing online.
+      request(`/public/${region}/properties/${slug}`, { cache: "no-store" }),
     getBanners: () =>
       request(`/public/${region}/banners`, { next: { revalidate: 30 } }),
     getPosts: () => request(`/public/${region}/posts`, { next: { revalidate: 60 } }),

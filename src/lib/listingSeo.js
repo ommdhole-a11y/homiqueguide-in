@@ -1,5 +1,6 @@
-// Search text for one listing, built only from its own details. The H1 and
-// title describe the listing; `name` is what the lister called it (shown as the H2).
+// Search text for one listing, built only from its own details. The H1 starts
+// with the building or project name when the listing has one; `name` is what the
+// lister called it (shown on the card).
 import { shortInr } from "@/lib/utils";
 
 const TYPE = { Apartment: "Flat", Studio: "Studio Flat", "Independent House": "Independent House", Warehouse: "Godown" };
@@ -21,11 +22,17 @@ export function listingSeo(p) {
   const head = `${what} ${deal}${place ? ` in ${place}` : ""}`;
   // "Residential plot for sale in Ayodhya Extension, Bhopal": size and price are on the card.
   const lead = `${units ? `${units} BHK ` : ""}${type.toLowerCase()} ${deal.toLowerCase()}`.replace(/^./, (c) => c.toUpperCase());
-  const h1 = `${lead}${place ? ` in ${place}` : ""}`;
+  const auto = `${lead}${place ? ` in ${place}` : ""}`;
   // A listing without its own name was named from its details, the same words
-  // as the H1. The card then drops the place, which it shows on its own line.
+  // as `auto`. The card then drops the place, which it shows on its own line.
   const plain = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-  const name = plain(p.title) === plain(h1) ? lead : p.title;
+  const name = plain(p.title) === plain(auto) ? lead : p.title;
+  // "Sagar Apartment: 2 BHK flat for rent in Swavalambi Nagar" only needs the
+  // city; a bare name ("Kalpataru Ardene") gets the details after it.
+  const called = name === p.title ? String(p.title || "").trim() : "";
+  const described = /\b(for (rent|sale)|bhk|plots?|flats?|villas?|shops?|houses?)\b/i.test(called);
+  const inCity = plain(called).includes(plain(p.city));
+  const h1 = !called ? auto : described ? `${called}${p.city && !inCity ? `, ${caps(p.city)}` : ""}` : `${called}: ${lead}${place ? ` in ${place}` : ""}`;
   const badges = (p.approvals || []).filter((a) => !["bank"].includes(a.id)).map((a) => (a.id === "na" ? "NA order" : `${a.short} approved`));
   const facts = [
     size && `Size ${size}`, p.furnishing && `${p.furnishing.replace(/_/g, " ")}`, p.floorNo != null && `floor ${p.floorNo}${p.totalFloors ? ` of ${p.totalFloors}` : ""}`,
