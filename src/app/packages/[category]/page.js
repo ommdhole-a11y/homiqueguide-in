@@ -42,7 +42,7 @@ export default async function CategoryPage({ params }) {
           <div>
             <p className="text-sm font-semibold text-white/75">{k === "agent" ? "Our suggestion for most brokers" : k === "owner" ? "Start with" : k === "developer" ? "For an active project" : "Join with"}</p>
             <p className="mt-1 text-2xl font-extrabold text-white">{top.name}</p>
-            <div className="mt-4 flex flex-wrap gap-3">{[top.price > 0 ? [`₹${top.price.toLocaleString("en-IN")}`, "GST included"] : [top.price === 0 ? "Free" : "Quote", top.price === 0 ? "no payment" : "in writing"], ...(top.leads ? [[top.leads, "leads"]] : []), ...(top.price > 0 ? [[top.durationDays, "days"]] : [])].map(([n, t]) => <span key={t} className="min-w-24 flex-1 rounded-2xl bg-white/15 px-4 py-3 text-white"><b className="block text-xl">{n}</b><span className="text-xs text-white/75">{t}</span></span>)}</div>
+            <div className="mt-4 flex flex-wrap gap-3">{[top.price > 0 ? [`₹${top.price.toLocaleString("en-IN")}`, top.gstRate > 0 ? (top.gstInclusive ? "GST included" : "plus GST") : "one payment"] : [top.price === 0 ? "Free" : "Quote", top.price === 0 ? "no payment" : "in writing"], ...(top.leads ? [[top.leads, "leads"]] : []), ...(top.price > 0 ? [[top.durationDays, "days"]] : [])].map(([n, t]) => <span key={t} className="min-w-24 flex-1 rounded-2xl bg-white/15 px-4 py-3 text-white"><b className="block text-xl">{n}</b><span className="text-xs text-white/75">{t}</span></span>)}</div>
             <ul className="mt-4 space-y-2 text-sm text-white">{top.features.slice(0, 4).map((f) => <li key={f} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" />{f}</li>)}</ul>
           </div>
         ) : null}

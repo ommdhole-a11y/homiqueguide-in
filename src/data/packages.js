@@ -30,7 +30,7 @@ export const AUDIENCE = {
       { q: "What counts as a lead?", a: "The rule is written on this page before you can buy, and it is saved with your order so it cannot change later." },
       { q: "What if a lead is wrong or repeated?", a: "Open the lead and report it within the time shown there. If our team agrees, it does not count and is replaced." },
       { q: "Do you promise sales?", a: "No. A package covers enquiries and tools. Whether a client buys depends on the property, price and your follow-up." },
-      { q: "Is GST included?", a: "The price shown says if GST is included. You see the full split before you pay and get a receipt after." },
+      { q: "Is GST added to the price?", a: "Each price says so clearly. Where it shows \"no GST\", you pay exactly that price and get a payment receipt." },
       { q: "Does the package renew by itself?", a: "No. Every package is a one-time payment. We remind you before it ends and you decide." },
     ],
   },
@@ -77,5 +77,5 @@ export const GENERAL_FAQS = [
   { q: "How do I pay?", a: "You see the full price, tax and refund rule first, then pay on the payment company's own page. We never see or save your card or UPI PIN." },
   { q: "When does my package start?", a: "When the payment is confirmed. A package for one property starts when that listing is live, so no paid day is lost." },
   { q: "Do packages renew by themselves?", a: "No. Each package is a one-time payment. We remind you before it ends." },
-  { q: "Can I get a refund?", a: "Each package shows its refund rule before you pay. It is also saved with your order." },
+  { q: "Can I get a refund?", a: "No, package payments are final. We return money only if you were charged twice, the wrong amount was taken, or we could not start your package. The full rule is on the refund policy page and at checkout." },
 ];
