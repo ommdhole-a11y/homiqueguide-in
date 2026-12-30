@@ -2,6 +2,7 @@
 // Twitter) and JSON-LD builders. Pages call these instead of writing their
 // own, so every page gets the same, consistent output.
 import { SITE_URL } from "@/lib/site";
+import { SOCIAL } from "@/data/social";
 
 export const BRAND = {
   name: "HomiqueGuide",
@@ -54,6 +55,7 @@ export function organizationLd() {
     name: BRAND.name,
     url: BRAND.url,
     logo: { "@type": "ImageObject", url: BRAND.logo },
+    sameAs: SOCIAL.map(([, href]) => href),
     email: BRAND.email,
     telephone: BRAND.tel,
     contactPoint: [{ "@type": "ContactPoint", contactType: "customer support", telephone: BRAND.tel, email: BRAND.email, areaServed: "IN", availableLanguage: ["en"] }],
