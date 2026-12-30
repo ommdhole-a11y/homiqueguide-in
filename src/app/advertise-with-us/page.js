@@ -1,25 +1,23 @@
 import Link from "next/link";
-import { ArrowRight, CalendarCheck, ChevronRight, PhoneCall, UserPlus } from "lucide-react";
+import { ArrowRight, Check, ChevronRight, Star } from "lucide-react";
 import { JsonLd, breadcrumbLd, pageMeta } from "@/lib/seo";
 import { getPackages } from "@/lib/packages";
 import { AUDIENCE, AUDIENCES, packagePath } from "@/data/packages";
-import AdvertiseSelector from "@/components/packages/AdvertiseSelector";
-import PackageForm from "@/components/packages/PackageForm";
 import FaqWithGuide from "@/components/faq/FaqWithGuide";
-import { HeroScene, Person } from "@/components/packages/People";
-import { ICONS } from "@/components/packages/icons";
+import Hoarding from "@/components/advertise/Hoarding";
+import Journey from "@/components/advertise/Journey";
+import LeadBoard from "@/components/advertise/LeadBoard";
+import EnquiryTabs from "@/components/advertise/EnquiryTabs";
+import Stage from "@/components/advertise/Stage";
+import "./advertise.css";
 
 export const dynamic = "force-dynamic";
 export const metadata = pageMeta("/advertise-with-us", {
   title: "Advertise Your Property and Grow Your Business",
   description: "Connect with property seekers, promote your listings and grow your real estate business with HomiqueGuide. For owners, brokers and builders.",
 });
-// Kept plain on purpose: white and light grey, colour only in the characters and the main buttons.
-const TINT = { owner: "bg-[#FBEDE6]", agent: "bg-[#E5F0EB]", developer: "bg-[#FDF3DC]" };
-const STEPS = [["Post your property", "Add photos, price and location. It is free."], ["We review it", "Our team checks the listing before buyers see it."], ["Answer your enquiries", "Names and numbers arrive in your dashboard."], ["Promote if you want", "Pick a package only when you need more reach."]];
-const BENEFITS = [["shield", "Reviewed listings", "Your property sits next to listings our team has checked."], ["inbox", "Enquiries with a name", "Each one has a name and number, and stays in your dashboard."], ["home", "Found by city and area", "Search, city pages, locality reports and the map lead to it."], ["bell", "Follow-up reminders", "Set the next call or visit and get reminded."], ["chart", "Numbers you can check", "See views and enquiries for every listing."], ["free", "Free to start", "Pay only if you want more people to see it."]];
-const SOLUTIONS = [["Featured property", "Your listing appears before others in search with a Featured label.", "Owners, brokers"], ["Lead packages", "A stated number of leads, with a board to follow them up.", "Brokers"], ["Project pages", "Floor plans, unit types, approvals and RERA number on one page.", "Builders"], ["Your own broker page", "One link with your name and all your live listings.", "Brokers"]];
-const BOARD = [[UserPlus, "New", [["2 BHK, Baner", "Budget ₹85 lakh"], ["Shop, Wakad", "To rent"]]], [PhoneCall, "Contacted", [["3 BHK, Hinjewadi", "Call again on Friday"]]], [CalendarCheck, "Site visit", [["Plot, Talegaon", "Saturday, 11 am"]]]];
+const PHOTO = { owner: "/advertise/couple-520.webp", agent: "/advertise/agent-460.webp", developer: "/advertise/homes-900.webp" };
+const BENEFITS = [["Reviewed listings", "Your property sits next to listings our team has checked."], ["Enquiries with a name", "Each one has a name and number, and stays in your dashboard."], ["Found by city and area", "Search, city pages, locality reports and the map lead to it."], ["Follow-up reminders", "Set the next call or visit and get reminded."], ["Numbers you can check", "See views and enquiries for every listing."], ["Free to start", "Pay only if you want more people to see it."]];
 const WHY = [["Buyers never pay us", "Nobody has to pay to contact you."], ["One clear price", "You see the price, days and refund rule before you pay."], ["No auto-renewal", "Each package is one payment. You decide what comes next."], ["No false promises", "We never promise a sale or a rank."]];
 const FAQS = [
   { q: "Who can advertise on HomiqueGuide?", a: "Property owners, brokers and agents, and builders and developers. Each group has its own page and packages." },
@@ -29,107 +27,126 @@ const FAQS = [
   { q: "What happens after I ask for a callback?", a: "Our team gets your request and calls or emails you. We use your details only for this request." },
 ];
 
-const Section = ({ id, grey, children }) => <section id={id} className={`scroll-mt-20 py-12 md:py-16 ${grey ? "bg-slate-50" : "bg-white"}`}><div className="mx-auto max-w-6xl px-4 sm:px-6">{children}</div></section>;
-const Title = ({ children, text }) => <div className="max-w-2xl"><h2 className="text-balance text-2xl font-extrabold tracking-tight text-heading sm:text-3xl">{children}</h2>{text && <p className="mt-2 leading-7 text-body">{text}</p>}</div>;
-const main = "inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white transition hover:bg-primary-hover";
-const plain = "inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-heading transition hover:border-slate-500";
+// Small drawings of what each way to advertise looks like on the site.
+const Row = ({ top }) => <span className={`adv-row ${top ? "adv-row-top" : ""}`}><i /><span><b /><b /></span>{top && <em><Star className="h-2.5 w-2.5 fill-current" /> Featured</em>}</span>;
+const WAYS = [
+  ["Featured property", "Your listing appears before others in search with a Featured label.", "Owners and brokers", "bg-[#FFE9BF]", <span key="v" className="adv-rows"><Row top /><Row /><Row /></span>],
+  ["Lead packages", "A stated number of leads, with a board to follow them up.", "Brokers", "bg-primary-light", <span key="v" className="adv-dots">{Array.from({ length: 20 }, (_, i) => <i key={i} style={{ "--i": i }} />)}</span>],
+  ["Project pages", "Floor plans, unit types, approvals and RERA number on one page.", "Builders", "bg-[#DDE6FF]", <svg key="v" viewBox="0 0 160 110" className="adv-plan"><path pathLength="1" d="M8 8h144v94H92M70 102H8V8" /><path pathLength="1" d="M8 58h40M66 58h20V8M86 58v14M86 46h28M132 46h20" /><path pathLength="1" d="M70 102a22 22 0 0 1 22-22v22" /></svg>],
+  ["Your own broker page", "One link with your name and all your live listings.", "Brokers", "bg-[#F9DDEE]", <span key="v" className="adv-page"><b><i /> Your name</b><span><i /><i /><i /></span></span>],
+];
+
+const wrap = "mx-auto max-w-6xl px-4 sm:px-6";
+const H2 = ({ children, text }) => <><h2 className="max-w-3xl text-balance text-[1.75rem] font-extrabold leading-[1.12] tracking-[-0.025em] text-heading sm:text-4xl lg:text-[2.75rem]">{children}</h2>{text && <p className="mt-3 max-w-xl text-base leading-7 text-body">{text}</p>}</>;
 const rupees = (n) => `₹${n.toLocaleString("en-IN")}`;
 
 export default async function AdvertisePage() {
   const { plans } = await getPackages();
   const paid = (k) => plans.filter((p) => p.audience === k && p.price > 0);
-  const tables = [["agent", "For brokers and agents"], ["developer", "For builders and developers"]].map(([k, t]) => [k, t, paid(k)]).filter(([, , list]) => list.length);
+  const tables = [["agent", "Brokers and agents"], ["developer", "Builders and developers"]].map(([k, t]) => [k, t, paid(k)]).filter(([, , list]) => list.length);
   return (
-    <>
+    <div className="adv">
       <JsonLd data={breadcrumbLd([["Advertise with us", "/advertise-with-us"]])} />
-      <section className="border-b border-slate-100 bg-white">
-        <div className="mx-auto grid grid-cols-1 max-w-6xl items-end gap-6 px-4 pt-5 sm:px-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-          <div className="md:self-center md:pb-8">
-            <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-sm text-muted"><Link href="/" className="hover:text-heading">Home</Link><ChevronRight className="h-3.5 w-3.5" /><span className="text-heading">Advertise with us</span></nav>
-            <h1 className="mt-4 text-balance text-3xl font-extrabold leading-tight tracking-tight text-heading sm:text-4xl">Advertise your property and grow your business</h1>
-            <p className="mt-3 max-w-xl leading-7 text-body">Reach people who are looking for a home, shop or plot in your city. For owners, brokers and builders.</p>
-            <div className="mt-5 flex flex-wrap gap-3"><Link href="/post-property" className={main}>Post free <ArrowRight className="h-4 w-4" /></Link><a href="#callback" className={plain}>Request a callback</a></div>
+      <noscript><style dangerouslySetInnerHTML={{ __html: `.adv [class*="opacity-0"],.adv .faq-hello{opacity:1!important;transform:none!important;grid-template-rows:1fr!important}` }} /></noscript>
+
+      <section className="adv-sky">
+        <svg aria-hidden="true" className="adv-skyline" viewBox="0 0 1440 220" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="adv-g" x1="0" y1="0" x2="0" y2="1"><stop offset=".15" stopColor="#6a3fe0" /><stop offset="1" stopColor="#2f1f9c" /></linearGradient></defs><path fill="url(#adv-g)" d="M0 220V120h70V80h60v50h50V60h22V44h30v16h22v90h60V96h80v40h46V70h64v66h50v-30h90v44h56V84h30V62h40v22h28v66h72v-44h84v30h54V74h66v62h48V50h24V34h26v16h24v88h66v-34h72v28h56V92h60v128z" /></svg>
+        <div className={`${wrap} relative grid grid-cols-1 gap-x-8 pt-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)]`}>
+          <div className="lg:pb-28 lg:pt-14">
+            <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-sm text-white/80 lg:absolute lg:top-5"><Link href="/" className="hover:text-white">Home</Link><ChevronRight className="h-3.5 w-3.5" /><span className="text-white">Advertise with us</span></nav>
+            <h1 className="mt-4 text-balance text-[2.35rem] font-extrabold leading-[1.04] tracking-[-0.035em] !text-white sm:text-5xl lg:mt-0 lg:text-[3.9rem]">Advertise <br className="hidden lg:block" />your property <br className="hidden lg:block" />and <span className="adv-glow">grow <br className="hidden lg:block" />your business</span></h1>
+            <p className="mt-4 max-w-md text-balance text-base leading-7 text-white/90 sm:text-lg">Reach people looking for a home, shop or plot in your city.</p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link href="/post-property" className="adv-cta group">Post free <ArrowRight className="h-5 w-5 transition group-hover:translate-x-1" /></Link>
+              <a href="#callback" className="inline-flex min-h-[3.25rem] items-center rounded-2xl border border-white/50 px-4 font-bold text-white transition hover:bg-white sm:px-5 hover:text-brand-deep">Request a callback</a>
+            </div>
           </div>
-          <HeroScene className="mx-auto block w-full max-w-[21rem] md:max-w-[27rem]" />
+          <Hoarding />
         </div>
       </section>
 
-      <Section id="categories">
-        <Title text="Each page has the packages, prices and answers for your kind of work.">Who are you advertising as?</Title>
-        <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-          {AUDIENCES.map((k) => { const prices = paid(k).map((p) => p.price); return (
-            <li key={k}><Link href={packagePath(k)} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:border-slate-400 hover:shadow-lg hover:shadow-slate-900/5">
-              <span className={`block px-4 pt-5 ${TINT[k]}`}><Person who={k} className="mx-auto block h-32 sm:h-40" /></span>
-              <span className="flex flex-1 flex-col p-4 sm:p-5">
-                <span className="text-base font-extrabold leading-snug text-heading sm:text-lg">{AUDIENCE[k].label}</span>
-                <span className="mt-1 hidden text-sm leading-6 text-body sm:block">{AUDIENCE[k].tagline}</span>
-                <span className="mt-auto flex items-center justify-between gap-2 pt-3 text-sm font-bold text-heading"><span>{prices.length ? `From ${rupees(Math.min(...prices))}` : k === "developer" ? "Written quote" : "Free to start"}</span><ArrowRight className="h-4 w-4 shrink-0 transition group-hover:translate-x-1" /></span>
-              </span>
-            </Link></li>
-          ); })}
-        </ul>
-      </Section>
+      <section id="categories" className="scroll-mt-20 py-12 md:py-20">
+        <div className={wrap}>
+          <H2>Who are you advertising as?</H2>
+          <ul className="mt-6 border-b border-slate-200 md:mt-10">
+            {AUDIENCES.map((k) => { const prices = paid(k).map((p) => p.price); return (
+              <li key={k} className="border-t border-slate-200"><Link href={packagePath(k)} className="adv-who group">
+                <span className={`adv-thumb adv-thumb-${k}`}><img src={PHOTO[k]} alt="" loading="lazy" /></span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-xl font-extrabold leading-tight tracking-[-0.02em] sm:text-3xl lg:text-4xl">{AUDIENCE[k].label}</span>
+                  <span className="adv-soft mt-1 hidden text-base sm:block">{AUDIENCE[k].tagline}</span>
+                  <span className="adv-soft mt-1 block text-sm font-semibold sm:hidden">{prices.length ? `From ${rupees(Math.min(...prices))}` : "Free to start"}</span>
+                </span>
+                <span className="hidden text-lg font-bold sm:block">{prices.length ? `From ${rupees(Math.min(...prices))}` : k === "developer" ? "Written quote" : "Free to start"}</span>
+                <span className="adv-go"><ArrowRight className="h-5 w-5" /></span>
+              </Link></li>
+            ); })}
+          </ul>
+          <p className="mt-5 text-body">Not sure? <a href="#find" className="font-bold text-primary underline underline-offset-4">Find the right package</a></p>
+        </div>
+      </section>
 
-      <Section grey>
-        <Title>How it works</Title>
-        <ol className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{STEPS.map(([t, d], i) => <li key={t} className="flex gap-4 lg:block"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-heading font-extrabold text-heading">{i + 1}</span><div className="lg:mt-4"><h3 className="font-bold text-heading">{t}</h3><p className="mt-1 text-sm leading-6 text-body">{d}</p></div></li>)}</ol>
-      </Section>
+      <section className="pb-14 md:pb-24"><div className={wrap}><H2>How it works</H2><Journey /></div></section>
 
-      <Section>
-        <Title>What you get with every listing</Title>
-        <ul className="mt-6 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">{BENEFITS.map(([k, t, d]) => { const Icon = ICONS[k]; return <li key={t} className="flex gap-4 border-t border-slate-200 py-5"><Icon aria-hidden="true" className="mt-0.5 h-6 w-6 shrink-0 text-heading" /><div><h3 className="font-bold text-heading">{t}</h3><p className="mt-1 text-sm leading-6 text-body">{d}</p></div></li>; })}</ul>
-      </Section>
+      <section className="overflow-hidden bg-[#E9DFFC]">
+        <div className={`${wrap} grid grid-cols-1 gap-x-12 lg:grid-cols-[minmax(0,1fr)_300px]`}>
+          <div className="pb-12 pt-12 md:pb-20 md:pt-20">
+            <H2 text="Call, add a note, set the next follow-up or book a visit. You can also download your leads as a spreadsheet.">All your leads on one board</H2>
+            <LeadBoard />
+          </div>
+          <Stage className="adv-agent hidden self-end lg:block"><img src="/advertise/agent-460.webp" width="460" height="1510" loading="lazy" alt="A broker holding a tablet" /></Stage>
+        </div>
+      </section>
 
-      <Section grey>
-        <Title text="Use one, or start free and add more later.">Ways to advertise</Title>
-        <ul className="mt-8 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">{SOLUTIONS.map(([t, d, who]) => <li key={t} className="grid grid-cols-1 gap-1 px-5 py-4 sm:grid-cols-[190px_minmax(0,1fr)_140px] sm:items-center sm:gap-6"><h3 className="font-bold text-heading">{t}</h3><p className="text-sm leading-6 text-body">{d}</p><p className="text-sm text-muted sm:text-right">{who}</p></li>)}</ul>
-      </Section>
+      <section className="py-12 md:py-24">
+        <div className={wrap}>
+          <H2 text="Use one, or start free and add more later.">Ways to advertise</H2>
+          <Stage as="ul" className="adv-ways mt-7 grid gap-3 sm:grid-cols-2 sm:gap-5 md:mt-10">
+            {WAYS.map(([t, d, who, tint, art]) => (
+              <li key={t} className={`adv-way group ${tint}`}>
+                <div className="min-w-0 flex-1"><h3 className="text-lg font-extrabold leading-tight tracking-[-0.01em] text-heading sm:text-2xl">{t}</h3><p className="mt-1.5 text-sm leading-6 text-slate-700 sm:text-base">{d}</p><p className="mt-2 text-sm font-bold text-heading">For {who.toLowerCase()}</p></div>
+                <span aria-hidden="true" className="adv-art">{art}</span>
+              </li>
+            ))}
+          </Stage>
+        </div>
+      </section>
 
-      {tables.length > 0 && (
-        <Section id="prices">
-          <Title text="One payment. The price you see is the final price.">Prices at a glance</Title>
-          <div className={`mt-8 grid items-start gap-6 ${tables.length > 1 ? "lg:grid-cols-2" : ""}`}>
+      <section id="prices" className="scroll-mt-20 pb-12 md:pb-24">
+        <div className={wrap}>
+          <H2 text={tables.length ? "One payment. The price you see is the final price." : undefined}>{tables.length ? "Prices at a glance" : "What you get with every listing"}</H2>
+          <div className={`mt-7 grid grid-cols-1 items-start gap-4 md:mt-10 ${tables.length ? "lg:grid-cols-3" : ""}`}>
+            <div className="rounded-[1.75rem] bg-brand-deep p-6 text-white">
+              <h3 className="text-lg font-bold !text-white">Every listing</h3>
+              <p className="mt-1 text-4xl font-extrabold tracking-[-0.03em]">Free</p>
+              <ul className={`mt-5 grid gap-3 ${tables.length ? "" : "sm:grid-cols-2 lg:grid-cols-3"}`}>{BENEFITS.map(([t, d]) => <li key={t} className="flex gap-3"><Check aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-[#FFC978]" strokeWidth={3} /><div><p className="font-bold leading-6">{t}</p><p className="hidden text-sm leading-5 text-white/75 sm:block">{d}</p></div></li>)}</ul>
+              <Link href="/post-property" className="mt-6 flex min-h-[3rem] items-center justify-center gap-2 rounded-xl bg-white font-bold text-brand-deep transition hover:bg-[#FFE1B0]">Post free</Link>
+            </div>
             {tables.map(([k, title, list]) => (
-              <div key={k} className="overflow-hidden rounded-2xl border border-slate-200">
-                <h3 className="border-b border-slate-200 bg-slate-50 px-5 py-4 font-extrabold text-heading">{title}</h3>
-                <ul className="divide-y divide-slate-100">{list.map((p) => <li key={p.code} className="flex items-center justify-between gap-4 px-5 py-4"><div><p className="font-bold text-heading">{p.name}</p><p className="text-sm text-body">{p.durationDays} days{p.leads ? `, ${p.leads} leads` : ""}</p></div><p className="text-lg font-extrabold text-heading">{rupees(p.price)}</p></li>)}</ul>
-                <Link href={`${packagePath(k)}#packages`} className="flex items-center justify-between border-t border-slate-200 px-5 py-4 text-sm font-bold text-heading hover:bg-slate-50">See what is included <ArrowRight className="h-4 w-4" /></Link>
+              <div key={k} className="rounded-[1.75rem] border border-slate-200 p-6">
+                <h3 className="text-lg font-bold text-heading">{title}</h3>
+                <ul className="mt-3 divide-y divide-slate-200">{list.map((p) => <li key={p.code} className="flex items-center justify-between gap-4 py-3.5"><div><p className="font-bold text-heading">{p.name}</p><p className="text-sm text-body">{p.durationDays} days{p.leads ? `, ${p.leads} leads` : ""}</p></div><p className="text-xl font-extrabold tracking-tight text-heading">{rupees(p.price)}</p></li>)}</ul>
+                <Link href={`${packagePath(k)}#packages`} className="mt-4 flex min-h-[3rem] items-center justify-center rounded-xl bg-primary-light font-bold text-primary transition hover:bg-primary hover:text-white">See what is included</Link>
               </div>
             ))}
           </div>
-        </Section>
-      )}
-
-      <Section id="find" grey>
-        <Title text="Tell us what you want to do and we open the right page for you.">Find the right package</Title>
-        <div className="mt-8"><AdvertiseSelector /></div>
-      </Section>
-
-      <Section>
-        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:gap-12">
-          <Title text="Open a lead to call, add a note, set the next follow-up or book a visit. You can also download your leads as a spreadsheet.">All your leads on one board</Title>
-          <figure className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-            <div className="grid gap-3 sm:grid-cols-3">{BOARD.map(([Icon, name, cards]) => <div key={name}><p className="flex items-center gap-2 text-sm font-bold text-heading"><Icon className="h-4 w-4 text-muted" /> {name}</p><div className="mt-2 space-y-2">{cards.map(([t, d]) => <div key={t} className="rounded-xl border border-slate-200 bg-white p-3"><p className="text-sm font-bold text-heading">{t}</p><p className="mt-0.5 text-xs text-muted">{d}</p></div>)}</div></div>)}</div>
-            <figcaption className="mt-3 text-xs text-muted">Example entries, to show how the lead board works.</figcaption>
-          </figure>
+          <h2 className="mt-12 text-2xl font-extrabold tracking-[-0.02em] text-heading md:mt-16">Why choose HomiqueGuide</h2>
+          <dl className="mt-5 grid grid-cols-2 gap-x-5 gap-y-6 lg:grid-cols-4 lg:gap-x-10">{WHY.map(([t, d]) => <div key={t}><dt className="font-extrabold leading-snug text-heading">{t}</dt><dd className="mt-1 text-sm leading-6 text-body">{d}</dd></div>)}</dl>
         </div>
-      </Section>
+      </section>
 
-      <Section grey>
-        <Title>Why choose HomiqueGuide</Title>
-        <dl className="mt-8 grid gap-x-10 gap-y-7 sm:grid-cols-2 lg:grid-cols-4">{WHY.map(([t, d]) => <div key={t}><dt className="font-extrabold text-heading">{t}</dt><dd className="mt-1 text-sm leading-6 text-body">{d}</dd></div>)}</dl>
-      </Section>
-
-      <Section id="callback">
-        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-12">
-          <div>
-            <Title text="Not sure what fits? Leave your details and our team will contact you.">Request a callback</Title>
-            <div className="mt-6 hidden rounded-2xl bg-[#FDF3DC] px-6 pt-6 lg:block"><Person who="support" className="mx-auto block h-52" /></div>
+      <section className="adv-ask relative">
+        <span id="callback" className="absolute top-0 scroll-mt-16" /><span id="find" className="absolute top-0 scroll-mt-16" />
+        <img src="/advertise/homes-1672.webp" srcSet="/advertise/homes-900.webp 900w, /advertise/homes-1672.webp 1672w" sizes="100vw" alt="" loading="lazy" className="adv-ask-photo" />
+        <div className={`${wrap} relative`}>
+          <div className="adv-ask-card">
+            <h2 className="text-[1.75rem] font-extrabold leading-tight tracking-[-0.025em] text-heading sm:text-4xl">Tell us what you need</h2>
+            <p className="mb-5 mt-2 text-body">We help owners, brokers and builders.</p>
+            <EnquiryTabs />
           </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7"><PackageForm /></div>
         </div>
-      </Section>
+      </section>
       <FaqWithGuide faqs={FAQS} className="bg-slate-50" />
-    </>
+    </div>
   );
 }
