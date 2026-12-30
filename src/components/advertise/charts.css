@@ -1,0 +1,31 @@
+/* Example analytics panel and the package size charts. One hue: one measure at a time. */
+.nb { margin-top: 1.75rem; display: grid; gap: 1px; overflow: hidden; border-radius: 1.5rem; background: #e6defb; box-shadow: 0 0 0 1px #e6defb, 0 24px 60px -28px rgba(55, 43, 216, .45); }
+.nb-main, .nb-side { min-width: 0; background: #fff; padding: 1.15rem; }
+.nb figcaption { background: #fff; padding: .7rem 1.15rem; font-size: .8rem; color: #64748b; }
+.nb-plot { position: relative; margin: 2.6rem 0 0 1.9rem; height: 11.5rem; }
+.nb-grid { position: absolute; left: 0; right: 0; height: 1px; background: #ece7f8; }
+.nb-grid i { position: absolute; right: calc(100% + .5rem); top: -.55rem; font-size: .75rem; font-style: normal; font-variant-numeric: tabular-nums; color: #64748b; }
+.nb-bars { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(14, 1fr); touch-action: pan-y; cursor: crosshair; }
+.nb-bars:focus-visible { outline: 3px solid #6633ec; outline-offset: 6px; border-radius: 6px; }
+.nb-bars > span { position: relative; padding: 0 12%; }
+.nb-bars > span i { position: absolute; bottom: 0; left: 14%; right: 14%; margin: auto; max-width: 24px; height: 100%; border-radius: 4px 4px 0 0; background: #b9a2f6; transform-origin: bottom; clip-path: inset(calc((1 - var(--h)) * 100%) 0 0 0 round 4px 4px 0 0); transition: clip-path .6s cubic-bezier(.3, .8, .2, 1) calc(var(--i) * 22ms), background .15s; }
+.nb-bars > span.is-hot i { background: #6633ec; }
+.nb-tip { position: absolute; z-index: 2; transform: translateX(-50%); white-space: nowrap; border-radius: 9px; background: #1b1466; padding: .35rem .65rem; text-align: center; font-size: .78rem; line-height: 1.3; color: #fff; pointer-events: none; transition: left .16s, bottom .16s; }
+.nb-tip b, .nb-tip span { display: block; }
+.nb-days { margin: .5rem 0 0 1.9rem; display: flex; justify-content: space-between; font-size: .75rem; color: #64748b; }
+.nb-track { margin-top: .35rem; display: block; height: 10px; border-radius: 0 4px 4px 0; background: #f4f0fe; }
+.nb-track i, .ps-row dd span i { display: block; height: 100%; width: calc(var(--w) * 100%); border-radius: 0 4px 4px 0; background: #6633ec; transition: width .8s cubic-bezier(.3, .8, .2, 1) calc(var(--i) * 90ms); }
+.nb[data-stage="wait"] .nb-bars > span i { clip-path: inset(100% 0 0 0); }
+.nb[data-stage="wait"] :is(.nb-track i), .ps[data-stage="wait"] .ps-row i { width: 0; }
+.nb[data-stage="wait"] .nb-tip { opacity: 0; }
+@media (min-width: 640px) { .nb-main, .nb-side { padding: 1.75rem; } .nb figcaption { padding: .8rem 1.75rem; } .nb-plot { height: 15rem; } }
+@media (min-width: 1024px) { .nb { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); } .nb figcaption { grid-column: 1 / -1; } }
+
+.ps { margin-top: 1.5rem; display: grid; gap: 2rem 3rem; border-radius: 1.5rem; background: #fff; padding: 1.35rem; box-shadow: 0 0 0 1px #e6defb; }
+@media (min-width: 640px) { .ps { padding: 2rem; } }
+.ps-row { display: grid; grid-template-columns: 6.6rem minmax(0, 1fr); align-items: center; gap: .5rem; }
+.ps-row dt { font-size: .875rem; line-height: 1.2; color: #475569; }
+.ps-row dd { display: flex; align-items: center; gap: .6rem; }
+.ps-row dd span { display: block; height: 12px; flex: 1; min-width: 0; }
+.ps-row b { width: 3.9rem; flex: none; font-size: .95rem; color: #0f172a; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .nb *, .ps * { transition-delay: 0s !important; } }

@@ -9,6 +9,8 @@ import Journey from "@/components/advertise/Journey";
 import LeadBoard from "@/components/advertise/LeadBoard";
 import EnquiryTabs from "@/components/advertise/EnquiryTabs";
 import Stage from "@/components/advertise/Stage";
+import Numbers from "@/components/advertise/Numbers";
+import { H2, rupees, wrap } from "@/components/advertise/ui";
 import "./advertise.css";
 
 export const dynamic = "force-dynamic";
@@ -35,10 +37,6 @@ const WAYS = [
   ["Project pages", "Floor plans, unit types, approvals and RERA number on one page.", "Builders", "bg-[#DDE6FF]", <svg key="v" viewBox="0 0 160 110" className="adv-plan"><path pathLength="1" d="M8 8h144v94H92M70 102H8V8" /><path pathLength="1" d="M8 58h40M66 58h20V8M86 58v14M86 46h28M132 46h20" /><path pathLength="1" d="M70 102a22 22 0 0 1 22-22v22" /></svg>],
   ["Your own broker page", "One link with your name and all your live listings.", "Brokers", "bg-[#F9DDEE]", <span key="v" className="adv-page"><b><i /> Your name</b><span><i /><i /><i /></span></span>],
 ];
-
-const wrap = "mx-auto max-w-6xl px-4 sm:px-6";
-const H2 = ({ children, text }) => <><h2 className="max-w-3xl text-balance text-[1.75rem] font-extrabold leading-[1.12] tracking-[-0.025em] text-heading sm:text-4xl lg:text-[2.75rem]">{children}</h2>{text && <p className="mt-3 max-w-xl text-base leading-7 text-body">{text}</p>}</>;
-const rupees = (n) => `₹${n.toLocaleString("en-IN")}`;
 
 export default async function AdvertisePage() {
   const { plans } = await getPackages();
@@ -98,6 +96,8 @@ export default async function AdvertisePage() {
         </div>
       </section>
 
+      <section className="pt-12 md:pt-24"><div className={wrap}><H2 text="See which days people look, and where each lead has reached.">Numbers you can check</H2><Numbers /></div></section>
+
       <section className="py-12 md:py-24">
         <div className={wrap}>
           <H2 text="Use one, or start free and add more later.">Ways to advertise</H2>
@@ -130,8 +130,13 @@ export default async function AdvertisePage() {
               </div>
             ))}
           </div>
-          <h2 className="mt-12 text-2xl font-extrabold tracking-[-0.02em] text-heading md:mt-16">Why choose HomiqueGuide</h2>
-          <dl className="mt-5 grid grid-cols-2 gap-x-5 gap-y-6 lg:grid-cols-4 lg:gap-x-10">{WHY.map(([t, d]) => <div key={t}><dt className="font-extrabold leading-snug text-heading">{t}</dt><dd className="mt-1 text-sm leading-6 text-body">{d}</dd></div>)}</dl>
+          <div className="mt-12 grid grid-cols-1 items-center gap-7 md:mt-20 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14">
+            <Stage className="adv-team"><img src="/advertise/team-1200.webp" srcSet="/advertise/team-700.webp 700w, /advertise/team-1200.webp 1200w" sizes="(max-width: 1023px) 92vw, 600px" width="1200" height="800" loading="lazy" alt="A property team looking at listings on a laptop" /></Stage>
+            <div>
+              <H2>Why choose HomiqueGuide</H2>
+              <dl className="mt-5 divide-y divide-slate-200">{WHY.map(([t, d]) => <div key={t} className="py-3.5"><dt className="text-lg font-extrabold leading-snug text-heading">{t}</dt><dd className="mt-0.5 leading-6 text-body">{d}</dd></div>)}</dl>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -142,7 +147,7 @@ export default async function AdvertisePage() {
           <div className="adv-ask-card">
             <h2 className="text-[1.75rem] font-extrabold leading-tight tracking-[-0.025em] text-heading sm:text-4xl">Tell us what you need</h2>
             <p className="mb-5 mt-2 text-body">We help owners, brokers and builders.</p>
-            <EnquiryTabs />
+            <EnquiryTabs plans={plans.map(({ code, audience, name, price, durationDays, leads, leadMin, features }) => ({ code, audience, name, price, durationDays, leads, leadMin, features }))} />
           </div>
         </div>
       </section>

@@ -139,13 +139,16 @@
 .adv-ways[data-stage="wait"] .adv-plan path { stroke-dashoffset: 1; }
 .adv-ways[data-stage="wait"] .adv-page > span i { opacity: 0; transform: translateY(8px); }
 
+/* The photo opens like a curtain, once. */
+.adv-team { overflow: hidden; border-radius: 1.75rem; }
+.adv-team img { width: 100%; height: auto; transition: transform 1.2s cubic-bezier(.2, .8, .2, 1), clip-path 1.1s cubic-bezier(.2, .8, .2, 1); clip-path: inset(0 round 1.75rem); }
+.adv-team[data-stage="wait"] img { clip-path: inset(0 45% 0 0 round 1.75rem); transform: scale(1.08); }
+
 /* ---- Enquiry ---- */
 .adv-ask { overflow: hidden; background: #fbe3cf; }
 .adv-ask-photo { position: absolute; inset: 0 0 auto; width: 100%; height: 15rem; object-fit: cover; object-position: 80% 40%; }
 .adv-ask-card { position: relative; margin: 11rem 0 2.5rem; border-radius: 1.75rem; background: #fff; padding: 1.5rem 1.1rem; box-shadow: 0 24px 60px rgba(27, 20, 102, .22); }
 .adv-ask-card form div:has(> select) { grid-column: 1 / -1; }
-.adv-plain > form { border: 0; padding: 0; }
-@media (min-width: 640px) { .adv-plain fieldset:first-child > div { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 640px) { .adv-ask-card { padding: 2.25rem; } }
 @media (min-width: 1024px) { .adv-ask-photo { height: 100%; object-position: 100% 60%; } .adv-ask-card { max-width: 36rem; margin: 5rem 0; } }
 

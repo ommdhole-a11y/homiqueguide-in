@@ -1,0 +1,76 @@
+/* /packages/property-owners, brokers-agents, builders-developers.
+   Each opens in the colour of its face on the advertise hoarding. */
+.lh { position: relative; overflow: hidden; }
+.lh-owner-bg { background: #ffc65c; } .lh-agent-bg { background: #e3d5fc; }
+.lh-developer-bg { background: linear-gradient(180deg, #100b3f, #1f1674 70%, #372bd8); }
+.lh-hl { background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .1em; animation: lhHl 1.8s .3s ease-out both; }
+@keyframes lhHl { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.lh-owner-bg .lh-hl { background-image: linear-gradient(95deg, #4a1fd0, #7a1fa8 50%, #4a1fd0); }
+.lh-agent-bg .lh-hl { background-image: linear-gradient(95deg, #5524d9, #a01f8c 50%, #5524d9); }
+.lh-developer-bg .lh-hl { background-image: linear-gradient(95deg, #ffd58a, #ffb3c7 50%, #ffd58a); }
+.lh-btn { display: inline-flex; min-height: 3.25rem; align-items: center; justify-content: center; gap: .5rem; border-radius: 1rem; padding: 0 1.25rem; font-weight: 800; transition: transform .2s, background .2s, color .2s; }
+.lh-btn:hover { transform: translateY(-2px); }
+.lh :is(a, button):focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+
+/* Owner: a board on two chains */
+.lh-owner { position: relative; margin: 1.75rem auto 0; width: 100%; max-width: 36rem; padding-bottom: 2.6rem; }
+.lh-owner > img { width: 100%; height: auto; border-radius: 1.75rem 1.75rem .5rem 1.75rem; }
+.lh-sign { position: absolute; right: 4%; top: 0; width: 43%; transform-origin: 50% 0; animation: lhSwing 2.6s ease-out both; }
+.lh-sign > span { position: absolute; top: -1.2rem; height: 4.5rem; width: 5px; border-radius: 3px; background: repeating-linear-gradient(#fff 0 7px, #4a3a86 7px 10px); box-shadow: 0 1px 4px rgba(0, 0, 0, .5); } .lh-sign > span:nth-child(1) { left: 18%; } .lh-sign > span:nth-child(2) { right: 18%; }
+.lh-sign p { margin-top: 3.2rem; border: 4px solid #fff; border-radius: 10px; background: #c8202f; padding: .7rem .5rem .55rem; text-align: center; line-height: 1.2; color: #fff; box-shadow: 0 14px 30px rgba(60, 20, 0, .4); }
+.lh-sign b { display: block; font-size: clamp(1.35rem, 6.4vw, 2.3rem); font-weight: 900; line-height: 1; letter-spacing: -.01em; }
+.lh-sign em, .lh-sign strong, .lh-sign small { display: block; font-style: normal; } .lh-sign em { margin-top: .5rem; font-size: .85rem; } .lh-sign strong { font-size: 1.05rem; } .lh-sign small { margin-top: .2rem; font-size: .72rem; opacity: .9; }
+@keyframes lhSwing { 0% { transform: rotate(9deg); } 20% { transform: rotate(-6.5deg); } 40% { transform: rotate(4.5deg); } 60% { transform: rotate(-2.6deg); } 80% { transform: rotate(1.2deg); } 100% { transform: rotate(0); } }
+.lh-switch { position: absolute; bottom: 1rem; left: 50%; display: flex; width: max-content; max-width: 100%; transform: translateX(-50%); gap: 4px; border-radius: 1rem; background: #1b1466; padding: 5px; }
+.lh-switch button { min-height: 2.75rem; border-radius: .75rem; padding: 0 .95rem; font-size: .9rem; font-weight: 700; color: #ded8ff; transition: background .2s, color .2s; }
+.lh-switch button[aria-pressed="true"] { background: #ffc65c; color: #1b1466; }
+
+/* Broker: the day's list, and the broker who runs it */
+.lh-broker { position: relative; margin: 1.5rem auto 0; width: 100%; max-width: 35rem; height: 27rem; }
+.lh-seat { position: absolute; right: -2.2rem; top: 0; height: 32rem; width: auto; max-width: none; }
+.lh-day { position: absolute; left: 0; bottom: 1.25rem; width: min(16.5rem, 78%); border-radius: 1.25rem; background: #fff; padding: 1rem 1rem .8rem; box-shadow: 0 22px 50px rgba(60, 30, 130, .28); }
+.lh-job { display: flex; width: 100%; align-items: center; gap: .7rem; border-bottom: 1px solid #eee9f9; padding: .55rem 0; text-align: left; }
+.lh-job b { display: block; font-size: .92rem; line-height: 1.25; color: #0f172a; } .lh-job span span { display: block; font-size: .8rem; color: #475569; } .lh-job time { font-size: .8rem; font-weight: 700; font-variant-numeric: tabular-nums; color: #475569; }
+.lh-tick { display: flex; flex: none; height: 1.6rem; width: 1.6rem; align-items: center; justify-content: center; border-radius: 8px; border: 2px solid #cdbaf7; color: transparent; transition: all .3s cubic-bezier(.2, 1.4, .4, 1); }
+.lh-job.is-done .lh-tick { border-color: #16845b; background: #16845b; color: #fff; }
+.lh-job b { background: linear-gradient(#64748b, #64748b) 0 58% / 0 1.5px no-repeat; width: fit-content; transition: background-size .4s; } .lh-job.is-done b { background-size: 100% 1.5px; }
+
+/* Builder: lit windows are buyers */
+.lh-builder { position: relative; margin: 1.5rem auto 0; width: 100%; max-width: 32rem; }
+.lh-towers { display: flex; align-items: flex-end; justify-content: center; gap: .7rem; }
+.lh-tower { display: grid; flex: var(--cols) 1 0; grid-template-columns: repeat(var(--cols), 1fr); gap: 7px; border-radius: 6px 6px 0 0; border-top: 6px solid #6a55e8; background: #2b2191; padding: 11px 10px 3.2rem; box-shadow: inset -14px 0 0 rgba(0, 0, 0, .14); }
+.lh-tower > * { display: block; aspect-ratio: 1.25; border-radius: 3px; background: #1a1260; }
+.lh-tower button { position: relative; background: #ffc65c; box-shadow: 0 0 14px rgba(255, 198, 92, .5); animation: lhLight .5s calc(.35s + var(--k) * .16s) both; transition: background .25s, box-shadow .25s, scale .25s; }
+.lh-tower button::after { content: ""; position: absolute; inset: -7px; }
+.lh-tower button[aria-pressed="true"] { background: #fff3d6; box-shadow: 0 0 0 3px #fff, 0 0 34px 6px rgba(255, 198, 92, .85); scale: 1.12; z-index: 1; }
+@keyframes lhLight { from { background-color: #1a1260; box-shadow: none; } }
+.lh-buyer { position: relative; z-index: 2; margin: -2.4rem auto 0; display: flex; width: calc(100% - 1.5rem); max-width: 24rem; align-items: center; gap: .8rem; border-radius: 1.1rem; background: #fff; padding: .8rem; box-shadow: 0 20px 44px rgba(0, 0, 0, .35); }
+.lh-face { display: flex; flex: none; height: 2.9rem; width: 2.9rem; align-items: center; justify-content: center; border-radius: 99px; background: #6633ec; font-size: 1.15rem; font-weight: 800; color: #fff; }
+.lh-who { min-width: 0; flex: 1; animation: popIn .35s both; } .lh-who b, .lh-who span { display: block; } .lh-who b { color: #0f172a; } .lh-who span { font-size: .88rem; color: #475569; }
+.lh-buyer button { display: flex; height: 2.75rem; width: 2.75rem; flex: none; align-items: center; justify-content: center; border-radius: 99px; background: #f1ebfe; color: #6633ec; }
+.lh-note { padding: .7rem 0 1.5rem; text-align: center; font-size: .8rem; color: rgba(255, 255, 255, .85); }
+
+@media (min-width: 640px) {
+  .lh-broker { height: 33rem; } .lh-seat { right: 0; height: 38rem; } .lh-day { width: 19rem; bottom: 2.5rem; padding: 1.4rem 1.4rem 1.1rem; }
+  .lh-sign > span { height: 5.7rem; } .lh-sign p { margin-top: 4.4rem; } .lh-sign em { font-size: 1rem; } .lh-sign strong { font-size: 1.35rem; }
+}
+@media (min-width: 1024px) { .lh-owner { margin-top: 3rem; } .lh-broker { margin-top: 1.5rem; } .lh-builder { margin-top: 3rem; } }
+
+/* Steps: one line drawn through them */
+.lp-path { position: relative; display: grid; gap: 1.6rem; }
+.lp-path li { position: relative; display: flex; gap: 1rem; }
+.lp-path li > span { position: relative; z-index: 1; display: flex; height: 2.9rem; width: 2.9rem; flex: none; align-items: center; justify-content: center; border-radius: 99px; background: #6633ec; font-weight: 800; color: #fff; }
+.lp-path li:not(:last-child)::before { content: ""; position: absolute; left: 1.33rem; top: 2.9rem; height: calc(100% - 1.3rem); width: 4px; background: #cdbaf7; transform-origin: 0 0; transition: transform .5s ease-out calc(var(--i) * .35s); }
+.lp-path[data-stage="wait"] li::before { transform: scale(0, 0); }
+@media (min-width: 768px) {
+  .lp-path { grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2rem; } .lp-path li { display: block; } .lp-path li > div { margin-top: 1.1rem; }
+  .lp-path li:not(:last-child)::before { left: 2.9rem; top: 1.33rem; height: 4px; width: calc(100% - .9rem); }
+}
+
+/* Form with the team member beside it */
+.lp-talk { display: grid; overflow: hidden; border-radius: 1.75rem; background: #fff; box-shadow: 0 0 0 1px #e6defb, 0 30px 70px -30px rgba(27, 20, 102, .4); }
+.lp-talk-photo { position: relative; height: 15rem; overflow: hidden; }
+.lp-talk-photo img { position: absolute; left: 50%; top: 1.5rem; width: 15.5rem; max-width: none; height: auto; transform: translateX(-57%); }
+.lp-tint-owner { background: #ffc65c; } .lp-tint-agent { background: #e3d5fc; } .lp-tint-developer { background: linear-gradient(#cfe2f5, #ffe1c9); }
+@media (min-width: 1024px) { .lp-talk { grid-template-columns: 25rem minmax(0, 1fr); } .lp-talk-photo { height: auto; } .lp-talk-photo img { top: auto; bottom: -2.5rem; width: 24rem; transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .lh *, .lp-path * { animation-delay: 0s !important; transition-delay: 0s !important; } }

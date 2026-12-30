@@ -17,7 +17,7 @@ export default function PackageForm({ audience = "", dealer = "", submitLabel })
   const [state, setState] = useState("idle");
   useEffect(() => {
     setOld(readChoice());
-    const on = (e) => setPlan(e.detail);
+    const on = (e) => { setPlan(e.detail); setOld(readChoice()); };
     window.addEventListener("hq-plan", on);
     return () => window.removeEventListener("hq-plan", on);
   }, []);
@@ -53,7 +53,7 @@ export default function PackageForm({ audience = "", dealer = "", submitLabel })
   );
   const F = (p) => Field({ id: "pf", error: errors[p.k], ...p });
   return (
-    <form key={old.name || "new"} onSubmit={submit} noValidate className="space-y-5">
+    <form key={`${old.name || "new"}${old.who || ""}`} onSubmit={submit} noValidate className="space-y-5">
       {errors.form && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{errors.form}</p>}
       {plan && <p className="rounded-xl bg-primary-light px-4 py-3 text-sm font-semibold text-primary">Package: {plan}</p>}
       <div className="grid gap-5 sm:grid-cols-2">

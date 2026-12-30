@@ -66,3 +66,16 @@ export const GENERAL_FAQS = [
   { q: "Do packages renew by themselves?", a: "No. Each package is a one-time payment. We remind you before it ends." },
   { q: "Can I get a refund?", a: "No, package payments are final. We return money only if you were charged twice, the wrong amount was taken, or we could not start your package. The full rule is on the refund policy page and at checkout." },
 ];
+
+// "Show me packages" questions on /advertise-with-us. The third question sets
+// `need`; pickPlan() then takes the smallest package that covers it. Change the
+// answers or numbers here; package names, prices and sizes come from the API.
+export const QUIZ = {
+  owner: { ask: "What kind of property?", options: AUDIENCE.owner.types.map((t) => [t, 0]) },
+  agent: { ask: "How many leads can you follow up?", options: [["Up to 25", 20], ["Around 40", 40], ["Around 90", 90], ["180 or more", 180]] },
+  developer: { ask: "How many projects do you want to promote?", options: [["One", 1], ["Two or three", 3], ["Four to ten", 10], ["More than ten", 11]] },
+};
+const size = (p) => (p.audience === "agent" ? p.leadMin : p.audience === "developer" ? Number(p.features.map((f) => f.match(/^(\d+) projects? featured/)?.[1]).find(Boolean)) : 0) || 0;
+export function pickPlan(plans, who, need) {
+  return plans.filter((p) => p.audience === who && size(p) >= need).sort((a, b) => size(a) - size(b))[0] || null;
+}
