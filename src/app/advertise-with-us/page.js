@@ -147,7 +147,7 @@ export default async function AdvertisePage() {
           <div className="adv-ask-card">
             <h2 className="text-[1.75rem] font-extrabold leading-tight tracking-[-0.025em] text-heading sm:text-4xl">Tell us what you need</h2>
             <p className="mb-5 mt-2 text-body">We help owners, brokers and builders.</p>
-            <EnquiryTabs plans={plans.map(({ code, audience, name, price, durationDays, leads, leadMin, features }) => ({ code, audience, name, price, durationDays, leads, leadMin, features }))} />
+            <EnquiryTabs plans={plans.map(({ code, audience, name, price, durationDays, leads, leadMin, features, canBuy }) => ({ code, audience, name, price, durationDays, leads, leadMin, features, canBuy }))} />
           </div>
         </div>
       </section>

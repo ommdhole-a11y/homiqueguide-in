@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Building2, Home, KeyRound, RotateCcw } from "lucide-react";
 import { AUDIENCE, AUDIENCES, QUIZ, packagePath, pickPlan } from "@/data/packages";
 import { trackEvent } from "@/lib/analytics";
+import { DASHBOARD_URL } from "@/lib/dashboard";
 import { readChoice, saveChoice } from "@/components/packages/fields";
 import { rupees } from "./ui";
 
@@ -45,7 +46,7 @@ export default function PackageQuiz({ plans, onCall }) {
               <p className="mt-3 text-sm text-white/80">You chose: {a.goal}, {a.size.toLowerCase()}.</p>
             </div>
             <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
-              {a.who === "owner" ? <Link href="/post-property" className="flex min-h-[3.25rem] items-center justify-center gap-2 rounded-xl bg-primary px-4 font-bold text-white transition hover:bg-primary-hover">Post free <ArrowRight className="h-5 w-5" /></Link> : <button type="button" onClick={() => onCall(plan ? plan.name : "Written quote")} className="min-h-[3.25rem] rounded-xl bg-primary px-4 font-bold text-white transition hover:bg-primary-hover">Ask for a call</button>}
+              {a.who === "owner" ? <Link href="/post-property" className="flex min-h-[3.25rem] items-center justify-center gap-2 rounded-xl bg-primary px-4 font-bold text-white transition hover:bg-primary-hover">Post free <ArrowRight className="h-5 w-5" /></Link> : plan?.canBuy ? <a href={`${DASHBOARD_URL}/checkout?plan=${plan.code}`} className="flex min-h-[3.25rem] items-center justify-center rounded-xl bg-primary px-4 font-bold text-white transition hover:bg-primary-hover">Buy now</a> : <button type="button" onClick={() => onCall(plan ? plan.name : "Written quote")} className="min-h-[3.25rem] rounded-xl bg-primary px-4 font-bold text-white transition hover:bg-primary-hover">Ask for a call</button>}
               <Link href={`${packagePath(a.who)}#packages`} className="flex min-h-[3.25rem] items-center justify-center rounded-xl bg-primary-light px-4 font-bold text-primary transition hover:bg-primary hover:text-white">See what is included</Link>
             </div>
           </div>
