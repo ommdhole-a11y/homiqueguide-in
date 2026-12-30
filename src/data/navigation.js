@@ -48,7 +48,7 @@ export const serviceMenu = [
   ] },
   { key: "dealers", label: "For Developers / Builders", groups: [
     { title: "Grow your business", links: [{ label: "Post a property or project", href: "/post-property" }, { label: "Advertise with us", href: "/advertise-with-us" }] },
-    { title: "Packages", links: [{ label: "Brokers and agents", href: "/packages/brokers-agents" }, { label: "Builders and developers", href: "/packages/builders-developers" }, { label: "Channel partners", href: "/packages/channel-partners" }, { label: "Compare packages", href: "/packages/compare" }] },
+    { title: "Packages", links: [{ label: "Brokers and agents", href: "/packages/brokers-agents" }, { label: "Builders and developers", href: "/packages/builders-developers" }, { label: "Compare packages", href: "/packages/compare" }] },
     { title: "Services", links: [{ label: "Jai Construction", href: "/jai-construction-service" }, { label: "Talk to our team", href: "/contact-us" }] },
   ] },
   { key: "loans", label: "Loans & Calculators", groups: [
@@ -92,7 +92,6 @@ export const footerLinks = {
     { label: "Post property", href: "/post-property", info: true },
     { label: "Advertise with us", href: "/advertise-with-us" },
     { label: "Packages", href: "/packages" },
-    { label: "Partner with us", href: "/packages/channel-partners" },
     { label: "Property advisor", href: "/advisor" },
     { label: "Jai Construction", href: "/jai-construction-service" },
     { label: "Write for us", href: "/write-for-us" },

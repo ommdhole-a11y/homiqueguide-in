@@ -12,7 +12,7 @@ import FaqWithGuide from "@/components/faq/FaqWithGuide";
 export const dynamic = "force-dynamic";
 export const metadata = pageMeta("/packages", {
   title: "Property Promotion Packages for Owners, Brokers, Builders",
-  description: "Compare HomiqueGuide packages for property owners, brokers, builders and channel partners. Listing is free, prices are shown clearly, and nothing renews by itself.",
+  description: "Compare HomiqueGuide packages for property owners, brokers and builders. Listing is free, prices are shown clearly, and nothing renews by itself.",
 });
 export default async function PackagesPage() {
   const { plans } = await getPackages();
@@ -20,7 +20,7 @@ export default async function PackagesPage() {
   return (
     <>
       <JsonLd data={[breadcrumbLd([["Packages", "/packages"]]), itemListLd(AUDIENCES.map((k) => [AUDIENCE[k].label, packagePath(k)]))]} />
-      <ToolHero crumb="Packages" Icon={Layers} eyebrow="Owners, brokers, builders and partners" before="Listing is free." highlight="Reach is up to you." lead="Post a property at no cost. Add a package only when you want more leads, a featured place or help with a project." action={<div className="flex flex-wrap gap-3"><a href="#categories" className={whiteBtn}>Find my package</a><Link href="/packages/compare" className={glassBtn}>Compare all</Link></div>}>
+      <ToolHero crumb="Packages" Icon={Layers} eyebrow="Owners, brokers and builders" before="Listing is free." highlight="Reach is up to you." lead="Post a property at no cost. Add a package only when you want more leads, a featured place or help with a project." action={<div className="flex flex-wrap gap-3"><a href="#categories" className={whiteBtn}>Find my package</a><Link href="/packages/compare" className={glassBtn}>Compare all</Link></div>}>
         <p className="font-bold text-white">On every package</p>
         <ul className="mt-3 space-y-2 text-sm text-white">{["Full price and tax shown before you pay", "One payment, no auto-renewal", "Receipt in your dashboard", "Buyers and tenants never pay"].map((x) => <li key={x} className="flex gap-2 rounded-xl bg-white/15 px-4 py-3"><Check className="h-4 w-4 shrink-0 text-emerald-300" />{x}</li>)}</ul>
       </ToolHero>

@@ -31,7 +31,6 @@ export default function PlanCards({ plans, audience, finder, dashboardUrl }) {
   const Action = ({ p }) => {
     const strong = p.popular || pick?.code === p.code ? "bg-primary text-white shadow-lg shadow-primary/25 hover:bg-primary-hover" : "bg-primary-light text-primary hover:bg-primary hover:text-white";
     const seen = () => trackEvent("select_item", { item_id: p.code, item_list_name: audience });
-    if (audience === "partner") return <a href="#talk" onClick={seen} className={`${btn} ${strong}`}>Apply now</a>;
     if (p.price === 0) return <Link href="/post-property" onClick={seen} className={`${btn} ${strong}`}>Post free</Link>;
     if (p.canBuy) return <a href={`${dashboardUrl}/checkout?plan=${p.code}`} onClick={seen} className={`${btn} ${strong}`}>Choose {p.name}</a>;
     return <a href="#talk" onClick={() => { seen(); window.dispatchEvent(new CustomEvent("hq-plan", { detail: p.name })); }} className={`${btn} ${strong}`}>{p.price ? "Ask for a call" : "Get a quote"}</a>;

@@ -9,8 +9,8 @@ import FaqWithGuide from "@/components/faq/FaqWithGuide";
 
 export const revalidate = 600;
 export const metadata = pageMeta("/how-it-works", {
-  title: "How HomiqueGuide Works for Sellers and Partners",
-  description: "From a free listing to enquiries, packages, payment, receipts and refunds: how HomiqueGuide works for owners, brokers, builders and channel partners.",
+  title: "How HomiqueGuide Works for Owners, Brokers and Builders",
+  description: "From a free listing to enquiries, packages, payment, receipts and refunds: how HomiqueGuide works for owners, brokers and builders.",
 });
 const PAY = [["You see everything first", "Price, tax, days, features, lead rules and the refund rule are on the order page before you pay."], ["You pay on the payment company's page", "Card numbers and UPI PINs are typed there. They never reach HomiqueGuide."], ["We confirm the payment with them", "A package starts only after the payment company confirms the money, not because a screen says success."], ["The days are protected", "A promotion for one property waits until the listing is live. Buying the same package again adds it after the current one ends."], ["You get a receipt", "It stays in your dashboard under Billing."], ["If something goes wrong", "Money paid for a package that did not start is found by an hourly check. You can also send us the order number."]];
 const FAQS = [

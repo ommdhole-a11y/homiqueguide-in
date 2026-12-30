@@ -97,7 +97,7 @@ export default async function HomePage() {
 
       {properties.length > 0 && <div className="px-4 py-14 sm:px-6 md:py-20 lg:px-8"><NearListings items={properties} limit={10} /></div>}
 
-      <LaunchShowcase slides={banners.showcase || []} properties={properties.slice(0, 8)} />
+      <LaunchShowcase slides={banners.showcase || []} properties={[...properties].sort((a, b) => Boolean(b.coverUrl) - Boolean(a.coverUrl)).slice(0, 8)} />
 
       <VoiceListingBanner />
 

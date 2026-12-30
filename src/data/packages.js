@@ -53,22 +53,6 @@ export const AUDIENCE = {
       { q: "Do you guarantee bookings?", a: "No. We show your project and pass on enquiries. Bookings depend on the project, price and your sales team." },
     ],
   },
-  partner: {
-    slug: "channel-partners", label: "Channel partners", short: "Partner", one: "a channel partner", noun: "partners",
-    tagline: "Refer property businesses and track every referral.",
-    goals: ["Become a referral partner", "Join the partner network", "Explore business opportunities"], types: [],
-    hero: ["Know people in property?", "Refer them and keep track.", "Join the HomiqueGuide partner network, share your own link and see what happens with each referral."],
-    meta: ["Channel Partner Programme for Real Estate", "Apply to the HomiqueGuide partner network. Get your own referral link after approval and follow each referral in your dashboard. Registration is free."],
-    benefits: [["link", "Your own referral link", "Share it by message, on your page or on a card."], ["chart", "Referral tracking", "See which of your referrals asked for a call and which bought."], ["money", "Commission in the open", "If a commission is agreed with you, each entry shows its rate, amount and status."], ["shield", "Checked partners", "Every application is reviewed by our team."], ["chat", "A person to talk to", "Our team helps with questions from your clients."], ["free", "Free to join", "Registration costs nothing."]],
-    steps: [["Send your application", "Name, city and a little about your work."], ["We review it", "Our team may call you to confirm the details."], ["Share your link", "Approved partners get a personal link in the dashboard."], ["Follow each referral", "See its progress and any commission agreed with you."]],
-    finder: null,
-    faqs: [
-      { q: "How much can I earn?", a: "We do not promise any earnings. A commission applies only when a rate is agreed with you in writing, and only on paid orders that came through your link." },
-      { q: "Does it cost anything to join?", a: "No. Registration is free." },
-      { q: "How long does approval take?", a: "Our team reviews each application and may call you first. You can see the status in your dashboard." },
-      { q: "Can I use my own link to buy?", a: "You can buy, but your own purchases do not count as referrals." },
-    ],
-  },
 };
 export const AUDIENCES = Object.keys(AUDIENCE);
 export const bySlug = (slug) => AUDIENCES.find((k) => AUDIENCE[k].slug === slug);

@@ -10,7 +10,6 @@ import Footer from "@/components/layout/Footer";
 import MobileTabBar from "@/components/layout/MobileTabBar";
 import CityProvider from "@/components/city/CityProvider";
 import PostPropertyLinks from "@/components/property/PostPropertyLinks";
-import RefCookie from "@/components/packages/RefCookie";
 import nextDynamic from "next/dynamic";
 
 const GharDost = nextDynamic(() => import("@/components/smart/GharDost"), { ssr: false });
@@ -53,7 +52,6 @@ export default function RootLayout({ children }) {
         <JsonLd data={[organizationLd(), websiteLd()]} />
         <CityProvider>
         <PostPropertyLinks />
-        <RefCookie />
         <Header />
         <main className="min-h-screen">{children}</main>
         <Footer />

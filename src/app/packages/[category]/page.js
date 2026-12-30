@@ -22,7 +22,6 @@ const TALK = {
   owner: ["Not sure? Ask for a call", "Tell us about the property and we will explain your options."],
   agent: ["Talk to us before you choose", "Ask about leads in your city, payment or setup."],
   developer: ["Talk to us about your project", "Ask about a package, or tell us if you need something larger. We reply with the scope and price in writing."],
-  partner: ["Apply to join", "It takes two minutes. Our team reviews every application."],
 };
 
 export default async function CategoryPage({ params }) {
@@ -37,10 +36,10 @@ export default async function CategoryPage({ params }) {
     <>
       <JsonLd data={breadcrumbLd([["Packages", "/packages"], [a.label, packagePath(k)]])} />
       <ToolHero crumb={a.label} parents={[["Packages", "/packages"]]} Icon={Home} eyebrow={`For ${a.label.toLowerCase()}`} before={a.hero[0]} highlight={a.hero[1]} lead={a.hero[2]}
-        action={<div className="flex flex-wrap gap-3"><a href={k === "partner" ? "#talk" : "#packages"} className={whiteBtn}>{TALK[k] && (k === "partner" ? "Apply now" : "See packages")}</a>{k === "partner" ? <a href="#packages" className={glassBtn}>What you get</a> : <Link href="/post-property" className={glassBtn}>Post free</Link>}</div>}>
+        action={<div className="flex flex-wrap gap-3"><a href="#packages" className={whiteBtn}>See packages</a><Link href="/post-property" className={glassBtn}>Post free</Link></div>}>
         {top ? (
           <div>
-            <p className="text-sm font-semibold text-white/75">{k === "agent" ? "Our suggestion for most brokers" : k === "owner" ? "Start with" : k === "developer" ? "Our suggestion for active projects" : "Join with"}</p>
+            <p className="text-sm font-semibold text-white/75">{k === "agent" ? "Our suggestion for most brokers" : k === "owner" ? "Start with" : "Our suggestion for active projects"}</p>
             <p className="mt-1 text-2xl font-extrabold text-white">{top.name}</p>
             <div className="mt-4 flex flex-wrap gap-3">{[top.price > 0 ? [`₹${top.price.toLocaleString("en-IN")}`, top.gstRate > 0 ? (top.gstInclusive ? "GST included" : "plus GST") : "one payment"] : [top.price === 0 ? "Free" : "Quote", top.price === 0 ? "no payment" : "in writing"], ...(top.leads ? [[top.leads, "leads"]] : []), ...(top.price > 0 ? [[top.durationDays, "days"]] : [])].map(([n, t]) => <span key={t} className="min-w-24 flex-1 rounded-2xl bg-white/15 px-4 py-3 text-white"><b className="block text-xl">{n}</b><span className="text-xs text-white/75">{t}</span></span>)}</div>
             <ul className="mt-4 space-y-2 text-sm text-white">{top.features.slice(0, 4).map((f) => <li key={f} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" />{f}</li>)}</ul>
@@ -49,7 +48,7 @@ export default async function CategoryPage({ params }) {
       </ToolHero>
 
       <Wrap id="packages" className="bg-slate-50">
-        <Heading title={k === "partner" ? "What you get when you join" : `Packages for ${a.noun}`} text={k === "agent" ? "One payment, no auto-renewal. Pick by the number of leads you can follow up." : k === "developer" ? "One payment, no auto-renewal. Pick by the number of projects you want to promote." : k === "owner" ? "Your listing is free for as long as it is live." : "Registration is free and open to anyone with contacts in property."} />
+        <Heading title={`Packages for ${a.noun}`} text={k === "agent" ? "One payment, no auto-renewal. Pick by the number of leads you can follow up." : k === "developer" ? "One payment, no auto-renewal. Pick by the number of projects you want to promote." : "Your listing is free for as long as it is live."} />
         <YourChoice audience={k} />
         {!mine.length ? <p className="mt-8 rounded-3xl bg-white p-10 text-center text-body">{failed ? "Packages could not be loaded." : "No package is open here right now."} <a href="#talk" className="font-bold text-primary underline">Ask our team</a></p> : <PlanCards plans={mine} audience={k} finder={a.finder} dashboardUrl={DASHBOARD_URL} />}
         {!paidOwner && mine.length > 0 && <p className="mt-6 max-w-2xl text-sm leading-6 text-body">Paid promotion for owners is not open yet. <a href="#talk" className="font-bold text-primary underline">Leave your number</a> and we will tell you when it is.</p>}
@@ -57,15 +56,15 @@ export default async function CategoryPage({ params }) {
         {mine.some((p) => p.price > 0) && <p className="mt-6 text-sm text-body">See the <Link href="/refund-policy" className="font-bold text-primary underline">refund policy</Link> and <Link href="/how-it-works" className="font-bold text-primary underline">how buying works</Link>.</p>}
       </Wrap>
 
-      <Benefits title={{ owner: "Why owners list here", agent: "What helps a broker every day", developer: "What your sales team gets", partner: "Why partner with HomiqueGuide" }[k]} items={a.benefits} />
+      <Benefits title={{ owner: "Why owners list here", agent: "What helps a broker every day", developer: "What your sales team gets" }[k]} items={a.benefits} />
       {(k === "agent" || k === "developer") && <CrmPreview />}
       {mine.length > 1 && <Wrap><Heading title="Compare side by side" /><PlanCompare plans={mine} title={`Packages for ${a.noun} compared`} /></Wrap>}
-      <Steps title={k === "partner" ? "From application to first referral" : "How it works"} items={a.steps} />
+      <Steps title="How it works" items={a.steps} />
 
       <Wrap id="talk"><div className="mx-auto max-w-3xl rounded-3xl border border-slate-100 bg-white p-5 shadow-xl shadow-slate-900/5 sm:p-8"><h2 className="text-2xl font-extrabold text-heading">{TALK[k][0]}</h2><p className="mb-6 mt-1 text-sm text-body">{TALK[k][1]}</p><PackageForm audience={k} /></div></Wrap>
       <FaqWithGuide faqs={a.faqs} />
-      <FinalCta title={k === "partner" ? "Ready to refer your first client?" : "Start with a free listing today"} text={k === "partner" ? "Apply now and get your link after approval." : "Post now. You can add a package later, or never."}>
-        {k === "partner" ? <a href="#talk" className={whiteBtn}>Apply now <ArrowRight className="h-4 w-4" /></a> : <><Link href="/post-property" className={whiteBtn}>Post free <ArrowRight className="h-4 w-4" /></Link><a href="#packages" className={glassBtn}>See packages</a></>}
+      <FinalCta title="Start with a free listing today" text="Post now. You can add a package later, or never.">
+        <Link href="/post-property" className={whiteBtn}>Post free <ArrowRight className="h-4 w-4" /></Link><a href="#packages" className={glassBtn}>See packages</a>
       </FinalCta>
     </>
   );

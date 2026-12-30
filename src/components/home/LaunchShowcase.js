@@ -8,13 +8,6 @@ import { assetUrl, imageSrcSet, imageSmall } from "@/lib/api";
 import { formatCurrency, cn } from "@/lib/utils";
 
 const SLIDE_MS = 5000;
-const GRADIENTS = [
-  "from-brand-purple to-brand-indigo",
-  "from-brand-indigo to-brand-purple",
-  "from-brand-purple via-brand-indigo to-brand-blue",
-  "from-brand-deep via-brand-indigo to-brand-purple",
-];
-
 function priceLabel(price) {
   if (!price) return "Price on request";
   if (price >= 1e7) return `₹${(price / 1e7).toFixed(price % 1e7 ? 2 : 0)} Cr`;
@@ -22,143 +15,75 @@ function priceLabel(price) {
   return formatCurrency(price);
 }
 
-const hasCaption = (s) => Boolean(s?.title || s?.subtitle || s?.linkUrl);
-
-// Slide name, text and button. "dark" = sits on the image (desktop); otherwise below it (mobile).
-function Caption({ slide, dark }) {
+// The whole picture in a 16:9 frame, never cropped: a blurred copy of it fills
+// the space left by pictures of another shape. fill: a slide without text, as
+// tall as its neighbours.
+function Photo({ src, alt, load, fill, children }) {
   return (
-    <div key={slide.id}>
-      <span
-        className={cn(
-          "mb-2.5 inline-flex animate-[fadeUp_.5s_ease-out_both] items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider",
-          dark ? "bg-white/15 text-white ring-1 ring-white/30 backdrop-blur" : "bg-primary-light text-brand-purple"
-        )}
-      >
-        <Sparkles className="h-3 w-3" /> Featured
-      </span>
-      {slide.title && (
-        <h3
-          className={cn(
-            "animate-[fadeUp_.6s_.1s_ease-out_both] text-xl font-extrabold leading-tight tracking-tight sm:text-[32px]",
-            dark ? "!text-white [text-shadow:0_2px_18px_rgba(0,0,0,0.45)]" : "!text-heading"
-          )}
-        >
-          {slide.title}
-        </h3>
-      )}
-      {slide.title && (
-        <span className="mt-2 block h-1 w-14 origin-left animate-[lineIn_.7s_.25s_ease-out_both] rounded-full bg-gradient-to-r from-brand-purple via-brand-indigo to-brand-blue" />
-      )}
-      {slide.subtitle && (
-        <p className={cn("mt-2.5 max-w-xl animate-[fadeUp_.6s_.2s_ease-out_both] text-sm sm:text-base", dark ? "text-white/90" : "text-body")}>
-          {slide.subtitle}
-        </p>
-      )}
-      {slide.linkUrl && (
-        <Link
-          href={slide.linkUrl}
-          className={cn(
-            "group mt-4 inline-flex animate-[fadeUp_.6s_.3s_ease-out_both] items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-semibold shadow-lg transition",
-            dark
-              ? "bg-white text-brand-purple hover:bg-brand-purple hover:text-white"
-              : "bg-gradient-to-r from-brand-purple to-brand-indigo text-white shadow-brand-purple/30"
-          )}
-        >
-          {slide.linkLabel || "Explore"} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-        </Link>
-      )}
-    </div>
-  );
-}
-
-// Slide added in the admin panel (Banners → Featured Showcase).
-function ImageSlide({ slide, visible, load }) {
-  return (
-    <div
-      className={cn(
-        "absolute inset-0 transition-opacity duration-700",
-        visible ? "opacity-100" : "pointer-events-none opacity-0"
-      )}
-      aria-hidden={!visible}
-    >
-      {load && (
+    <div className={cn("relative aspect-video w-full shrink-0 overflow-hidden bg-slate-900", fill && "flex-1")}>
+      {load && src && (
         <>
-          <img
-            src={imageSmall(slide.imageUrl)}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            className="absolute inset-0 h-full w-full scale-125 object-cover blur-2xl brightness-90 saturate-150"
-          />
-          <img
-            src={assetUrl(slide.imageUrl)}
-            srcSet={imageSrcSet(slide.imageUrl)}
-            sizes="(min-width: 1024px) 860px, 100vw"
-            alt={slide.title || "Featured property"}
-            loading="lazy"
-            decoding="async"
-            className="absolute inset-0 h-full w-full object-contain"
-          />
+          <img src={imageSmall(src)} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full scale-125 object-cover blur-2xl brightness-90 saturate-150" />
+          <img src={assetUrl(src)} srcSet={imageSrcSet(src)} sizes="(min-width: 1024px) 860px, 100vw" alt={alt} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-contain" />
         </>
       )}
-      {hasCaption(slide) && (
-        <div className="absolute inset-x-0 bottom-0 hidden h-3/4 bg-gradient-to-t from-brand-deep/95 via-brand-deep/55 to-transparent sm:block" />
-      )}
-      {visible && hasCaption(slide) && (
-        <div className="absolute inset-x-0 bottom-0 hidden p-7 sm:block">
-          <Caption slide={slide} dark />
-        </div>
-      )}
+      {!src && <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-brand-purple to-brand-indigo"><Building2 className="h-20 w-20 text-white/25 sm:h-28 sm:w-28" /></div>}
+      {children}
     </div>
   );
 }
+const Tag = ({ children }) => <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-brand-purple shadow">{children}</span>;
+const main = "inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-gradient-to-r from-brand-purple to-brand-indigo px-4 text-sm font-semibold text-white sm:flex-none";
+const second = "inline-flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded-xl border border-brand-purple/30 px-4 text-sm font-semibold text-brand-purple hover:bg-primary-light sm:flex-none";
 
-// Fallback when no showcase slides exist: featured properties from the API.
-function PropertySlide({ p, index }) {
+// Slide added in the admin panel (Banners → Featured Showcase).
+function ImageSlide({ slide, load }) {
+  const text = slide.title || slide.subtitle;
   return (
-    <div className={cn("relative h-full overflow-hidden bg-gradient-to-br p-5 text-white sm:p-8", GRADIENTS[index % GRADIENTS.length])}>
-      <Building2 className="pointer-events-none absolute -right-6 -top-6 h-48 w-48 text-white/10 sm:h-72 sm:w-72" />
-      <div key={p.slug} className="relative flex h-full animate-[fadeUp_.5s_ease-out] flex-col">
-        <div className="flex flex-wrap gap-2">
-          <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-1 text-xs font-semibold backdrop-blur">
-            <Sparkles className="h-3 w-3" /> Featured
-          </span>
-          <span className="rounded-full bg-white/20 px-2.5 py-1 text-xs font-medium backdrop-blur">{p.type}</span>
-        </div>
-        <h3 className="mt-4 text-2xl font-extrabold tracking-tight !text-white sm:text-4xl">{p.title}</h3>
-        <p className="mt-2 flex items-center gap-1.5 text-sm text-white/85">
-          <MapPin className="h-4 w-4" /> {p.location || p.city}
-        </p>
-        <div className="mt-3 flex flex-wrap gap-4 text-sm text-white/85">
-          {p.bedrooms != null && (
-            <span className="flex items-center gap-1.5"><BedDouble className="h-4 w-4" /> {p.bedrooms} BHK</span>
-          )}
-          {p.area != null && (
-            <span className="flex items-center gap-1.5"><Ruler className="h-4 w-4" /> {p.area} sq.ft</span>
-          )}
-        </div>
-        <div className="mt-auto flex flex-col gap-4 pt-6 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-xs uppercase tracking-wider text-white/70">Price</p>
-            <p className="text-3xl font-bold">{priceLabel(p.price)}</p>
+    <>
+      <Photo src={slide.imageUrl} alt={slide.title || "Featured property"} load={load} fill={!text && !slide.linkUrl}><div className="absolute left-3 top-3"><Tag><Sparkles className="h-3 w-3" /> Featured</Tag></div></Photo>
+      {(text || slide.linkUrl) && (
+        <div className="flex flex-1 flex-col justify-center gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <div className="min-w-0">
+            {slide.title && <h3 className="text-balance break-words text-lg font-extrabold leading-snug tracking-tight text-heading sm:text-2xl">{slide.title}</h3>}
+            {slide.subtitle && <p className="mt-1 text-sm text-body sm:text-base">{slide.subtitle}</p>}
           </div>
-          <div className="flex gap-2">
-            <Link href={`/contact-us?property=${encodeURIComponent(p.slug)}`} className="flex-1 rounded-xl bg-white px-4 py-2.5 text-center text-sm font-semibold text-brand-purple transition hover:bg-primary-light sm:flex-none">
-              Book site visit
-            </Link>
-            <Link href={`/properties/${p.slug}`} className="flex-1 rounded-xl bg-white/15 px-4 py-2.5 text-center text-sm font-semibold ring-1 ring-white/40 backdrop-blur transition hover:bg-white/25 sm:flex-none">
-              Explore →
-            </Link>
-          </div>
+          {slide.linkUrl && <Link href={slide.linkUrl} className={`shrink-0 ${main} !flex-none`}>{slide.linkLabel || "Explore"} <ArrowRight className="h-4 w-4" /></Link>}
+        </div>
+      )}
+    </>
+  );
+}
+
+// Without slides from the admin panel: featured properties from the API.
+function PropertySlide({ p, load }) {
+  const facts = [
+    [MapPin, p.location || [p.locality, p.city].filter(Boolean).join(", ")],
+    [BedDouble, p.bedrooms != null && p.bedrooms !== 0 ? `${p.bedrooms} BHK` : ""],
+    [Ruler, p.area != null ? `${p.area} sq.ft` : ""],
+  ].filter((f) => f[1]);
+  return (
+    <>
+      <Photo src={p.coverUrl} alt={p.coverAlt || p.title} load={load}><div className="absolute left-3 top-3 flex flex-wrap gap-2"><Tag><Sparkles className="h-3 w-3" /> Featured</Tag>{p.type && <Tag>{p.type}</Tag>}</div></Photo>
+      <div className="flex flex-1 flex-col gap-4 p-4 sm:flex-row sm:items-end sm:justify-between sm:p-6">
+        <div className="min-w-0">
+          <h3 className="line-clamp-3 text-balance break-words text-lg font-extrabold leading-snug tracking-tight text-heading sm:line-clamp-2 sm:text-2xl">{p.title}</h3>
+          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-body">{facts.map(([Icon, t]) => <span key={t} className="flex items-center gap-1.5"><Icon className="h-4 w-4 shrink-0 text-brand-purple" /> {t}</span>)}</div>
+          <p className="mt-2 text-2xl font-extrabold text-heading">{priceLabel(p.price)}</p>
+        </div>
+        <div className="mt-auto flex shrink-0 gap-2 sm:mt-0">
+          <Link href={`/contact-us?property=${encodeURIComponent(p.slug)}`} className={second}>Book visit</Link>
+          <Link href={`/properties/${p.slug}`} className={main}>Explore <ArrowRight className="h-4 w-4" /></Link>
         </div>
       </div>
-    </div>
+    </>
   );
 }
 
 export default function LaunchShowcase({ slides = [], properties = [] }) {
   const useImages = slides.length > 0;
-  const count = useImages ? slides.length : properties.length;
+  const items = useImages ? slides : properties;
+  const count = items.length;
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [seen, setSeen] = useState(() => new Set([0]));
@@ -187,7 +112,7 @@ export default function LaunchShowcase({ slides = [], properties = [] }) {
 
           <div className="relative mb-6 flex items-center gap-4">
             <span className="hidden h-px flex-1 bg-gradient-to-r from-transparent to-brand-purple/40 sm:block" />
-            <h2 className="text-center text-2xl font-extrabold tracking-tight text-heading sm:text-3xl">
+            <h2 className="w-full text-center text-2xl font-extrabold tracking-tight text-heading sm:w-auto sm:text-3xl">
               Featured <span className="bg-gradient-to-r from-brand-purple to-brand-indigo bg-clip-text text-transparent">Showcase</span>
             </h2>
             <span className="hidden h-px flex-1 bg-gradient-to-l from-transparent to-brand-purple/40 sm:block" />
@@ -222,40 +147,21 @@ export default function LaunchShowcase({ slides = [], properties = [] }) {
                 touchX.current = null;
               }}
             >
-              <div
-                className={cn(
-                  "relative overflow-hidden rounded-2xl bg-slate-900 shadow-[0_25px_60px_-25px_rgba(27,20,102,0.6)]",
-                  useImages ? "aspect-video" : "h-[330px] sm:h-[320px]"
-                )}
-              >
-                {useImages ? (
-                  slides.map((s, i) => (
-                    <ImageSlide
-                      key={s.id}
-                      slide={s}
-                      visible={i === index}
-                      load={i === index || i === (index + 1) % count || seen.has(i)}
-                    />
-                  ))
-                ) : (
-                  <div className="absolute inset-0">
-                    <PropertySlide p={properties[index]} index={index} />
+              {/* All slides share one grid cell, so the box is as tall as the tallest and nothing is cut. */}
+              <div className="grid overflow-hidden rounded-2xl bg-white shadow-[0_25px_60px_-25px_rgba(27,20,102,0.6)]">
+                {items.map((x, i) => (
+                  <div key={x.id || x.slug} aria-hidden={i !== index} className={cn("flex min-w-0 flex-col transition-opacity duration-700 [grid-area:1/1]", i === index ? "opacity-100" : "invisible opacity-0")}>
+                    {useImages ? <ImageSlide slide={x} load={i === index || i === (index + 1) % count || seen.has(i)} /> : <PropertySlide p={x} load={i === index || i === (index + 1) % count || seen.has(i)} />}
                   </div>
-                )}
+                ))}
               </div>
-
-              {useImages && hasCaption(slides[index]) && (
-                <div className="mt-4 min-h-[96px] px-1 sm:hidden">
-                  <Caption slide={slides[index]} />
-                </div>
-              )}
 
               {count > 1 && (
                 <>
                   <button
                     type="button"
                     onClick={() => go(-1)}
-                    className="absolute -left-3 top-[28%] sm:top-[calc(50%-12px)] hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-brand-purple shadow-lg transition hover:scale-110 sm:flex"
+                    className="absolute -left-3 top-1/3 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-brand-purple shadow-lg transition hover:scale-110 sm:flex"
                     aria-label="Previous slide"
                   >
                     <ChevronLeft className="h-5 w-5" />
@@ -263,7 +169,7 @@ export default function LaunchShowcase({ slides = [], properties = [] }) {
                   <button
                     type="button"
                     onClick={() => go(1)}
-                    className="absolute -right-3 top-[28%] sm:top-[calc(50%-12px)] hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-brand-purple shadow-lg transition hover:scale-110 sm:flex"
+                    className="absolute -right-3 top-1/3 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-brand-purple shadow-lg transition hover:scale-110 sm:flex"
                     aria-label="Next slide"
                   >
                     <ChevronRight className="h-5 w-5" />

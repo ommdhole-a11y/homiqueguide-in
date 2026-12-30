@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Building2, CalendarCheck, Handshake, Home, KeyRound, PhoneCall, UserPlus } from "lucide-react";
+import { ArrowRight, Building2, CalendarCheck, Home, KeyRound, PhoneCall, UserPlus } from "lucide-react";
 import Reveal from "@/components/home/Reveal";
 import { AUDIENCE, AUDIENCES, packagePath } from "@/data/packages";
 import { ICONS } from "./icons";
@@ -58,7 +58,7 @@ export function Steps({ title, items }) {
   );
 }
 
-const WHO = { owner: Home, agent: KeyRound, developer: Building2, partner: Handshake };
+const WHO = { owner: Home, agent: KeyRound, developer: Building2 };
 export function Categories({ title = "Which one are you?", text, plans = [] }) {
   return (
     <Wrap id="categories">

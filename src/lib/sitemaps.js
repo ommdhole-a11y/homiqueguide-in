@@ -27,7 +27,6 @@ export const STATIC = [
   ["/packages/property-owners", "weekly", 0.7],
   ["/packages/brokers-agents", "weekly", 0.7],
   ["/packages/builders-developers", "weekly", 0.7],
-  ["/packages/channel-partners", "weekly", 0.6],
   ["/packages/compare", "weekly", 0.5],
   ["/how-it-works", "monthly", 0.5],
   ["/faqs", "monthly", 0.5],

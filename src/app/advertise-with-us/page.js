@@ -12,17 +12,17 @@ import { ICONS } from "@/components/packages/icons";
 export const dynamic = "force-dynamic";
 export const metadata = pageMeta("/advertise-with-us", {
   title: "Advertise Your Property and Grow Your Business",
-  description: "Connect with property seekers, promote your listings and grow your real estate business with HomiqueGuide. For owners, brokers, builders and channel partners.",
+  description: "Connect with property seekers, promote your listings and grow your real estate business with HomiqueGuide. For owners, brokers and builders.",
 });
 // Kept plain on purpose: white and light grey, colour only in the characters and the main buttons.
-const TINT = { owner: "bg-[#FBEDE6]", agent: "bg-[#E5F0EB]", developer: "bg-[#FDF3DC]", partner: "bg-[#F3EAE4]" };
+const TINT = { owner: "bg-[#FBEDE6]", agent: "bg-[#E5F0EB]", developer: "bg-[#FDF3DC]" };
 const STEPS = [["Post your property", "Add photos, price and location. It is free."], ["We review it", "Our team checks the listing before buyers see it."], ["Answer your enquiries", "Names and numbers arrive in your dashboard."], ["Promote if you want", "Pick a package only when you need more reach."]];
 const BENEFITS = [["shield", "Reviewed listings", "Your property sits next to listings our team has checked."], ["inbox", "Enquiries with a name", "Each one has a name and number, and stays in your dashboard."], ["home", "Found by city and area", "Search, city pages, locality reports and the map lead to it."], ["bell", "Follow-up reminders", "Set the next call or visit and get reminded."], ["chart", "Numbers you can check", "See views and enquiries for every listing."], ["free", "Free to start", "Pay only if you want more people to see it."]];
-const SOLUTIONS = [["Featured property", "Your listing appears before others in search with a Featured label.", "Owners, brokers"], ["Lead packages", "A stated number of leads, with a board to follow them up.", "Brokers"], ["Project pages", "Floor plans, unit types, approvals and RERA number on one page.", "Builders"], ["Your own broker page", "One link with your name and all your live listings.", "Brokers"], ["Partner referrals", "Send business to HomiqueGuide and track each referral.", "Partners"]];
+const SOLUTIONS = [["Featured property", "Your listing appears before others in search with a Featured label.", "Owners, brokers"], ["Lead packages", "A stated number of leads, with a board to follow them up.", "Brokers"], ["Project pages", "Floor plans, unit types, approvals and RERA number on one page.", "Builders"], ["Your own broker page", "One link with your name and all your live listings.", "Brokers"]];
 const BOARD = [[UserPlus, "New", [["2 BHK, Baner", "Budget ₹85 lakh"], ["Shop, Wakad", "To rent"]]], [PhoneCall, "Contacted", [["3 BHK, Hinjewadi", "Call again on Friday"]]], [CalendarCheck, "Site visit", [["Plot, Talegaon", "Saturday, 11 am"]]]];
 const WHY = [["Buyers never pay us", "Nobody has to pay to contact you."], ["One clear price", "You see the price, days and refund rule before you pay."], ["No auto-renewal", "Each package is one payment. You decide what comes next."], ["No false promises", "We never promise a sale or a rank."]];
 const FAQS = [
-  { q: "Who can advertise on HomiqueGuide?", a: "Property owners, brokers and agents, builders and developers, and channel partners. Each group has its own page and packages." },
+  { q: "Who can advertise on HomiqueGuide?", a: "Property owners, brokers and agents, and builders and developers. Each group has its own page and packages." },
   { q: "Can I list without paying?", a: "Yes. Posting a property or project is free. A package is always optional." },
   { q: "How are listings checked?", a: "Our team reviews each listing before it goes live. Buyers should still check the documents themselves before paying anyone." },
   { q: "Will I surely sell or rent my property?", a: "No one can promise that. We help more people see your property and make it easy to answer them. The result depends on the price, the property and demand in your area." },
@@ -47,7 +47,7 @@ export default async function AdvertisePage() {
           <div className="md:self-center md:pb-8">
             <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-sm text-muted"><Link href="/" className="hover:text-heading">Home</Link><ChevronRight className="h-3.5 w-3.5" /><span className="text-heading">Advertise with us</span></nav>
             <h1 className="mt-4 text-balance text-3xl font-extrabold leading-tight tracking-tight text-heading sm:text-4xl">Advertise your property and grow your business</h1>
-            <p className="mt-3 max-w-xl leading-7 text-body">Reach people who are looking for a home, shop or plot in your city. For owners, brokers, builders and partners.</p>
+            <p className="mt-3 max-w-xl leading-7 text-body">Reach people who are looking for a home, shop or plot in your city. For owners, brokers and builders.</p>
             <div className="mt-5 flex flex-wrap gap-3"><Link href="/post-property" className={main}>Post free <ArrowRight className="h-4 w-4" /></Link><a href="#callback" className={plain}>Request a callback</a></div>
           </div>
           <HeroScene className="mx-auto block w-full max-w-[21rem] md:max-w-[27rem]" />
@@ -63,7 +63,7 @@ export default async function AdvertisePage() {
               <span className="flex flex-1 flex-col p-4 sm:p-5">
                 <span className="text-base font-extrabold leading-snug text-heading sm:text-lg">{AUDIENCE[k].label}</span>
                 <span className="mt-1 hidden text-sm leading-6 text-body sm:block">{AUDIENCE[k].tagline}</span>
-                <span className="mt-auto flex items-center justify-between gap-2 pt-3 text-sm font-bold text-heading"><span>{prices.length ? `From ${rupees(Math.min(...prices))}` : k === "developer" ? "Written quote" : k === "partner" ? "Free to join" : "Free to start"}</span><ArrowRight className="h-4 w-4 shrink-0 transition group-hover:translate-x-1" /></span>
+                <span className="mt-auto flex items-center justify-between gap-2 pt-3 text-sm font-bold text-heading"><span>{prices.length ? `From ${rupees(Math.min(...prices))}` : k === "developer" ? "Written quote" : "Free to start"}</span><ArrowRight className="h-4 w-4 shrink-0 transition group-hover:translate-x-1" /></span>
               </span>
             </Link></li>
           ); })}

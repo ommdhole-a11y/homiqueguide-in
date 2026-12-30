@@ -2,13 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Building2, Handshake, Home, KeyRound, Loader2 } from "lucide-react";
+import { ArrowRight, Building2, Home, KeyRound, Loader2 } from "lucide-react";
 import { AUDIENCE, AUDIENCES, packagePath } from "@/data/packages";
 import { trackEvent } from "@/lib/analytics";
 import { useCity } from "@/components/city/CityProvider";
 import { Field, checkPerson, readChoice, saveChoice } from "./fields";
 
-const WHO = { owner: Home, agent: KeyRound, developer: Building2, partner: Handshake };
+const WHO = { owner: Home, agent: KeyRound, developer: Building2 };
 
 // First step of /advertise-with-us: who you are, what you want, how to reach
 // you. Then the page for that group opens with the answers kept.

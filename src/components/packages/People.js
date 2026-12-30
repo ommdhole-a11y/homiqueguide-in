@@ -41,10 +41,6 @@ const WHO = {
     <Torso fill="#4B5D67" /><path d="M66 151c-12 4-18 10-24 22l2 59h34l6-86ZM134 151c5 2 9 4 12 7v74h-24l-6-86Z" fill="#EE8A2E" /><path d="M43 200h36M121 200h25" stroke="#FBE7A6" strokeWidth="9" /><path d="M84 146q16 20 32 0l-4 16q-12 8-24 0Z" fill={c.shade} />
     <Arm sleeve="#4B5D67" skin={c.skin}><g transform="rotate(16 176 140)"><rect x="166" y="86" width="20" height="96" rx="9" fill="#F7F1E4" stroke="#D8CBB2" strokeWidth="2" /><ellipse cx="176" cy="93" rx="10" ry="6" fill="#D8CBB2" /></g></Arm></>,
     top: <><path d="M58 66c0-30 18-46 42-46s42 16 42 46Z" fill="#F6BC31" /><path d="M92 20h16l3 40H89Z" fill="#E3A51D" /><rect x="50" y="60" width="100" height="11" rx="5.5" fill="#E3A51D" /></> },
-  // A partner with a tablet of referrals.
-  partner: { skin: "#E3AD86", shade: "#C98F69", hair: "bun", hairColor: "#4A2C20", clothes: (c) => <>
-    <Torso fill="#7A4B3A" /><path d="M82 146h36l-10 86H92Z" fill="#FBF3E6" /><path d="M86 146q14 16 28 0l-14 22Z" fill={c.shade} /><path d="M82 146 64 162l28 52 8-38ZM118 146l18 16-28 52-8-38Z" fill="#68402F" />
-    <Arm sleeve="#7A4B3A" skin={c.skin}><rect x="148" y="98" width="48" height="60" rx="6" fill="#2B2320" /><rect x="153" y="104" width="38" height="48" rx="2" fill="#FDF7EA" /><circle cx="163" cy="117" r="4" fill="#2F6F62" /><circle cx="163" cy="130" r="4" fill="#D9694A" /><circle cx="163" cy="143" r="4" fill="#E0A23B" /><path d="M171 117h15M171 130h11M171 143h13" stroke="#BFB29A" strokeWidth="3" strokeLinecap="round" /></Arm></> },
   // Our own team, on a call.
   support: { skin: "#CF9069", shade: "#B3744F", hair: "short", hairColor: "#241A17", clothes: (c) => <>
     <Torso fill="#E0A23B" /><path d="M82 146q18 26 36 0l-4 18q-14 10-28 0Z" fill={c.shade} /><path d="M78 148q22 34 44 0" fill="none" stroke="#C4861F" strokeWidth="5" /></>,
