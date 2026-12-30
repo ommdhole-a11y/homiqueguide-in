@@ -1,9 +1,9 @@
 import { cache } from "react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { BadgeCheck, Building2, CalendarClock, CheckCircle2, Clock, Globe, HardHat, Mail, MapPin, MessageCircle, Phone, ShieldCheck } from "lucide-react";
+import { notFound, permanentRedirect } from "next/navigation";
+import { BadgeCheck, Building2, CalendarClock, CheckCircle2, Clock, Download, Globe, HardHat, Mail, MapPin, MessageCircle, Phone, ShieldCheck } from "lucide-react";
 import { JsonLd, absUrl, breadcrumbLd, itemListLd, pageMeta } from "@/lib/seo";
-import { assetUrl, imageSmall, imageSrcSet } from "@/lib/api";
+import { API_BASE, assetUrl, imageSmall, imageSrcSet } from "@/lib/api";
 import { smartGet } from "@/lib/smart";
 import ToolHero from "@/components/smart/ToolHero";
 import ListingCard from "@/components/property/ListingCard";
@@ -37,6 +37,8 @@ export async function generateMetadata({ params }) {
 export default async function BuilderPage({ params, searchParams }) {
   const b = await load(params.slug);
   if (!b) notFound();
+  // Old address, for example from a printed QR card.
+  if (b.slug !== params.slug) permanentRedirect(`/builders/${b.slug}`);
   const where = placeText(b);
   const kinds = Object.keys(STATUS).filter((k) => b.projects.some((p) => p.projectStatus === k));
   const status = kinds.includes(searchParams?.status) ? searchParams.status : "";
@@ -55,6 +57,8 @@ export default async function BuilderPage({ params, searchParams }) {
     [Clock, "Office hours", b.hours],
     [Globe, "Website", b.website && <a href={b.website} target="_blank" rel="noopener noreferrer nofollow" className={`break-all rounded font-semibold text-primary hover:underline ${ring}`}>{b.website.replace(/^https?:\/\/(www\.)?|\/$/g, "")}</a>],
   ].filter((r) => r[2]);
+  const qr = `${API_BASE}/public/india/builders/${b.slug}/qr`;
+  const stamp = encodeURIComponent(b.updatedAt || ""); // a new picture after each change
   return (
     <>
       <JsonLd data={[
@@ -112,6 +116,18 @@ export default async function BuilderPage({ params, searchParams }) {
               <a href={`tel:${b.phone}`} className={`mt-4 flex min-h-14 items-center gap-3 rounded-2xl bg-primary-light px-4 text-xl font-extrabold tabular-nums text-primary hover:underline ${ring}`}><Phone aria-hidden="true" className="h-5 w-5 shrink-0" />{showPhone(b.phone)}</a>
               {ways.length > 0 && <dl className="mt-2 divide-y divide-slate-100">{ways.map(([Icon, t, v]) => <div key={t} className="grid grid-cols-[1.25rem_minmax(0,1fr)] gap-x-3 py-3.5"><Icon aria-hidden="true" className="row-span-2 mt-0.5 h-5 w-5 text-primary" /><dt className="text-xs text-muted">{t}</dt><dd className="text-[15px] text-heading">{v}</dd></div>)}</dl>}
               <p className="mt-3 text-xs leading-5 text-muted">Prices and dates are given by the builder and can change. Check the project on your state’s RERA website before you book.</p>
+            </div>
+          </section>
+
+          <section id="qr" className={`grid scroll-mt-24 items-center gap-7 sm:grid-cols-[minmax(0,240px)_1fr] sm:gap-10 ${card}`}>
+            <a href={`${qr}.png?v=${stamp}`} target="_blank" rel="noopener noreferrer" className={`mx-auto block w-full max-w-[240px] overflow-hidden rounded-2xl border border-slate-200 ${ring}`}><img src={`${qr}.png?v=${stamp}`} width="1240" height="1754" loading="lazy" alt={`QR card of ${b.name}. Opens this page when scanned.`} className="h-auto w-full" /></a>
+            <div>
+              <H2>QR card of {b.name}</H2>
+              <p className="mt-3 max-w-xl text-[15px] leading-7 text-body">Scan it with any phone camera to open this page, with all projects, prices, photos and contact details. Share the image on WhatsApp, or print the PDF for a site office, brochure or hoarding.</p>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <a href={`${qr}.png?download=1&v=${stamp}`} className={`inline-flex min-h-12 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-bold text-white hover:bg-primary-hover ${ring}`}><Download aria-hidden="true" className="h-4 w-4" /> Download image</a>
+                <a href={`${qr}.pdf?download=1&v=${stamp}`} className={`inline-flex min-h-12 items-center gap-2 rounded-xl border-2 border-primary px-5 text-sm font-bold text-primary hover:bg-primary-light ${ring}`}><Download aria-hidden="true" className="h-4 w-4" /> Download PDF to print</a>
+              </div>
             </div>
           </section>
         </div>
