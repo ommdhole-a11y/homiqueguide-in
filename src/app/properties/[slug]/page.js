@@ -389,7 +389,7 @@ export default async function PropertyDetailPage({ params }) {
                     {property.builderName && (
                       <div className="flex items-center gap-3 rounded-2xl bg-slate-50 p-4">
                         <HardHat className="h-5 w-5 text-primary" />
-                        <div><dt className="text-xs text-muted">Builder</dt><dd className="font-semibold text-heading">{property.builderName}</dd></div>
+                        <div><dt className="text-xs text-muted">Builder</dt><dd className="font-semibold text-heading">{property.builderSlug ? <Link href={`/builders/${property.builderSlug}`} className="text-primary underline underline-offset-4">{property.builderName}</Link> : property.builderName}</dd></div>
                       </div>
                     )}
                     {property.reraNumber && (

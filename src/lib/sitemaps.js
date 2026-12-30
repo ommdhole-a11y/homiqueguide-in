@@ -84,6 +84,8 @@ export const SECTIONS = {
   pages: async () => [
     ...STATIC.map(([path, changefreq, priority]) => ({ path, changefreq, priority })),
     ...calculators.map((c) => ({ path: `/calculators/${c.slug}`, changefreq: "monthly", priority: 0.6 })),
+    // Pages in a builder's own name.
+    ...((await smartGet("/builders", 600))?.data || []).filter((b) => b.projects > 0).map((b) => ({ path: `/builders/${b.slug}`, lastmod: day(b.updatedAt), changefreq: "weekly", priority: 0.7 })),
     ...advisorTopics.map((a) => ({ path: `/advisor/${a.slug}`, lastmod: ADVISOR_UPDATED, changefreq: "monthly", priority: 0.5 })),
   ],
   posts: async () =>
