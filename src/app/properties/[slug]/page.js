@@ -555,7 +555,10 @@ export default async function PropertyDetailPage({ params }) {
                 </Link>
               </Reveal>
 
-              <PageQr type="properties" slug={property.slug} name={property.title} text="Photos, price and details on your phone. Download the card to print or share it." className={card} />
+              <div className={card}>
+                <PageQr type="properties" slug={property.slug} name={property.listerName || "HomiqueGuide"} title={`All properties by ${property.listerName || "HomiqueGuide"}`} text="Scan to see every live property of this lister, with photos and prices. Download the card to print or share it." />
+                <Link href={`/listed-by/${property.id}`} rel="nofollow" prefetch={false} className="btn-shine mt-4 inline-flex min-h-12 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-bold text-white hover:bg-primary-hover">See all their properties <ArrowRight aria-hidden="true" className="h-4 w-4" /></Link>
+              </div>
 
               <div className="flex items-center justify-between px-1">
                 <Link href="/properties" className="text-sm font-semibold text-primary hover:text-primary-hover">← All properties</Link>

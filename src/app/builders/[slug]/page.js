@@ -5,6 +5,9 @@ import { BadgeCheck, Building2, CalendarClock, CheckCircle2, Clock, Download, Gl
 import { JsonLd, absUrl, breadcrumbLd, itemListLd, pageMeta } from "@/lib/seo";
 import { API_BASE, assetUrl, imageSmall, imageSrcSet } from "@/lib/api";
 import { smartGet } from "@/lib/smart";
+import HeroCard from "@/components/property/HeroCard";
+import PhotoMarquee from "@/components/property/PhotoMarquee";
+import Reveal from "@/components/home/Reveal";
 import PageQr from "@/components/property/PageQr";
 import ToolHero from "@/components/smart/ToolHero";
 import ListingCard from "@/components/property/ListingCard";
@@ -68,8 +71,8 @@ export default async function BuilderPage({ params, searchParams }) {
         ...(b.projects.length ? [itemListLd(b.projects.map((p) => [p.title, `/properties/${p.slug}`]))] : []),
       ]} />
       <ToolHero bare crumb={b.name} Icon={HardHat} eyebrow="Builder and developer" before={b.name} highlight={where ? `in ${where}` : "New projects"} lead={b.tagline || `See the projects, prices and RERA numbers of ${b.name}, and contact them directly.`}
-        action={<div className="flex flex-wrap gap-3"><a href="#projects" className={whiteBtn}>See {b.projects.length ? count(b.projects.length) : "projects"}</a><a href="#enquiry" className={glassBtn}>Send enquiry</a></div>}>
-        <div className="mx-auto max-w-md rounded-3xl bg-white p-6 text-center text-body shadow-2xl shadow-black/25 sm:p-8 lg:mr-0">
+        action={<div className="flex flex-wrap gap-3"><a href="#projects" className={`btn-shine ${whiteBtn}`}>See {b.projects.length ? count(b.projects.length) : "projects"}</a><a href="#enquiry" className={glassBtn}>Send enquiry</a></div>}>
+        <HeroCard>
           {b.logoUrl ? <img src={assetUrl(b.logoUrl)} alt={`${b.name} logo`} width="240" height="80" className="mx-auto h-20 w-auto max-w-full object-contain" />
             : <span aria-hidden="true" className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-primary-light text-3xl font-extrabold text-primary">{b.name.split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase()}</span>}
           <p translate="no" className="mt-4 text-balance break-words text-lg font-extrabold text-heading">{b.name}</p>
@@ -79,14 +82,15 @@ export default async function BuilderPage({ params, searchParams }) {
             {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#25D366] text-sm font-bold text-slate-950 hover:bg-[#1ebe5a] ${ring}`}><MessageCircle aria-hidden="true" className="h-4 w-4" /> WhatsApp</a>}
           </div>
           <PageQr type="builders" slug={b.slug} name={b.name} stamp={b.updatedAt} text="All projects, prices and contact details on your phone." className="mt-5 border-t border-slate-100 pt-5" />
-        </div>
+        </HeroCard>
       </ToolHero>
+      <PhotoMarquee listings={b.projects} />
 
       <div className="bg-slate-50/70">
         <div className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 md:py-14 lg:px-8">
           {facts.length > 1 && <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:flex">{facts.map(([Icon, t, v]) => (
             <div key={t} className="flex min-w-0 flex-1 flex-col items-center rounded-2xl border border-slate-100 bg-white p-4 text-center">
-              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary-light text-primary"><Icon aria-hidden="true" className="h-5 w-5" /></span>
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary-light text-primary"><Icon aria-hidden="true" className="lp-bob h-5 w-5" /></span>
               <dt className="mt-3 text-xs text-muted">{t}</dt><dd className="mt-0.5 max-w-full break-words text-sm font-bold tabular-nums text-heading">{v}</dd>
             </div>
           ))}</dl>}
@@ -96,7 +100,7 @@ export default async function BuilderPage({ params, searchParams }) {
               <H2>Projects by {b.name}</H2>
               {kinds.length > 1 && b.projects.length > 3 && <nav aria-label="Project status" className="flex flex-wrap gap-2">{["", ...kinds].map((k) => <Link key={k} href={`/builders/${b.slug}${k ? `?status=${k}` : ""}#projects`} scroll={false} aria-current={status === k ? "true" : undefined} className={`inline-flex min-h-10 items-center rounded-full px-4 text-sm font-semibold ${ring} ${status === k ? "bg-primary text-white" : "bg-white text-body ring-1 ring-slate-200 hover:text-primary"}`}>{STATUS[k] || "All"}</Link>)}</nav>}
             </div>
-            {shown.length ? <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{shown.map((p) => <ListingCard key={p.id} p={p} />)}</div>
+            {shown.length ? <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{shown.map((p, i) => <Reveal key={p.id} delay={(i % 3) * 90} className="h-full"><ListingCard p={p} /></Reveal>)}</div>
               : <div className={`mt-6 text-center ${card}`}><p>No project is live right now. Ask {b.name} what is coming next.</p><a href="#enquiry" className={`mt-4 inline-flex min-h-12 items-center rounded-xl bg-primary px-5 text-sm font-bold text-white hover:bg-primary-hover ${ring}`}>Send enquiry</a></div>}
           </section>
 

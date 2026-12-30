@@ -48,6 +48,7 @@
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }
@@ -206,3 +207,43 @@
 @keyframes vhChat2 { 0%, 18% { opacity: 0; transform: translateY(8px); } 24%, 88% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; } }
 @keyframes vhChat3 { 0%, 32% { opacity: 0; } 36%, 50% { opacity: 1; } 53%, 100% { opacity: 0; } }
 @keyframes vhChat4 { 0%, 52% { opacity: 0; transform: translateY(8px); } 58%, 88% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; } }
+
+/* Lister pages: endless photo strip, light round the card, scan line on the QR */
+.lp-track { animation: lpSlide 40s linear infinite; }
+.lp-marquee:hover .lp-track, .lp-marquee:focus-within .lp-track, .lp-paused .lp-track { animation-play-state: paused; }
+@keyframes lpSlide {
+  to { transform: translateX(-50%); }
+}
+.lp-glow { background: rgba(255, 255, 255, .35); }
+.lp-glow::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 160%;
+  aspect-ratio: 1;
+  background: conic-gradient(transparent 0 55%, #bae6fd 70%, #fbcfe8 82%, #fde68a 94%, transparent);
+  transform: translate(-50%, -50%);
+  animation: lpSpin 6s linear infinite;
+}
+@keyframes lpSpin {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+/* A thin, light line, so the code still scans while it moves. */
+.lp-scan::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-top: 2px solid rgba(102, 51, 236, .75);
+  background: linear-gradient(rgba(102, 51, 236, .14), transparent 30%);
+  animation: lpScan 3s ease-in-out infinite;
+}
+@keyframes lpScan {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(98%); }
+}
+.lp-bob { animation: floaty 4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .lp-marquee { overflow-x: auto; }
+  .lp-scan::after { display: none; }
+}
