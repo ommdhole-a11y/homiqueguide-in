@@ -14,6 +14,6 @@ export const NavIcon = ({ name, className }) => { const I = ICONS[name] || Home;
 export const navItem = (active) =>
   `relative inline-flex h-10 items-center gap-1.5 px-2.5 text-[15px] font-semibold transition-colors after:absolute after:inset-x-2.5 after:bottom-0 after:h-[3px] after:origin-left after:rounded-full after:bg-gradient-to-r after:from-primary after:to-secondary after:transition-transform after:duration-300 ${active ? "text-primary after:scale-x-100" : "text-heading after:scale-x-0 hover:text-primary hover:after:scale-x-100"}`;
 
-// "Advertise with us": amber, so it stands apart from the links and from the purple Post Property button.
-export const advertiseBtn = "group inline-flex items-center gap-2 rounded-full border border-amber-300 bg-amber-100 font-bold text-amber-950 transition hover:border-amber-400 hover:bg-amber-200";
-export const AdvertiseIcon = ({ className = "h-7 w-7" }) => <span className={`flex shrink-0 items-center justify-center rounded-full bg-amber-400 text-amber-950 transition-transform duration-300 group-hover:-rotate-12 motion-reduce:transform-none ${className}`}><Megaphone className="h-4 w-4" aria-hidden="true" /></span>;
+// "Advertise with us": navy and white, so it stands apart from the links and from the purple Post Property button.
+export const advertiseBtn = "group inline-flex items-center gap-2 rounded-full border border-brand-deep/25 bg-white font-bold text-brand-deep transition hover:border-brand-deep hover:bg-slate-50";
+export const AdvertiseIcon = ({ className = "h-7 w-7" }) => <span className={`flex shrink-0 items-center justify-center rounded-full bg-brand-deep text-white transition-transform duration-300 group-hover:-rotate-12 motion-reduce:transform-none ${className}`}><Megaphone className="h-4 w-4" aria-hidden="true" /></span>;

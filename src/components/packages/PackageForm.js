@@ -46,7 +46,7 @@ export default function PackageForm({ audience = "", dealer = "", submitLabel })
   }
   if (state === "done") return (
     <div role="status" className="py-10 text-center">
-      <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600"><CheckCircle2 className="h-9 w-9" /></span>
+      <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#F1F2F8] text-primary"><CheckCircle2 className="h-9 w-9" /></span>
       <h3 className="mt-4 text-xl font-extrabold text-heading">We have your request</h3>
       <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-body">{dealer ? "You will get a call or message soon." : "Our team will call or email you. For something urgent, call +91 8878025649."}</p>
     </div>
@@ -55,7 +55,7 @@ export default function PackageForm({ audience = "", dealer = "", submitLabel })
   return (
     <form key={`${old.name || "new"}${old.who || ""}`} onSubmit={submit} noValidate className="space-y-5">
       {errors.form && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{errors.form}</p>}
-      {plan && <p className="rounded-xl bg-leaf-soft px-4 py-3 text-sm font-semibold text-leaf-deep">Package: {plan}</p>}
+      {plan && <p className="rounded-xl bg-[#F1F2F8] px-4 py-3 text-sm font-semibold text-brand-deep">Package: {plan}</p>}
       <div className="grid gap-5 sm:grid-cols-2">
         {F({ k: "name", label: "Full name", autoComplete: "name", defaultValue: old.name })}
         {F({ k: "phone", label: "Mobile number", type: "tel", inputMode: "tel", autoComplete: "tel", placeholder: "10 digit number", defaultValue: old.phone })}
