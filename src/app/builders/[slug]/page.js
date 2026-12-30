@@ -77,6 +77,14 @@ export default async function BuilderPage({ params, searchParams }) {
             <a href={`tel:${b.phone}`} className={`inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl border-2 border-primary text-sm font-bold text-primary hover:bg-primary-light ${ring}`}><Phone aria-hidden="true" className="h-4 w-4" /> Call</a>
             {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#25D366] text-sm font-bold text-slate-950 hover:bg-[#1ebe5a] ${ring}`}><MessageCircle aria-hidden="true" className="h-4 w-4" /> WhatsApp</a>}
           </div>
+          <div className="mt-5 flex items-center gap-4 border-t border-slate-100 pt-5 text-left">
+            <img src={`${qr}-code.png?v=${stamp}`} width="112" height="112" alt={`QR code of the ${b.name} page`} className="h-28 w-28 shrink-0 rounded-xl border border-slate-200" />
+            <div className="min-w-0">
+              <p className="text-sm font-bold text-heading">Scan to open this page</p>
+              <p className="mt-0.5 text-xs leading-5 text-muted">All projects, prices and contact details on your phone.</p>
+              <a href={`${qr}.png?download=1&v=${stamp}`} className={`mt-1 inline-flex min-h-9 items-center gap-1.5 rounded text-sm font-bold text-primary hover:underline ${ring}`}><Download aria-hidden="true" className="h-4 w-4" /> Download QR card</a>
+            </div>
+          </div>
         </div>
       </ToolHero>
 
