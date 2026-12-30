@@ -22,7 +22,7 @@ export default function PlanCompare({ plans, title }) {
   const by = expand(plans);
   const all = [...new Set(Object.values(by).flat())];
   const features = all.filter((f) => !count(f));
-  const counted = [...new Map(all.filter(count).map((f) => [same(count(f)[2]), count(f)[2]]))].map(([key, label]) => [label[0].toUpperCase() + label.slice(1), (p) => by[p.name].map(count).find((m) => m && same(m[2]) === key)?.[1] || "–"]);
+  const counted = [...new Map(all.filter(count).map((f) => [same(count(f)[2]), count(f)[2]]))].map(([key, label]) => [label[0].toUpperCase() + label.slice(1), (p) => by[p.name].map(count).findLast((m) => m && same(m[2]) === key)?.[1] || "–"]);
   const rows = [["Price", money], ["Valid for", (p) => (p.price == null ? "By quote" : `${p.durationDays} days`)], ...(plans.some((p) => p.leads) ? [["Leads", (p) => p.leads || "–"]] : []), ...counted];
   return (
     <div className="relative mt-8 overflow-x-auto rounded-3xl border border-slate-200 bg-white" tabIndex={0} role="region" aria-label={title}>
