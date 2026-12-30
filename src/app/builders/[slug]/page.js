@@ -1,106 +1,121 @@
+import { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, Building2, Check } from "lucide-react";
-import { JsonLd, absUrl, itemListLd } from "@/lib/seo";
+import { BadgeCheck, Building2, CalendarClock, CheckCircle2, Clock, Globe, HardHat, Mail, MapPin, MessageCircle, Phone, ShieldCheck } from "lucide-react";
+import { JsonLd, absUrl, breadcrumbLd, itemListLd, pageMeta } from "@/lib/seo";
 import { assetUrl, imageSmall, imageSrcSet } from "@/lib/api";
-import { STATUS, builderMeta, builderViewport, loadBuilder, placeOf, possessionOf, priceOf } from "@/lib/builders";
-import BuilderFrame, { Box, H2, solid } from "@/components/builders/BuilderFrame";
-import BuilderContact from "@/components/builders/BuilderContact";
+import { smartGet } from "@/lib/smart";
+import ToolHero from "@/components/smart/ToolHero";
+import ListingCard from "@/components/property/ListingCard";
+import BuilderForm from "@/components/builders/BuilderForm";
+import { glassBtn, whiteBtn } from "@/components/packages/Sections";
 
 export const dynamic = "force-dynamic";
+const load = cache(async (slug) => (/^[a-z0-9-]{2,60}$/.test(slug) ? (await smartGet(`/builders/${slug}`, 30))?.data : null) || null);
+const STATUS = { upcoming: "Upcoming", under_construction: "Under construction", ready: "Ready to move" };
 const citiesOf = (b) => [...new Set(b.projects.map((p) => p.city).filter(Boolean))];
+const placeText = (b) => { const c = citiesOf(b); return c.length > 2 ? `${c.slice(0, 2).join(", ")} and more cities` : c.join(" and ") || b.city; };
+const showPhone = (p) => (/^\+91\d{10}$/.test(p) ? `+91 ${p.slice(3, 8)} ${p.slice(8)}` : p);
+const count = (n) => `${n} ${n === 1 ? "project" : "projects"}`;
+// Same card and spacing as the property pages.
+const card = "rounded-3xl border border-slate-100 bg-white p-5 shadow-[0_2px_16px_rgba(15,23,42,0.05)] sm:p-7";
+const ring = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
+const H2 = ({ children, sub }) => <><h2 className="text-balance text-xl font-extrabold tracking-tight text-heading sm:text-2xl">{children}</h2>{sub && <p className="mt-1 text-sm text-muted">{sub}</p>}</>;
 
 export async function generateMetadata({ params }) {
-  const b = await loadBuilder(params.slug);
+  const b = await load(params.slug);
   if (!b) return {};
-  const where = citiesOf(b).slice(0, 2).join(" and ") || b.city;
-  return builderMeta(b, `/builders/${b.slug}`, {
-    title: `${b.name}: Projects${where ? ` in ${where}` : ""}, Prices and Contact`,
-    description: `${b.tagline ? `${b.tagline.replace(/[.\s]+$/, "")}. ` : ""}See ${b.projects.length} ${b.projects.length === 1 ? "project" : "projects"} by ${b.name}${where ? ` in ${where}` : ""} with prices, RERA numbers and photos, and contact the builder.`,
-    image: assetUrl(b.coverUrl || b.projects[0]?.coverUrl || ""),
+  const where = placeText(b);
+  return pageMeta(`/builders/${b.slug}`, {
+    title: `${b.name}: Projects${where ? ` in ${where}` : ""}`,
+    description: `${b.tagline ? `${b.tagline.replace(/[.\s]+$/, "")}. ` : ""}See ${count(b.projects.length)} by ${b.name}${where ? ` in ${where}` : ""} with prices, photos and RERA numbers, and contact the builder.`,
+    ...(b.coverUrl || b.projects[0]?.coverUrl ? { image: assetUrl(b.coverUrl || b.projects[0].coverUrl) } : {}),
     noindex: !b.projects.length, // nothing to read yet
   });
 }
 
-export const generateViewport = async ({ params }) => builderViewport(await loadBuilder(params.slug));
-
-function Project({ b, p, wide }) {
-  const when = possessionOf(p);
-  const facts = [["Homes", p.configurations?.join(", ") || p.type], ["Possession", p.projectStatus === "ready" ? "" : when], ["RERA", p.reraNumber]].filter((x) => x[1]);
-  return (
-    <li className={wide ? "md:col-span-2" : ""}>
-      <Link href={`/builders/${b.slug}/${p.slug}`} className={`group block h-full overflow-hidden rounded-xl border border-slate-200 bg-white transition-shadow hover:shadow-xl hover:shadow-slate-900/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--b-strong)] ${wide ? "md:grid md:grid-cols-[1.35fr_1fr]" : ""}`}>
-        <div className={`relative overflow-hidden bg-[var(--b-soft)] ${wide ? "aspect-[16/10] md:aspect-auto md:min-h-[360px]" : "aspect-[16/10]"}`}>
-          {p.coverUrl ? <img src={imageSmall(p.coverUrl)} srcSet={imageSrcSet(p.coverUrl)} sizes={wide ? "(min-width:768px) 640px, 100vw" : "(min-width:768px) 560px, 100vw"} width="640" height="400" loading="lazy" alt={p.coverAlt || p.title} className="absolute inset-0 h-full w-full object-cover" /> : <Building2 aria-hidden="true" className="absolute inset-0 m-auto h-16 w-16 text-[var(--b-line)]" />}
-        </div>
-        <div className="flex flex-col p-5 sm:p-7">
-          {STATUS[p.projectStatus] && <p className="text-sm font-bold text-[var(--b-strong)]">{STATUS[p.projectStatus]}</p>}
-          <h3 className="mt-1 text-balance break-words text-xl font-extrabold leading-snug text-slate-900 sm:text-2xl">{p.title}</h3>
-          <p className="mt-1">{placeOf(p)}</p>
-          <p className="mt-4 text-xl font-extrabold tabular-nums text-slate-900">{priceOf(p)}</p>
-          {facts.length > 0 && <dl className="mt-4 space-y-1.5 text-[15px]">{facts.map(([t, v]) => <div key={t} className="grid grid-cols-[6rem_minmax(0,1fr)] gap-2"><dt className="text-slate-600">{t}</dt><dd className="break-words font-semibold text-slate-900">{v}</dd></div>)}</dl>}
-          <span className="mt-6 inline-flex items-center gap-2 font-bold text-[var(--b-strong)]">View Project <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:translate-x-1 motion-reduce:transform-none" /></span>
-        </div>
-      </Link>
-    </li>
-  );
-}
-
 export default async function BuilderPage({ params, searchParams }) {
-  const b = await loadBuilder(params.slug);
+  const b = await load(params.slug);
   if (!b) notFound();
-  const cover = b.coverUrl || b.projects.find((p) => p.coverUrl)?.coverUrl;
-  const cities = citiesOf(b);
+  const where = placeText(b);
   const kinds = Object.keys(STATUS).filter((k) => b.projects.some((p) => p.projectStatus === k));
   const status = kinds.includes(searchParams?.status) ? searchParams.status : "";
   const shown = status ? b.projects.filter((p) => p.projectStatus === status) : b.projects;
+  const wa = b.whatsapp && `https://wa.me/${b.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(`Hello ${b.name}, I found you on HomiqueGuide and would like details of your projects.`)}`;
   const facts = [
-    ["Projects on This Page", b.projects.length || ""],
-    [cities.length > 1 ? "Cities" : "City", cities.join(", ") || b.city],
-    ["Building Since", b.since],
-    ["Completed", b.delivered],
-    ["RERA Registration", b.reraNumber],
-  ].filter((f) => f[1]);
+    [Building2, "Live projects", b.projects.length || ""],
+    [MapPin, citiesOf(b).length > 1 ? "Cities" : "City", citiesOf(b).join(", ") || b.city],
+    [CalendarClock, "Building since", b.since],
+    [CheckCircle2, "Completed", b.delivered],
+    [ShieldCheck, "RERA registration", b.reraNumber],
+  ].filter((f) => f[2]);
+  const ways = [
+    [Mail, "Email", b.email && <a href={`mailto:${b.email}`} className={`break-all rounded font-semibold text-primary hover:underline ${ring}`}>{b.email}</a>],
+    [MapPin, "Office", b.address && <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${b.name}, ${b.address}`)}`} target="_blank" rel="noopener noreferrer" className={`rounded font-semibold text-primary hover:underline ${ring}`}>{b.address}</a>],
+    [Clock, "Office hours", b.hours],
+    [Globe, "Website", b.website && <a href={b.website} target="_blank" rel="noopener noreferrer nofollow" className={`break-all rounded font-semibold text-primary hover:underline ${ring}`}>{b.website.replace(/^https?:\/\/(www\.)?|\/$/g, "")}</a>],
+  ].filter((r) => r[2]);
   return (
-    <BuilderFrame b={b}>
+    <>
       <JsonLd data={[
-        { "@type": "Organization", name: b.name, url: b.website || absUrl(`/builders/${b.slug}`), telephone: b.phone, ...(b.logoUrl ? { logo: absUrl(assetUrl(b.logoUrl)) } : {}), ...(b.email ? { email: b.email } : {}), ...(b.address ? { address: b.address } : {}), ...(b.since ? { foundingDate: String(b.since) } : {}) },
+        breadcrumbLd([[b.name, `/builders/${b.slug}`]]),
+        { "@type": "Organization", name: b.name, url: b.website || absUrl(`/builders/${b.slug}`), telephone: b.phone, ...(b.logoUrl ? { logo: absUrl(assetUrl(b.logoUrl)) } : {}), ...(b.address ? { address: b.address } : {}), ...(b.since ? { foundingDate: String(b.since) } : {}) },
         ...(b.projects.length ? [itemListLd(b.projects.map((p) => [p.title, `/properties/${p.slug}`]))] : []),
       ]} />
-      <section className="bg-[var(--b)] text-[var(--b-ink)] md:relative">
-        <div className={`mx-auto flex max-w-6xl flex-col justify-center px-4 py-12 sm:px-6 md:py-16 ${cover ? "md:min-h-[440px] md:[&>*]:max-w-[calc(50%-3rem)]" : ""}`}>
-          <h1 translate="no" className="text-balance break-words text-4xl font-extrabold leading-[1.05] tracking-tight !text-[var(--b-ink)] sm:text-5xl lg:text-6xl">{b.name}</h1>
-          {b.tagline && <p className="mt-4 max-w-lg text-pretty text-lg leading-8">{b.tagline}</p>}
-          <div className="mt-7 flex flex-wrap gap-3">
-            <a href="#projects" className="inline-flex min-h-12 items-center rounded-lg bg-[var(--b-ink)] px-5 font-bold text-[var(--b)] transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--b-ink)]">See Projects</a>
-            <a href="#contact" className="inline-flex min-h-12 items-center rounded-lg border-2 border-[var(--b-ink)] px-5 font-bold transition-opacity hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--b-ink)]">Send an Enquiry</a>
+      <ToolHero bare crumb={b.name} Icon={HardHat} eyebrow="Builder and developer" before={b.name} highlight={where ? `in ${where}` : "New projects"} lead={b.tagline || `See the projects, prices and RERA numbers of ${b.name}, and contact them directly.`}
+        action={<div className="flex flex-wrap gap-3"><a href="#projects" className={whiteBtn}>See {b.projects.length ? count(b.projects.length) : "projects"}</a><a href="#enquiry" className={glassBtn}>Send enquiry</a></div>}>
+        <div className="mx-auto max-w-md rounded-3xl bg-white p-6 text-center text-body shadow-2xl shadow-black/25 sm:p-8 lg:mr-0">
+          {b.logoUrl ? <img src={assetUrl(b.logoUrl)} alt={`${b.name} logo`} width="240" height="80" className="mx-auto h-20 w-auto max-w-full object-contain" />
+            : <span aria-hidden="true" className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-primary-light text-3xl font-extrabold text-primary">{b.name.split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase()}</span>}
+          <p translate="no" className="mt-4 text-balance break-words text-lg font-extrabold text-heading">{b.name}</p>
+          <a href={`tel:${b.phone}`} className={`mt-1 inline-block rounded text-2xl font-extrabold tabular-nums tracking-tight text-primary hover:underline sm:text-3xl ${ring}`}>{showPhone(b.phone)}</a>
+          <div className="mt-5 flex gap-3">
+            <a href={`tel:${b.phone}`} className={`inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl border-2 border-primary text-sm font-bold text-primary hover:bg-primary-light ${ring}`}><Phone aria-hidden="true" className="h-4 w-4" /> Call</a>
+            {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#25D366] text-sm font-bold text-slate-950 hover:bg-[#1ebe5a] ${ring}`}><MessageCircle aria-hidden="true" className="h-4 w-4" /> WhatsApp</a>}
           </div>
         </div>
-        {cover && <div className="relative aspect-[16/10] md:absolute md:inset-y-0 md:right-0 md:aspect-auto md:w-1/2"><img src={imageSmall(cover)} srcSet={imageSrcSet(cover)} sizes="(min-width:768px) 50vw, 100vw" width="960" height="600" fetchPriority="high" alt={`A project by ${b.name}`} className="absolute inset-0 h-full w-full object-cover" /></div>}
-      </section>
-      {facts.length > 0 && <div className="border-b border-slate-200"><dl className="mx-auto flex max-w-6xl flex-wrap gap-x-12 gap-y-5 px-4 py-7 sm:px-6">{facts.map(([t, v]) => <div key={t} className="min-w-0 max-w-full"><dt className="text-sm text-slate-600">{t}</dt><dd className="mt-0.5 break-words text-lg font-extrabold tabular-nums text-slate-900">{v}</dd></div>)}</dl></div>}
+      </ToolHero>
 
-      <Box id="projects">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <H2>Projects</H2>
-          {kinds.length > 1 && b.projects.length > 3 && <nav aria-label="Project status" className="flex flex-wrap gap-2">{["", ...kinds].map((k) => <Link key={k} href={`/builders/${b.slug}${k ? `?status=${k}` : ""}#projects`} scroll={false} aria-current={status === k ? "true" : undefined} className={`inline-flex min-h-11 items-center rounded-lg border px-4 text-sm font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--b-strong)] ${status === k ? "border-[var(--b-strong)] bg-[var(--b-soft)] text-[var(--b-strong)]" : "border-slate-300 text-slate-700 hover:border-slate-900"}`}>{STATUS[k] || "All"}</Link>)}</nav>}
-        </div>
-        {shown.length ? <ul className="mt-8 grid gap-6 md:grid-cols-2">{shown.map((p, i) => <Project key={p.id} b={b} p={p} wide={shown.length % 2 === 1 && i === 0} />)}</ul>
-          : <div className="mt-8 rounded-xl border border-slate-200 p-8"><p>No project is listed right now. Ask {b.name} what is coming next.</p><a href="#contact" className={`${solid} mt-5`}>Send an Enquiry</a></div>}
-      </Box>
-
-      {(b.about || b.highlights.length > 0) && (
-        <Box id="about" className="border-t border-slate-200">
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)] lg:gap-16">
-            <H2>About {b.name}</H2>
-            <div>
-              {b.about && <p className="max-w-[68ch] whitespace-pre-line text-pretty text-[17px] leading-8">{b.about}</p>}
-              {b.highlights.length > 0 && <ul className={`grid gap-x-8 gap-y-3 sm:grid-cols-2 ${b.about ? "mt-8" : ""}`}>{b.highlights.map((h) => <li key={h} className="flex gap-3 font-semibold text-slate-900"><Check aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-[var(--b-strong)]" /><span className="min-w-0 break-words">{h}</span></li>)}</ul>}
+      <div className="bg-slate-50/70">
+        <div className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 md:py-14 lg:px-8">
+          {facts.length > 1 && <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:flex">{facts.map(([Icon, t, v]) => (
+            <div key={t} className="flex min-w-0 flex-1 flex-col items-center rounded-2xl border border-slate-100 bg-white p-4 text-center">
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary-light text-primary"><Icon aria-hidden="true" className="h-5 w-5" /></span>
+              <dt className="mt-3 text-xs text-muted">{t}</dt><dd className="mt-0.5 max-w-full break-words text-sm font-bold tabular-nums text-heading">{v}</dd>
             </div>
-          </div>
-        </Box>
-      )}
-      <BuilderContact b={b} />
-    </BuilderFrame>
+          ))}</dl>}
+
+          <section id="projects" className="scroll-mt-24">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <H2>Projects by {b.name}</H2>
+              {kinds.length > 1 && b.projects.length > 3 && <nav aria-label="Project status" className="flex flex-wrap gap-2">{["", ...kinds].map((k) => <Link key={k} href={`/builders/${b.slug}${k ? `?status=${k}` : ""}#projects`} scroll={false} aria-current={status === k ? "true" : undefined} className={`inline-flex min-h-10 items-center rounded-full px-4 text-sm font-semibold ${ring} ${status === k ? "bg-primary text-white" : "bg-white text-body ring-1 ring-slate-200 hover:text-primary"}`}>{STATUS[k] || "All"}</Link>)}</nav>}
+            </div>
+            {shown.length ? <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{shown.map((p) => <ListingCard key={p.id} p={p} />)}</div>
+              : <div className={`mt-6 text-center ${card}`}><p>No project is live right now. Ask {b.name} what is coming next.</p><a href="#enquiry" className={`mt-4 inline-flex min-h-12 items-center rounded-xl bg-primary px-5 text-sm font-bold text-white hover:bg-primary-hover ${ring}`}>Send enquiry</a></div>}
+          </section>
+
+          {(b.about || b.highlights.length > 0) && (
+            <section id="about" className={`scroll-mt-24 ${b.coverUrl ? "grid gap-7 lg:grid-cols-[1fr_1.2fr] lg:items-center" : ""} ${card}`}>
+              {b.coverUrl && <img src={imageSmall(b.coverUrl)} srcSet={imageSrcSet(b.coverUrl)} sizes="(min-width:1024px) 520px, 100vw" width="640" height="440" loading="lazy" alt={`Work by ${b.name}`} className="aspect-[16/11] w-full rounded-2xl object-cover" />}
+              <div className="min-w-0">
+                <H2>About {b.name}</H2>
+                {b.about && <p className="mt-4 max-w-[75ch] whitespace-pre-line break-words text-[15px] leading-7 text-body">{b.about}</p>}
+                {b.highlights.length > 0 && <ul className="mt-5 grid gap-2.5 sm:grid-cols-2">{b.highlights.map((h) => <li key={h} className="flex gap-2.5 text-sm font-semibold text-heading"><BadgeCheck aria-hidden="true" className="h-5 w-5 shrink-0 text-primary" /><span className="min-w-0 break-words">{h}</span></li>)}</ul>}
+              </div>
+            </section>
+          )}
+
+          <section id="enquiry" className="grid scroll-mt-24 gap-5 lg:grid-cols-[1.3fr_1fr] lg:items-start">
+            <div className={card}><H2 sub="Tell them the project and home size you want.">Send an enquiry to {b.name}</H2><BuilderForm builder={{ slug: b.slug, name: b.name }} projects={b.projects.map(({ slug, title }) => ({ slug, title }))} /></div>
+            <div className={card}>
+              <H2>Contact</H2>
+              <a href={`tel:${b.phone}`} className={`mt-4 flex min-h-14 items-center gap-3 rounded-2xl bg-primary-light px-4 text-xl font-extrabold tabular-nums text-primary hover:underline ${ring}`}><Phone aria-hidden="true" className="h-5 w-5 shrink-0" />{showPhone(b.phone)}</a>
+              {ways.length > 0 && <dl className="mt-2 divide-y divide-slate-100">{ways.map(([Icon, t, v]) => <div key={t} className="grid grid-cols-[1.25rem_minmax(0,1fr)] gap-x-3 py-3.5"><Icon aria-hidden="true" className="row-span-2 mt-0.5 h-5 w-5 text-primary" /><dt className="text-xs text-muted">{t}</dt><dd className="text-[15px] text-heading">{v}</dd></div>)}</dl>}
+              <p className="mt-3 text-xs leading-5 text-muted">Prices and dates are given by the builder and can change. Check the project on your state’s RERA website before you book.</p>
+            </div>
+          </section>
+        </div>
+      </div>
+    </>
   );
 }

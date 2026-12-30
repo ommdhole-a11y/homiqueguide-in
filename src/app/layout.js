@@ -8,7 +8,6 @@ import "./globals.css";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import MobileTabBar from "@/components/layout/MobileTabBar";
-import SiteChrome from "@/components/layout/SiteChrome";
 import CityProvider from "@/components/city/CityProvider";
 import PostPropertyLinks from "@/components/property/PostPropertyLinks";
 import RefCookie from "@/components/packages/RefCookie";
@@ -55,9 +54,11 @@ export default function RootLayout({ children }) {
         <CityProvider>
         <PostPropertyLinks />
         <RefCookie />
-        <SiteChrome><Header /></SiteChrome>
+        <Header />
         <main className="min-h-screen">{children}</main>
-        <SiteChrome><Footer /><MobileTabBar /><GharDost /></SiteChrome>
+        <Footer />
+        <MobileTabBar />
+        <GharDost />
         <CookieConsent />
         </CityProvider>
         {GA_ID && (

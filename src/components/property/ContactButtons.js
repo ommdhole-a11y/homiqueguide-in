@@ -185,7 +185,7 @@ export default function ContactButtons({ region, slug, title, price, size, place
       <div className={variant === "inline" ? "" : "rounded-2xl border border-slate-100 bg-white p-5 shadow-sm"}>
         {listerName && (
           <div className="mb-4 flex items-center gap-3">
-            {listerPhoto ? <img src={assetUrl(listerPhoto)} alt="" className="h-12 w-12 rounded-full object-cover ring-2 ring-primary/15" /> : <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-light text-primary"><UserRound className="h-5 w-5" /></span>}
+            {listerPhoto ? <img src={assetUrl(listerPhoto)} alt="" className={listedBy === "builder" ? "h-12 w-16 rounded-xl bg-white object-contain p-1 ring-1 ring-slate-200" : "h-12 w-12 rounded-full object-cover ring-2 ring-primary/15"} /> : <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-light text-primary"><UserRound className="h-5 w-5" /></span>}
             <div className="min-w-0">
               <p className="text-xs text-muted">Posted by</p>
               <p className="truncate font-semibold text-heading">{listerName} <span className="ml-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-body">{role}</span></p>

@@ -384,12 +384,19 @@ export default async function PropertyDetailPage({ params }) {
               <Reveal as="section" id="about" className={card}>
                 <SectionTitle>About this {isProject ? "project" : "property"}</SectionTitle>
                 <p className="whitespace-pre-line text-[15px] leading-7 text-body">{property.description}</p>
-                {isProject && (property.builderName || property.reraNumber) && (
+                {property.builderSlug && (
+                  <Link href={`/builders/${property.builderSlug}`} className="group mt-5 flex items-center gap-4 rounded-2xl border border-slate-200 p-4 hover:border-primary/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+                    <span className="flex h-14 w-20 shrink-0 items-center justify-center rounded-xl bg-slate-50 p-1.5">{property.builderLogo ? <img src={assetUrl(property.builderLogo)} alt="" width="80" height="56" loading="lazy" className="max-h-full max-w-full object-contain" /> : <HardHat aria-hidden="true" className="h-6 w-6 text-primary" />}</span>
+                    <span className="min-w-0 flex-1"><span className="block text-xs text-muted">Project by</span><span className="block break-words font-bold text-heading">{property.builderPageName}</span></span>
+                    <span className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-primary">All projects <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
+                  </Link>
+                )}
+                {isProject && ((property.builderName && !property.builderSlug) || property.reraNumber) && (
                   <dl className="mt-5 grid gap-3 sm:grid-cols-2">
-                    {property.builderName && (
+                    {property.builderName && !property.builderSlug && (
                       <div className="flex items-center gap-3 rounded-2xl bg-slate-50 p-4">
                         <HardHat className="h-5 w-5 text-primary" />
-                        <div><dt className="text-xs text-muted">Builder</dt><dd className="font-semibold text-heading">{property.builderSlug ? <Link href={`/builders/${property.builderSlug}`} className="text-primary underline underline-offset-4">{property.builderName}</Link> : property.builderName}</dd></div>
+                        <div><dt className="text-xs text-muted">Builder</dt><dd className="font-semibold text-heading">{property.builderName}</dd></div>
                       </div>
                     )}
                     {property.reraNumber && (
