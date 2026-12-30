@@ -24,7 +24,7 @@ export default function BrokerDay() {
       <img src="/advertise/broker-seat.webp" width="620" height="1149" alt="A property broker with a tablet" fetchPriority="high" className="lh-seat" />
       <div className="lh-day">
         <div className="flex items-baseline justify-between gap-2"><p className="text-lg font-extrabold text-heading">Today</p><p className="text-sm text-body" role="status">{n} of 4 done</p></div>
-        <span aria-hidden="true" className="mt-2.5 block h-1.5 overflow-hidden rounded-full bg-primary-light"><i className="block h-full rounded-full bg-primary transition-[width] duration-500" style={{ width: `${n * 25}%` }} /></span>
+        <span aria-hidden="true" className="mt-2.5 block h-1.5 overflow-hidden rounded-full bg-leaf-soft"><i className="block h-full rounded-full bg-leaf transition-[width] duration-500" style={{ width: `${n * 25}%` }} /></span>
         <ul className="mt-2">{JOBS.map(([time, job, who], i) => (
           <li key={time}><button type="button" aria-pressed={done[i]} onClick={() => tick(i)} className={`lh-job ${done[i] ? "is-done" : ""}`}>
             <span className="lh-tick"><Check className="h-4 w-4" strokeWidth={3.5} /></span>

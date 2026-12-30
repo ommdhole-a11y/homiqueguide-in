@@ -28,16 +28,16 @@ export default function Journey() {
     <div ref={ref} className="mt-7 grid grid-cols-1 items-center gap-8 md:mt-10 md:grid-cols-[minmax(0,400px)_minmax(0,1fr)] md:gap-16">
       <figure>
         <div className="adv-card" data-step={s}>
-          <div className="relative aspect-[16/10] overflow-hidden rounded-t-[1.25rem] bg-primary-light">
+          <div className="relative aspect-[16/10] overflow-hidden rounded-t-[1.25rem] bg-leaf-soft">
             <img src="/advertise/homes-900.webp" alt="" loading="lazy" width="900" height="507" className="h-full w-full object-cover object-right" />
-            <span className="adv-tag adv-from-3 left-3 bg-amber-300 text-amber-950"><Star className="h-3.5 w-3.5 fill-current" /> Featured</span>
+            <span className="adv-tag adv-from-3 left-3 bg-leaf-deep text-white"><Star className="h-3.5 w-3.5 fill-current" /> Featured</span>
             <span className="adv-tag adv-from-1 right-3 bg-emerald-600 text-white"><BadgeCheck className="h-4 w-4" /> Reviewed</span>
           </div>
           <div className="p-5">
             <p className="text-lg font-extrabold text-heading">2 BHK flat</p>
-            <p className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-sm text-body"><span className="flex items-center gap-1"><MapPin className="h-4 w-4 text-primary" /> Baner, Pune</span><span className="flex items-center gap-1"><IndianRupee className="h-4 w-4 text-primary" /> 85 lakh</span></p>
+            <p className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-sm text-body"><span className="flex items-center gap-1"><MapPin className="h-4 w-4 text-leaf" /> Baner, Pune</span><span className="flex items-center gap-1"><IndianRupee className="h-4 w-4 text-leaf" /> 85 lakh</span></p>
           </div>
-          <div className="adv-toast adv-from-2"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-white"><UserPlus className="h-4 w-4" /></span><p className="text-sm leading-5"><b className="block text-heading">New enquiry</b><span className="text-body">Name and number received</span></p></div>
+          <div className="adv-toast adv-from-2"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-leaf text-white"><UserPlus className="h-4 w-4" /></span><p className="text-sm leading-5"><b className="block text-heading">New enquiry</b><span className="text-body">Name and number received</span></p></div>
         </div>
         <figcaption className="mt-9 text-center text-xs text-muted">Example listing</figcaption>
       </figure>

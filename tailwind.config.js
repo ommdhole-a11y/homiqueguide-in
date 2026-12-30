@@ -25,6 +25,8 @@ module.exports = {
           blue: "#1E3BEB",
           deep: "#1B1466",
         },
+        // Natural tones for the advertise and package pages.
+        leaf: { DEFAULT: "#2F6B57", deep: "#1F3A34", soft: "#EAF0EC" },
         heading: "#0F172A",
         body: "#475569",
         muted: "#64748B",

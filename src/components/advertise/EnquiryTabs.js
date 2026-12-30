@@ -25,8 +25,8 @@ export default function EnquiryTabs({ plans }) {
   }
   return (
     <>
-      <div role="group" aria-label="What would you like?" className="grid grid-cols-2 gap-1 rounded-2xl bg-primary-light p-1">
-        {TABS.map(([k, t]) => <button key={k} type="button" aria-pressed={tab === k} onClick={() => setTab(k)} className={`rounded-xl px-2 py-3 text-sm font-bold transition ${tab === k ? "bg-white text-primary shadow-sm" : "text-body hover:text-heading"}`}>{t}</button>)}
+      <div role="group" aria-label="What would you like?" className="grid grid-cols-2 gap-1 rounded-2xl bg-leaf-soft p-1">
+        {TABS.map(([k, t]) => <button key={k} type="button" aria-pressed={tab === k} onClick={() => setTab(k)} className={`rounded-xl px-2 py-3 text-sm font-bold transition ${tab === k ? "bg-white text-leaf-deep shadow-sm" : "text-body hover:text-heading"}`}>{t}</button>)}
       </div>
       <div className="mt-6" hidden={tab !== "callback"}><PackageForm /></div>
       <div className="mt-6" hidden={tab !== "find"}><PackageQuiz plans={plans} onCall={call} /></div>

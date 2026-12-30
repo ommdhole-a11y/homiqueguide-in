@@ -55,7 +55,7 @@ export default function PackageForm({ audience = "", dealer = "", submitLabel })
   return (
     <form key={`${old.name || "new"}${old.who || ""}`} onSubmit={submit} noValidate className="space-y-5">
       {errors.form && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{errors.form}</p>}
-      {plan && <p className="rounded-xl bg-primary-light px-4 py-3 text-sm font-semibold text-primary">Package: {plan}</p>}
+      {plan && <p className="rounded-xl bg-leaf-soft px-4 py-3 text-sm font-semibold text-leaf-deep">Package: {plan}</p>}
       <div className="grid gap-5 sm:grid-cols-2">
         {F({ k: "name", label: "Full name", autoComplete: "name", defaultValue: old.name })}
         {F({ k: "phone", label: "Mobile number", type: "tel", inputMode: "tel", autoComplete: "tel", placeholder: "10 digit number", defaultValue: old.phone })}

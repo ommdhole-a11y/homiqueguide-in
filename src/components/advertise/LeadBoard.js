@@ -34,10 +34,10 @@ export default function LeadBoard() {
       <div className="grid grid-cols-3 gap-1.5 sm:gap-3">
         {COLS.map(([Icon, name], c) => (
           <div key={name} className="min-h-[15.5rem] rounded-2xl bg-white/70 p-1.5 sm:p-3">
-            <p className="flex items-center gap-1.5 px-1 py-1.5 text-xs font-bold text-heading sm:text-sm"><Icon className="hidden h-4 w-4 text-primary sm:block" /> {name}</p>
+            <p className="flex items-center gap-1.5 px-1 py-1.5 text-xs font-bold text-heading sm:text-sm"><Icon className="hidden h-4 w-4 text-leaf sm:block" /> {name}</p>
             <div className="mt-1 space-y-1.5 sm:space-y-2">
               {LEADS.map(([title, notes], i) => at[i] === c && (
-                <button key={title} ref={(el) => { cards.current[i] = el; }} type="button" onClick={() => move(i)} aria-label={`${title}, ${name}. Move to ${COLS[(c + 1) % 3][1]}`} className="relative block w-full rounded-xl bg-white p-2 text-left shadow-[0_2px_10px_rgba(27,20,102,.12)] transition-shadow hover:shadow-[0_8px_22px_rgba(27,20,102,.22)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary sm:p-3">
+                <button key={title} ref={(el) => { cards.current[i] = el; }} type="button" onClick={() => move(i)} aria-label={`${title}, ${name}. Move to ${COLS[(c + 1) % 3][1]}`} className="relative block w-full rounded-xl bg-white p-2 text-left shadow-[0_2px_10px_rgba(31,58,52,.12)] transition-shadow hover:shadow-[0_8px_22px_rgba(31,58,52,.22)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary sm:p-3">
                   <span className="block text-[13px] font-bold leading-snug text-heading sm:text-sm">{title}</span>
                   <span className="mt-0.5 block text-xs leading-snug text-body">{notes[c]}</span>
                 </button>

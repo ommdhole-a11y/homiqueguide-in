@@ -35,9 +35,9 @@ const TALK = {
 // What differs between the three pages: the hero scene, its button colours, the
 // photo beside the benefits and the words over the example charts.
 const LOOK = {
-  owner: { Scene: OwnerSign, main: "bg-brand-deep text-white", other: "border-2 border-brand-deep/70 text-brand-deep hover:bg-brand-deep hover:text-white", photo: ["/advertise/guide-circle.webp", 820, 820, "HomiqueGuide open on a phone, with a team member pointing to it"], benefits: "Why owners list here", numbers: ["See who is looking", "Views and enquiries for every listing, day by day."] },
-  agent: { Scene: BrokerDay, main: "bg-primary text-white hover:bg-primary-hover", other: "border-2 border-primary/60 text-primary hover:bg-primary hover:text-white", photo: ["/advertise/guide-phone.webp", 720, 966, "The HomiqueGuide site on a phone, where buyers search"], benefits: "What helps a broker every day", numbers: ["Know your numbers", "Views, leads and the stage each one is at."] },
-  developer: { Scene: BuilderTowers, main: "bg-[#FFC65C] text-brand-deep hover:bg-[#FFD98F]", other: "border-2 border-white/60 text-white hover:bg-white hover:text-brand-deep", photo: ["/advertise/team-1200.webp", 1200, 800, "A builder's sales team looking at a project on a laptop"], benefits: "What your sales team gets", numbers: ["See how each project is doing", "Views and enquiries, by day and by project."] },
+  owner: { Scene: OwnerSign, main: "bg-primary text-white hover:bg-primary-hover", other: "border-2 border-leaf-deep/70 text-leaf-deep hover:bg-leaf-deep hover:text-white", photo: ["/advertise/guide-circle.webp", 820, 820, "HomiqueGuide open on a phone, with a team member pointing to it"], benefits: "Why owners list here", numbers: ["See who is looking", "Views and enquiries for every listing, day by day."] },
+  agent: { Scene: BrokerDay, main: "bg-primary text-white hover:bg-primary-hover", other: "border-2 border-leaf-deep/70 text-leaf-deep hover:bg-leaf-deep hover:text-white", photo: ["/advertise/guide-phone.webp", 720, 966, "The HomiqueGuide site on a phone, where buyers search"], benefits: "What helps a broker every day", numbers: ["Know your numbers", "Views, leads and the stage each one is at."] },
+  developer: { Scene: BuilderTowers, main: "bg-white text-leaf-deep hover:bg-leaf-soft", other: "border-2 border-white/60 text-white hover:bg-white hover:text-leaf-deep", photo: ["/advertise/team-1200.webp", 1200, 800, "A builder's sales team looking at a project on a laptop"], benefits: "What your sales team gets", numbers: ["See how each project is doing", "Views and enquiries, by day and by project."] },
 };
 
 export default async function CategoryPage({ params }) {
@@ -58,7 +58,7 @@ export default async function CategoryPage({ params }) {
         <div className={`${wrap} grid grid-cols-1 gap-x-10 pt-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]`}>
           <div className="lg:pb-20">
             <nav aria-label="Breadcrumb" className={`flex flex-wrap items-center gap-1 text-sm ${dark ? "text-white/80" : "text-slate-800"}`}><Link href="/" className="hover:underline">Home</Link><ChevronRight className="h-3.5 w-3.5" /><Link href="/packages" className="hover:underline">Packages</Link><ChevronRight className="h-3.5 w-3.5" /><span className="font-semibold">{a.label}</span></nav>
-            <h1 className={`mt-4 text-balance text-[2.3rem] font-extrabold leading-[1.05] tracking-[-0.035em] sm:text-5xl lg:mt-16 lg:text-[3.6rem] ${dark ? "!text-white" : "!text-brand-deep"}`}><span className="block">{a.hero[0]}</span>{" "}<span className="lh-hl block">{a.hero[1]}</span></h1>
+            <h1 className={`mt-4 text-balance text-[2.3rem] font-extrabold leading-[1.05] tracking-[-0.035em] sm:text-5xl lg:mt-16 lg:text-[3.6rem] ${dark ? "!text-white" : "!text-leaf-deep"}`}><span className="block">{a.hero[0]}</span>{" "}<span className="lh-hl block">{a.hero[1]}</span></h1>
             <p className={`mt-4 max-w-md text-base leading-7 sm:text-lg ${dark ? "text-white/90" : "text-slate-800"}`}>{a.hero[2]}</p>
             <div className="mt-6 flex flex-wrap gap-3">
               {k === "owner" ? <Link href="/post-property" className={`lh-btn ${main}`}>Post free <ArrowRight className="h-5 w-5" /></Link> : <a href="#packages" className={`lh-btn ${main}`}>See packages</a>}
@@ -82,19 +82,19 @@ export default async function CategoryPage({ params }) {
         </div>
       </section>
 
-      {k === "agent" && <section className="bg-[#E9DFFC] py-12 md:py-20"><div className={wrap}><H2 text="Package leads and enquiries from your own listings land here. Get a reminder on the day of a follow-up.">Every lead moves forward, or you know why</H2><LeadBoard /></div></section>}
+      {k === "agent" && <section className="bg-[#E3EBEF] py-12 md:py-20"><div className={wrap}><H2 text="Package leads and enquiries from your own listings land here. Get a reminder on the day of a follow-up.">Every lead moves forward, or you know why</H2><LeadBoard /></div></section>}
 
       <section className="overflow-hidden py-12 md:py-24">
         <div className={`${wrap} grid grid-cols-1 items-center gap-8 lg:gap-16 ${dark ? "lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]" : "lg:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)]"}`}>
           <img src={photo[0]} srcSet={dark ? "/advertise/team-700.webp 700w, /advertise/team-1200.webp 1200w" : undefined} sizes={dark ? "(max-width: 1023px) 92vw, 560px" : undefined} width={photo[1]} height={photo[2]} alt={photo[3]} loading="lazy" className={dark ? "h-auto w-full rounded-[1.75rem]" : "mx-auto h-auto w-full max-w-[19rem] sm:max-w-[27rem]"} />
           <div>
             <H2>{benefits}</H2>
-            <ul className="mt-6 divide-y divide-slate-200">{a.benefits.map(([icon, t, d]) => { const Icon = ICONS[icon]; return <li key={t} className="flex gap-4 py-3.5"><Icon aria-hidden="true" className="mt-0.5 h-6 w-6 shrink-0 text-primary" /><div><h3 className="font-extrabold text-heading">{t}</h3><p className="mt-0.5 text-[15px] leading-6 text-body">{d}</p></div></li>; })}</ul>
+            <ul className="mt-6 divide-y divide-slate-200">{a.benefits.map(([icon, t, d]) => { const Icon = ICONS[icon]; return <li key={t} className="flex gap-4 py-3.5"><Icon aria-hidden="true" className="mt-0.5 h-6 w-6 shrink-0 text-leaf" /><div><h3 className="font-extrabold text-heading">{t}</h3><p className="mt-0.5 text-[15px] leading-6 text-body">{d}</p></div></li>; })}</ul>
           </div>
         </div>
       </section>
 
-      <section className="bg-primary-light py-12 md:py-20"><div className={wrap}><H2 text={numbers[1]}>{numbers[0]}</H2><Numbers side={dark ? "projects" : "stages"} /></div></section>
+      <section className="bg-leaf-soft py-12 md:py-20"><div className={wrap}><H2 text={numbers[1]}>{numbers[0]}</H2><Numbers side={dark ? "projects" : "stages"} /></div></section>
 
       <section className="py-12 md:py-20"><div className={wrap}><H2>How it works</H2><Stage as="ol" className="lp-path mt-8 md:mt-10">{a.steps.map(([t, d], i) => <li key={t} style={{ "--i": i }}><span>{i + 1}</span><div><h3 className="text-lg font-extrabold leading-snug text-heading">{t}</h3><p className="mt-1 leading-6 text-body">{d}</p></div></li>)}</Stage></div></section>
 
