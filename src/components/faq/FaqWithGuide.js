@@ -21,7 +21,7 @@ export default function FaqWithGuide({ faqs = [], intro, children, className = "
       <JsonLd data={faqLd(faqs)} />
       <div className="absolute -left-32 top-10 -z-10 h-80 w-80 rounded-full bg-primary/10 blur-3xl" />
       <div className="absolute -right-24 bottom-0 -z-10 h-72 w-72 rounded-full bg-secondary/10 blur-3xl" />
-      <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[400px_minmax(0,1fr)] lg:items-start lg:gap-14">
+      <div className="mx-auto grid grid-cols-1 max-w-6xl gap-10 lg:grid-cols-[400px_minmax(0,1fr)] lg:items-start lg:gap-14">
         {/* Helper */}
         <Reveal className="lg:sticky lg:top-24">
           <div className="relative mx-auto max-w-sm overflow-hidden rounded-[2rem] bg-gradient-to-br from-primary-light via-white to-secondary-light p-6 ring-1 ring-primary/10">

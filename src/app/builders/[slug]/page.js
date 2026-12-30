@@ -105,7 +105,7 @@ export default async function BuilderPage({ params, searchParams }) {
           </section>
 
           {(b.about || b.highlights.length > 0) && (
-            <section id="about" className={`scroll-mt-24 ${b.coverUrl ? "grid gap-7 lg:grid-cols-[1fr_1.2fr] lg:items-center" : ""} ${card}`}>
+            <section id="about" className={`scroll-mt-24 ${b.coverUrl ? "grid grid-cols-1 gap-7 lg:grid-cols-[1fr_1.2fr] lg:items-center" : ""} ${card}`}>
               {b.coverUrl && <img src={imageSmall(b.coverUrl)} srcSet={imageSrcSet(b.coverUrl)} sizes="(min-width:1024px) 520px, 100vw" width="640" height="440" loading="lazy" alt={`Work by ${b.name}`} className="aspect-[16/11] w-full rounded-2xl object-cover" />}
               <div className="min-w-0">
                 <H2>About {b.name}</H2>
@@ -115,7 +115,7 @@ export default async function BuilderPage({ params, searchParams }) {
             </section>
           )}
 
-          <section id="enquiry" className="grid scroll-mt-24 gap-5 lg:grid-cols-[1.3fr_1fr] lg:items-start">
+          <section id="enquiry" className="grid grid-cols-1 scroll-mt-24 gap-5 lg:grid-cols-[1.3fr_1fr] lg:items-start">
             <div className={card}><H2 sub="Tell them the project and home size you want.">Send an enquiry to {b.name}</H2><BuilderForm builder={{ slug: b.slug, name: b.name }} projects={b.projects.map(({ slug, title }) => ({ slug, title }))} /></div>
             <div className={card}>
               <H2>Contact</H2>
@@ -125,7 +125,7 @@ export default async function BuilderPage({ params, searchParams }) {
             </div>
           </section>
 
-          <section id="qr" className={`grid scroll-mt-24 items-center gap-7 sm:grid-cols-[minmax(0,240px)_1fr] sm:gap-10 ${card}`}>
+          <section id="qr" className={`grid grid-cols-1 scroll-mt-24 items-center gap-7 sm:grid-cols-[minmax(0,240px)_1fr] sm:gap-10 ${card}`}>
             <a href={`${qr}.png?v=${stamp}`} target="_blank" rel="noopener noreferrer" className={`mx-auto block w-full max-w-[240px] overflow-hidden rounded-2xl border border-slate-200 ${ring}`}><img src={`${qr}.png?v=${stamp}`} width="1240" height="1754" loading="lazy" alt={`QR card of ${b.name}. Opens this page when scanned.`} className="h-auto w-full" /></a>
             <div>
               <H2>QR card of {b.name}</H2>

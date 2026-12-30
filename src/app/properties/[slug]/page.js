@@ -89,6 +89,8 @@ const card = "rounded-3xl border border-slate-100 bg-white p-5 shadow-[0_2px_16p
 
 export default async function PropertyDetailPage({ params }) {
   let property = null;
+  // Trust, price check, visit times and brochure: always the current values.
+  const insights = smartGet(`/properties/${encodeURIComponent(params.slug)}/insights`, 0);
   try {
     const res = await api.getProperty(params.slug);
     property = res.data;
@@ -97,8 +99,7 @@ export default async function PropertyDetailPage({ params }) {
     if (error.status !== 404) throw error;
   }
   if (!property) notFound();
-  // Trust, price check, visit times and brochure: always the current values.
-  const info = (await smartGet(`/properties/${encodeURIComponent(property.slug)}/insights`, 0))?.data || null;
+  const info = (await insights)?.data || null;
 
   let similar = [];
   try {
@@ -348,7 +349,7 @@ export default async function PropertyDetailPage({ params }) {
             <span className="truncate text-heading">{property.title}</span>
           </nav>
 
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-8">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-8">
             <div className="min-w-0">
               <Gallery
                 images={property.images || []}
@@ -573,7 +574,7 @@ export default async function PropertyDetailPage({ params }) {
                 <h2 className="text-2xl font-extrabold tracking-tight text-heading">Similar properties{property.city ? ` in ${property.city}` : ""}</h2>
                 <Link href={dealHref(deal, property.citySlug)} className="hidden text-sm font-semibold text-primary sm:block">View all</Link>
               </div>
-              <div className="no-scrollbar -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-3 sm:mx-0 sm:px-0">
+              <div className="no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pb-3 sm:mx-0 sm:px-0">
                 {similar.map((p) => <div key={p.id} className="w-72 shrink-0 snap-start"><ListingCard p={p} compact /></div>)}
               </div>
             </Reveal>

@@ -65,13 +65,13 @@ export default function NewsExplorer({ lead, stories, sidebar }) {
 
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
         {active === "all" && lead && (
-          <div className="mb-14 grid gap-6 lg:grid-cols-[1.55fr_1fr]">
+          <div className="mb-14 grid grid-cols-1 gap-6 lg:grid-cols-[1.55fr_1fr]">
             <LeadStory story={lead} />
             <TopStories stories={topList} />
           </div>
         )}
 
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_340px]">
           <section aria-labelledby="news-stream">
             <div className="mb-6 flex items-end justify-between gap-4">
               <div>
@@ -104,7 +104,7 @@ export default function NewsExplorer({ lead, stories, sidebar }) {
                       <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                       <time dateTime={n.date}>{n.ago}</time>
                     </p>
-                    <Link href={newsUrl(n)} className="group grid overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-xl hover:shadow-primary/10 sm:grid-cols-[240px_1fr] sm:items-center">
+                    <Link href={newsUrl(n)} className="group grid grid-cols-1 overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-xl hover:shadow-primary/10 sm:grid-cols-[240px_1fr] sm:items-center">
                       <NewsCover story={n} className="hidden aspect-video sm:m-3 sm:block sm:rounded-xl" />
                       <div className="flex flex-col gap-2.5 p-5">
                         <div className="flex flex-wrap items-center gap-2">

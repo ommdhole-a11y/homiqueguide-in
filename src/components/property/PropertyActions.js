@@ -96,7 +96,7 @@ export default function PropertyActions({ region, slug, propertyId, title, varia
         {shareMsg && <span className="absolute right-0 top-12 rounded-full bg-black/70 px-3 py-1 text-xs text-white">{shareMsg}</span>}
       </>
     ) : variant === "report" ? (
-      <button type="button" onClick={() => { setReporting(true); setMsg(""); }} className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-red-600">
+      <button type="button" onClick={() => { setReporting(true); setMsg(""); }} className="inline-flex items-center gap-1.5 py-2 text-sm text-muted hover:text-red-600">
         <Flag className="h-4 w-4" /> Report this listing
       </button>
     ) : null;

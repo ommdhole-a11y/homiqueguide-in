@@ -69,7 +69,7 @@ export default async function NewsStoryPage({ params }) {
         </div>
       </header>
 
-      <div className="relative z-10 mx-auto -mt-20 grid max-w-7xl gap-10 px-4 pb-14 sm:px-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:px-8">
+      <div className="relative z-10 mx-auto -mt-20 grid grid-cols-1 max-w-7xl gap-10 px-4 pb-14 sm:px-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:px-8">
         <article className="mx-auto w-full min-w-0 max-w-3xl">
           <NewsCover story={story} size="lg" className="news-rise aspect-video rounded-3xl shadow-[0_24px_60px_-24px_rgba(30,27,75,0.35)] ring-1 ring-white" />
 

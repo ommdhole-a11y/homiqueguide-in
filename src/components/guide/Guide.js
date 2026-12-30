@@ -72,7 +72,7 @@ function Block({ b }) {
 export function GuideBody({ sections, sources = [], related = [], updated, id = "start" }) {
   const all = [...sections, ...(sources.length ? [{ id: "sources", title: "Official sources", sources }] : [])];
   return (
-    <div id={id} className="mx-auto grid max-w-6xl scroll-mt-16 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-14 lg:py-16">
+    <div id={id} className="mx-auto grid grid-cols-1 max-w-6xl scroll-mt-16 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-14 lg:py-16">
       <aside>
         <nav aria-label="On this page" className="rounded-2xl bg-slate-50 p-5 lg:sticky lg:top-24">
           <p className="text-sm font-semibold text-heading">On this page</p>

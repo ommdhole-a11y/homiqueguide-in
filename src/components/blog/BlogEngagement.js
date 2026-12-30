@@ -113,7 +113,7 @@ export function BlogStatsBar({ region, category, slug, title }) {
   return (
     <div className="flex flex-col gap-4 border-y border-slate-100 py-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-body">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3.5 py-1.5"><Eye className="h-3.5 w-3.5 text-primary" /> {ready ? n(data.views) : "–"} {data?.views === 1 ? "view" : "views"}</span>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3.5 py-1.5"><Eye className="h-3.5 w-3.5 text-primary" /> <span className="inline-block min-w-[1ch]">{ready ? n(data.views) : "–"}</span> {data?.views === 1 ? "view" : "views"}</span>
         <a href="#comments" className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3.5 py-1.5 hover:text-primary">
           <MessageCircle className="h-3.5 w-3.5 text-primary" /> {ready ? data.comments.length : "–"} {data?.comments?.length === 1 ? "comment" : "comments"}
         </a>
@@ -201,7 +201,7 @@ export function BlogComments({ region, category, slug, title }) {
         ) : data?.failed ? (
           <p className="mt-4 text-sm text-muted">Comments could not load right now.</p>
         ) : (
-          <div className="mt-4 h-24 animate-pulse rounded-2xl bg-slate-50" />
+          <div className="mt-4 h-[154px] animate-pulse rounded-2xl bg-slate-50 sm:h-[82px]" />
         )}
 
         {ready && (

@@ -107,7 +107,7 @@ export default function Gallery({ images = [], title, overlay = null }) {
       </div>
 
       {count > 1 && (
-        <div ref={strip} className="no-scrollbar mt-3 flex snap-x gap-2.5 overflow-x-auto scroll-smooth px-4 py-1.5 sm:px-1">
+        <div ref={strip} className="no-scrollbar mt-3 flex snap-x gap-2.5 overflow-x-auto scroll-smooth scroll-px-4 px-4 py-1.5 sm:px-1">
           {images.map((m, i) => (
             <button
               key={m.url}

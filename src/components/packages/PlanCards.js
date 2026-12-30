@@ -62,7 +62,7 @@ export default function PlanCards({ plans, audience, finder, dashboardUrl }) {
               {audience === "owner" && p.price > 0 && <p className="mt-3 self-start rounded-full bg-emerald-50 px-3 py-1 text-sm font-bold text-emerald-700">{rupees(Math.round(p.price / p.durationDays))} per day</p>}
               {p.leads && <p className="mt-4 rounded-2xl bg-primary-light px-4 py-3 text-primary"><b className="text-xl">{p.leads}</b> <span className="text-sm font-semibold">leads</span></p>}
               <ul className={`mt-5 text-sm text-body ${wide ? "grid gap-2.5 sm:grid-cols-2 xl:grid-cols-4" : "space-y-2.5"}`}>{p.features.map((f, i) => <li key={f} className={i >= SHOW && !all ? "hidden" : "flex gap-2.5"}><Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />{f}</li>)}</ul>
-              {p.features.length > SHOW && <button type="button" aria-expanded={Boolean(all)} onClick={() => setOpen({ ...open, [p.code]: !all })} className="mt-3 inline-flex items-center gap-1 self-start text-sm font-bold text-primary">{all ? "Show less" : `See all ${p.features.length} features`} <ChevronDown className={`h-4 w-4 transition ${all ? "rotate-180" : ""}`} /></button>}
+              {p.features.length > SHOW && <button type="button" aria-expanded={Boolean(all)} onClick={() => setOpen({ ...open, [p.code]: !all })} className="mt-2 inline-flex items-center gap-1 self-start py-2 text-sm font-bold text-primary">{all ? "Show less" : `See all ${p.features.length} features`} <ChevronDown className={`h-4 w-4 transition ${all ? "rotate-180" : ""}`} /></button>}
               <div className={wide ? "sm:w-60" : "mt-auto"}><Action p={p} /></div>
             </article>
           );

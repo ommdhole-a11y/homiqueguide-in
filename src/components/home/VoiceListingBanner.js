@@ -10,7 +10,7 @@ export default function VoiceListingBanner() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Link
           href="/list-property-with-ai"
-          className="vh-bg group relative grid items-center gap-6 overflow-hidden rounded-[2rem] p-6 text-white shadow-2xl shadow-primary/25 transition hover:-translate-y-1 sm:p-8 md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-8"
+          className="vh-bg group relative grid grid-cols-1 items-center gap-6 overflow-hidden rounded-[2rem] p-6 text-white shadow-2xl shadow-primary/25 transition hover:-translate-y-1 sm:p-8 md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-8"
         >
           <span className="vh-orb absolute -right-10 -top-16 h-56 w-56 rounded-full bg-fuchsia-400/30 blur-3xl" aria-hidden="true" />
           <span className="vh-orb absolute -bottom-20 left-1/3 h-48 w-48 rounded-full bg-sky-400/25 blur-3xl" aria-hidden="true" />

@@ -21,7 +21,7 @@ export function Benefits({ title, text, items }) {
   return (
     <Wrap>
       <Heading title={title} text={text} />
-      <div className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]">
+      <div className="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]">
         <Reveal className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary to-secondary p-7 text-white">
           <span aria-hidden="true" className="absolute -bottom-10 -right-8 opacity-15"><Icon className="h-48 w-48" /></span>
           <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/20"><Icon className="h-6 w-6" /></span>
@@ -95,7 +95,7 @@ const BOARD = [
 export function CrmPreview() {
   return (
     <Wrap className="bg-[#120D45]">
-      <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
+      <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
         <div>
           <Heading light title="Every lead moves forward, or you know why" text="Package leads and enquiries from your own listings land on one board. Open a lead to call, add a note, set the next follow-up or book a visit." />
           <ul className="mt-6 space-y-3 text-sm text-white/85">

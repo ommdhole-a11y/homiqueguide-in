@@ -118,7 +118,7 @@ export default function LaunchShowcase({ slides = [], properties = [] }) {
             <span className="hidden h-px flex-1 bg-gradient-to-l from-transparent to-brand-purple/40 sm:block" />
           </div>
 
-          <div className="relative grid items-center gap-6 lg:grid-cols-[260px_1fr] lg:gap-10">
+          <div className="relative grid grid-cols-1 items-center gap-6 lg:grid-cols-[260px_1fr] lg:gap-10">
             <div className="hidden lg:block">
               <div className="mb-4 flex h-16 w-16 animate-[floaty_6s_ease-in-out_infinite] items-center justify-center rounded-2xl bg-gradient-to-br from-brand-purple to-brand-indigo text-white shadow-lg shadow-brand-purple/30">
                 <Building2 className="h-8 w-8" />

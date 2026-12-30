@@ -113,7 +113,7 @@ export default function Footer() {
                 {link.label}
               </Link>
             ))}
-            <CookieSettingsButton className="text-sm text-slate-400 transition-colors hover:text-white" />
+            <CookieSettingsButton className="py-2 text-sm text-slate-400 transition-colors hover:text-white" />
             <a href="#" className="group inline-flex items-center gap-1 text-sm font-semibold text-violet-300 transition hover:text-white">
               Back to top <ArrowUpRight className="h-4 w-4 -rotate-45 transition-transform group-hover:-translate-y-0.5" />
             </a>

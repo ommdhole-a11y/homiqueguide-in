@@ -656,7 +656,7 @@ export default function VoiceListing() {
       )}
 
       {stage === "call" && (
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
           <section className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-deep via-primary to-secondary p-6 text-white shadow-2xl shadow-primary/30 sm:p-8" aria-live="polite">
             <span className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/10 blur-2xl" />
             <div className="relative flex items-center justify-between text-sm">
@@ -783,7 +783,7 @@ export default function VoiceListing() {
 
 function Intro({ account, lang, setLang, canHear, detailed, setDetailed, onStart, resume, onResume, onDiscard }) {
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
       <section className="rounded-[2rem] border border-slate-100 bg-white p-6 shadow-sm sm:p-8">
         <p className="inline-flex items-center gap-2 rounded-full bg-primary-light px-3 py-1 text-xs font-bold uppercase tracking-wider text-primary"><Languages className="h-3.5 w-3.5" /> Choose a language</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -1208,7 +1208,7 @@ function Preview({ id, onEdit, onPhotos, onSubmitted, setError }) {
 
   return (
     <section className="overflow-hidden rounded-[2rem] border border-slate-100 bg-white shadow-sm">
-      <div className="grid gap-1 bg-slate-100 sm:grid-cols-[2fr_1fr]">
+      <div className="grid grid-cols-1 gap-1 bg-slate-100 sm:grid-cols-[2fr_1fr]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {imgs[0] && <img src={assetUrl(imgs[0].url)} alt={imgs[0].caption || p.title} className="aspect-video h-full w-full object-cover" />}
         <div className="hidden grid-rows-2 gap-1 sm:grid">

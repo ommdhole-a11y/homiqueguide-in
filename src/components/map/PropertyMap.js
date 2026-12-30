@@ -142,7 +142,7 @@ export default function PropertyMap() {
         </div>
         {note && <p role="status" className="mt-2 text-sm font-medium text-amber-700">{note}</p>}
 
-        <div className="mt-3 grid gap-3 lg:grid-cols-[360px_minmax(0,1fr)]">
+        <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-[360px_minmax(0,1fr)]">
           <div className={`${view === "list" ? "" : "hidden lg:block"} max-h-[72vh] min-h-[420px] space-y-2.5 overflow-y-auto pr-1 lg:h-[640px]`}>
             <h2 className="px-1 text-sm font-bold text-heading" aria-live="polite">{busy ? "Loading homes…" : `${data?.total || 0} on map · ${place}`}</h2>
             {!busy && !items.length && (

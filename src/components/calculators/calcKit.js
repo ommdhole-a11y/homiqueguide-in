@@ -46,7 +46,7 @@ export function Chip({ active, onClick, children }) {
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition active:scale-95 ${
+      className={`rounded-lg px-2.5 py-2 text-xs sm:py-1.5 font-semibold transition active:scale-95 ${
         active ? "bg-primary text-white shadow-sm shadow-primary/30" : "bg-white text-body ring-1 ring-slate-200 hover:text-primary hover:ring-primary/40"
       }`}
     >

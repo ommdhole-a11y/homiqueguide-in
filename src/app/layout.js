@@ -40,6 +40,10 @@ export const metadata = {
   verification: { google: GSC_VERIFICATION, ...(process.env.NEXT_PUBLIC_BING_VERIFICATION ? { other: { "msvalidate.01": process.env.NEXT_PUBLIC_BING_VERIFICATION } } : {}) },
 };
 
+// Pages that are not built per visitor are rebuilt after this many seconds. The
+// shared list in lib/api.js relies on it: without it such a page would never change.
+export const revalidate = 30;
+
 export default function RootLayout({ children }) {
   return (
     <html lang="en-IN">

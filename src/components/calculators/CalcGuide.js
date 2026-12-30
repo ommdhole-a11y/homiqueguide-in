@@ -22,7 +22,7 @@ export default function CalcGuide({ guide, ctx, className = "bg-slate-50/70" }) 
   const parts = guide.parts.map((p) => ({ ...p, table: typeof p.table === "function" ? p.table(ctx) : p.table }));
   return (
     <section className={`py-14 md:py-20 ${className}`}>
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:px-8">
+      <div className="mx-auto grid grid-cols-1 max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:px-8">
         <nav aria-label="On this page" className="hidden lg:block">
           <div className="sticky top-24 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-100">
             <p className="flex items-center gap-2 text-sm font-extrabold text-heading"><BookOpen className="h-4 w-4 text-primary" /> On this page</p>

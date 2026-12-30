@@ -178,7 +178,7 @@ export default function CookieConsent() {
               Save my choices
             </button>
           ) : (
-            <button type="button" onClick={() => setDetails(true)} className="col-span-2 py-1 text-xs font-semibold text-muted underline underline-offset-2 hover:text-heading">
+            <button type="button" onClick={() => setDetails(true)} className="col-span-2 py-2 text-xs font-semibold text-muted underline underline-offset-2 hover:text-heading">
               Manage preferences
             </button>
           )}

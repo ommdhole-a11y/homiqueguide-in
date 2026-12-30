@@ -43,7 +43,7 @@ export default async function AdvertisePage() {
     <>
       <JsonLd data={breadcrumbLd([["Advertise with us", "/advertise-with-us"]])} />
       <section className="border-b border-slate-100 bg-white">
-        <div className="mx-auto grid max-w-6xl items-end gap-6 px-4 pt-5 sm:px-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+        <div className="mx-auto grid grid-cols-1 max-w-6xl items-end gap-6 px-4 pt-5 sm:px-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
           <div className="md:self-center md:pb-8">
             <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-sm text-muted"><Link href="/" className="hover:text-heading">Home</Link><ChevronRight className="h-3.5 w-3.5" /><span className="text-heading">Advertise with us</span></nav>
             <h1 className="mt-4 text-balance text-3xl font-extrabold leading-tight tracking-tight text-heading sm:text-4xl">Advertise your property and grow your business</h1>
@@ -82,7 +82,7 @@ export default async function AdvertisePage() {
 
       <Section grey>
         <Title text="Use one, or start free and add more later.">Ways to advertise</Title>
-        <ul className="mt-8 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">{SOLUTIONS.map(([t, d, who]) => <li key={t} className="grid gap-1 px-5 py-4 sm:grid-cols-[190px_minmax(0,1fr)_140px] sm:items-center sm:gap-6"><h3 className="font-bold text-heading">{t}</h3><p className="text-sm leading-6 text-body">{d}</p><p className="text-sm text-muted sm:text-right">{who}</p></li>)}</ul>
+        <ul className="mt-8 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">{SOLUTIONS.map(([t, d, who]) => <li key={t} className="grid grid-cols-1 gap-1 px-5 py-4 sm:grid-cols-[190px_minmax(0,1fr)_140px] sm:items-center sm:gap-6"><h3 className="font-bold text-heading">{t}</h3><p className="text-sm leading-6 text-body">{d}</p><p className="text-sm text-muted sm:text-right">{who}</p></li>)}</ul>
       </Section>
 
       {tables.length > 0 && (
@@ -106,7 +106,7 @@ export default async function AdvertisePage() {
       </Section>
 
       <Section>
-        <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:gap-12">
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:gap-12">
           <Title text="Open a lead to call, add a note, set the next follow-up or book a visit. You can also download your leads as a spreadsheet.">All your leads on one board</Title>
           <figure className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
             <div className="grid gap-3 sm:grid-cols-3">{BOARD.map(([Icon, name, cards]) => <div key={name}><p className="flex items-center gap-2 text-sm font-bold text-heading"><Icon className="h-4 w-4 text-muted" /> {name}</p><div className="mt-2 space-y-2">{cards.map(([t, d]) => <div key={t} className="rounded-xl border border-slate-200 bg-white p-3"><p className="text-sm font-bold text-heading">{t}</p><p className="mt-0.5 text-xs text-muted">{d}</p></div>)}</div></div>)}</div>
@@ -121,7 +121,7 @@ export default async function AdvertisePage() {
       </Section>
 
       <Section id="callback">
-        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-12">
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-12">
           <div>
             <Title text="Not sure what fits? Leave your details and our team will contact you.">Request a callback</Title>
             <div className="mt-6 hidden rounded-2xl bg-[#FDF3DC] px-6 pt-6 lg:block"><Person who="support" className="mx-auto block h-52" /></div>

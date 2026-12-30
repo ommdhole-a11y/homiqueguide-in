@@ -50,7 +50,7 @@ export default function NearListings({ items = [], deal = "", limit = 10, varian
         <div>
           <span className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Live listings</span>
           <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-heading sm:text-3xl">{heading}</h2>
-          <p className="mt-1 text-sm text-body">{local && !here ? `No live home in ${city.name} yet, so these are the nearest ones. ` : ""}<button type="button" onClick={openPicker} className="font-bold text-primary hover:underline">{city ? "Change city" : "Choose your city"}</button></p>
+          <p className="mt-1 text-sm text-body">{local && !here ? `No live home in ${city.name} yet, so these are the nearest ones. ` : ""}<button type="button" onClick={openPicker} className="py-1.5 font-bold text-primary hover:underline">{city ? "Change city" : "Choose your city"}</button></p>
         </div>
         <Link href={href} className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-primary hover:gap-2">View all properties <ArrowRight className="h-4 w-4" /></Link>
       </div>

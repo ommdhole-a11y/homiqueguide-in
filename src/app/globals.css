@@ -247,3 +247,12 @@
   .lp-marquee { overflow-x: auto; }
   .lp-scan::after { display: none; }
 }
+
+/* Phones zoom the whole page into a field with text under 16px. */
+@media (max-width: 767px) and (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"], [type="range"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}

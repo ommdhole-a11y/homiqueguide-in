@@ -39,13 +39,36 @@ async function request(path, options = {}) {
   return payload;
 }
 
+// The full list of live listings is close to 1 MB and most pages need it.
+// Reading it once every 30 seconds, and not once per page, keeps the site up
+// when a crawler opens many pages together. Callers must not change the array.
+const lists = new Map();
+const LIST_MS = 30_000, LIST_OLD_MS = 5 * 60_000;
+function sharedList(region) {
+  const read = () => request(`/public/${region}/properties`, { next: { revalidate: 30 } });
+  if (typeof window !== "undefined") return read();
+  const kept = lists.get(region);
+  if (kept && Date.now() - kept.at < LIST_MS) return kept.promise;
+  const next = { at: Date.now(), promise: read() };
+  lists.set(region, next);
+  // While the new copy loads, and if it fails, visitors get the last good one.
+  const last = kept?.value;
+  next.promise.then((v) => { next.value = v; }, () => { lists.set(region, last ? { at: Date.now() - LIST_MS + 5_000, value: last, promise: Promise.resolve(last) } : { at: 0 }); });
+  if (!last) return next.promise;
+  return Date.now() - kept.at < LIST_OLD_MS ? Promise.resolve(last) : next.promise.catch(() => last);
+}
+
 export function createSiteApi(region) {
   return {
     getProperties: () =>
-      request(`/public/${region}/properties`, { next: { revalidate: 30 } }),
+      sharedList(region),
     getProperty: (slug) =>
       // Never cached: a cached copy would keep a removed listing online.
-      request(`/public/${region}/properties/${slug}`, { cache: "no-store" }),
+      // A busy moment can run into the time limit, so one more try before an error page.
+      request(`/public/${region}/properties/${slug}`, { cache: "no-store" }).catch((e) => {
+        if (e.name !== "TimeoutError") throw e;
+        return request(`/public/${region}/properties/${slug}`, { cache: "no-store" });
+      }),
     getBanners: () =>
       request(`/public/${region}/banners`, { next: { revalidate: 30 } }),
     getPosts: () => request(`/public/${region}/posts`, { next: { revalidate: 60 } }),
