@@ -9,6 +9,7 @@ import {
 import CtaBanner from "@/components/ui/CtaBanner";
 import Reveal from "@/components/home/Reveal";
 import Gallery from "@/components/property/Gallery";
+import PageQr from "@/components/property/PageQr";
 import PropertyActions from "@/components/property/PropertyActions";
 import ContactButtons from "@/components/property/ContactButtons";
 import SectionTabs from "@/components/property/SectionTabs";
@@ -553,6 +554,8 @@ export default async function PropertyDetailPage({ params }) {
                   <MapPin className="h-4 w-4" /> Homes near here on the map
                 </Link>
               </Reveal>
+
+              <PageQr type="properties" slug={property.slug} name={property.title} text="Photos, price and details on your phone. Download the card to print or share it." className={card} />
 
               <div className="flex items-center justify-between px-1">
                 <Link href="/properties" className="text-sm font-semibold text-primary hover:text-primary-hover">← All properties</Link>
