@@ -45,8 +45,8 @@ export default function NearListings({ items = [], deal = "", limit = 10, varian
     );
   }
   return (
-    <section className="mx-auto max-w-7xl">
-      <div className="mb-2 flex flex-wrap items-end justify-between gap-4">
+    <section>
+      <div className="mx-auto mb-2 max-w-7xl flex flex-wrap items-end justify-between gap-4">
         <div>
           <span className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Live listings</span>
           <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-heading sm:text-3xl">{heading}</h2>

@@ -9,6 +9,7 @@ const EVERY = 3500;
 const useIsoLayout = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 // Property slider: the card in the middle grows, the ones beside it step back.
+// The row runs to both edges of the screen (the sections around it have px-4 sm:px-6).
 // It is a normal scroller (swipe, trackpad, arrows) that moves on by itself and
 // has no end: with five or more homes the row is repeated on both sides and the
 // scroll position jumps back by one full row, which nobody can see.
@@ -132,7 +133,7 @@ export default function FocusSlider({ items, label }) {
         ref={track}
         onScroll={onScroll}
         style={{ gap: GAP }}
-        className="relative -mx-4 flex snap-x snap-mandatory overflow-x-auto px-[calc(50%-min(39vw,150px))] py-7 [scrollbar-width:none] sm:mx-0 sm:px-[calc(50%-150px)] lg:[mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent)] [&::-webkit-scrollbar]:hidden"
+        className="relative -mx-4 flex sm:-mx-6 snap-x snap-mandatory overflow-x-auto px-[calc(50%-min(39vw,150px))] py-7 [scrollbar-width:none] sm:px-[calc(50%-150px)] [&::-webkit-scrollbar]:hidden"
       >
         {row.map(({ p, n }, i) => (
           <div key={`${n}-${p.slug}`} aria-hidden={n !== 1 || undefined} className="relative w-[min(78vw,300px)] shrink-0 snap-center">
