@@ -18,7 +18,8 @@ export async function generateStaticParams() {
   return blogCategories.map((cat) => ({ category: cat.slug }));
 }
 
-export async function generateMetadata({ params }) {
+export async function generateMetadata({ params: paramsPromise }) {
+  const params = await paramsPromise;
   const category = getCategoryBySlug(params.category);
   if (!category) return {};
   const title = `${category.name} Guides: Tips & Advice for India`;
@@ -27,7 +28,8 @@ export async function generateMetadata({ params }) {
   return { title, description, alternates: { canonical: url }, openGraph: { title, description, url, type: "website" } };
 }
 
-export default async function BlogCategoryPage({ params }) {
+export default async function BlogCategoryPage({ params: paramsPromise }) {
+  const params = await paramsPromise;
   const category = getCategoryBySlug(params.category);
   if (!category) notFound();
   const all = byNewest(await getPosts());

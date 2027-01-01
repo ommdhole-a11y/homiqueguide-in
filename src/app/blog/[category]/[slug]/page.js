@@ -24,7 +24,8 @@ const REGION = "India";
 // Post titles in the data still end with the site name; the layout adds it already.
 const cleanTitle = (t = "") => t.replace(/\s*\|\s*HomiqueGuide India\s*$/i, "");
 
-export async function generateMetadata({ params }) {
+export async function generateMetadata({ params: paramsPromise }) {
+  const params = await paramsPromise;
   const post = await getPost(params.category, params.slug);
   if (!post) return {};
   const title = cleanTitle(post.metaTitle || post.title);
@@ -48,7 +49,8 @@ export async function generateMetadata({ params }) {
 // Which listings to show under a post.
 const PURPOSE = { renting: "rent", buying: "buy", "home-loans": "buy", "home-loan-finance": "buy", rera: "buy" };
 
-export default async function BlogPostPage({ params }) {
+export default async function BlogPostPage({ params: paramsPromise }) {
+  const params = await paramsPromise;
   const category = getCategoryBySlug(params.category);
   const post = category ? await getPost(params.category, params.slug) : null;
   if (!category || !post) notFound();

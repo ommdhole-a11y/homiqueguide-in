@@ -26,7 +26,8 @@ const card = "rounded-3xl border border-slate-100 bg-white p-5 shadow-[0_2px_16p
 const ring = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 const H2 = ({ children, sub }) => <><h2 className="text-balance text-xl font-extrabold tracking-tight text-heading sm:text-2xl">{children}</h2>{sub && <p className="mt-1 text-sm text-muted">{sub}</p>}</>;
 
-export async function generateMetadata({ params }) {
+export async function generateMetadata({ params: paramsPromise }) {
+  const params = await paramsPromise;
   const b = await load(params.slug);
   if (!b) return {};
   const where = placeText(b);
@@ -38,7 +39,9 @@ export async function generateMetadata({ params }) {
   });
 }
 
-export default async function BuilderPage({ params, searchParams }) {
+export default async function BuilderPage({ params: paramsPromise, searchParams: searchParamsPromise }) {
+  const params = await paramsPromise;
+  const searchParams = await searchParamsPromise;
   const b = await load(params.slug);
   if (!b) notFound();
   // Old address, for example from a printed QR card.

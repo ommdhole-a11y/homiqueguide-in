@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
 // Done here because next.config redirects would keep the "?tab=" on the end.
 const TAB = { buy: "/property-for-sale", rent: "/property-for-rent", "new-launch": "/new-projects", projects: "/new-projects", commercial: "/commercial-property", plots: "/plots-for-sale" };
 
-export function middleware(req) {
+export function proxy(req) {
   const sp = req.nextUrl.searchParams;
   if (![...sp.keys()].some((k) => ["tab", "q", "type", "trust"].includes(k))) return NextResponse.next();
   const to = req.nextUrl.clone();

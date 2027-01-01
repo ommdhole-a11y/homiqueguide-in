@@ -17,7 +17,8 @@ const pick = (sp) => Object.fromEntries(KEYS.map((k) => [k, typeof sp[k] === "st
 const RELAXED = { locality: "outside that locality", maxPrice: "slightly above your budget", bhk: "with a different BHK", type: "of a different type", furnishing: "with different furnishing" };
 
 // The plain page is indexed; every search result page is not.
-export function generateMetadata({ searchParams = {} }) {
+export async function generateMetadata({ searchParams: searchParamsPromise }) {
+  const searchParams = await searchParamsPromise;
   return pageMeta("/search", {
     title: "Smart Property Search in English, Hinglish or by Voice",
     description: "Type or say what you want, like “Pune 2BHK rent under 20,000”. HomiqueGuide finds live homes that match your city, budget and BHK.",
@@ -25,7 +26,8 @@ export function generateMetadata({ searchParams = {} }) {
   });
 }
 
-export default async function SearchPage({ searchParams = {} }) {
+export default async function SearchPage({ searchParams: searchParamsPromise }) {
+  const searchParams = await searchParamsPromise;
   const sp = pick(searchParams);
   const active = Object.keys(sp).length > 0;
   const res = active ? await smartGet(`/search?${new URLSearchParams(sp)}`, 0) : null;

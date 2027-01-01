@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "node scripts/build.mjs",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "prebuild": "node scripts/copy-ocr.mjs"
   },
   "dependencies": {
@@ -15,16 +15,19 @@
     "@tesseract.js-data/mar": "^1.0.0",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.25.0",
-    "next": "14.2.35",
+    "next": "16.5.3",
     "pdfjs-dist": "^4.10.38",
-    "react": "^18",
-    "react-dom": "^18",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
     "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
-    "eslint": "^8",
-    "eslint-config-next": "14.2.35",
+    "eslint": "^9",
+    "eslint-config-next": "16.5.3",
     "postcss": "^8",
     "tailwindcss": "^3.4.1"
+  },
+  "engines": {
+    "node": ">=20.9"
   }
 }

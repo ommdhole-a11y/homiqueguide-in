@@ -84,7 +84,7 @@ export default async function HomePage() {
   const banners = bannersRes.status === "fulfilled" ? bannersRes.value.data || {} : {};
   const all = propsRes.status === "fulfilled" ? propsRes.value.data || [] : [];
   // The visitor's own city first, then the nearest ones.
-  const near = nearFirst(all, visitorCity());
+  const near = nearFirst(all, await visitorCity());
   const properties = [...near.here, ...near.away];
   const apiFaqs = faqsRes.status === "fulfilled" ? faqsRes.value.data || [] : [];
   const faqs = apiFaqs.length ? apiFaqs : FALLBACK_FAQS;

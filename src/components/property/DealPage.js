@@ -63,7 +63,7 @@ export default async function DealPage({ deal = "", path = [] }) {
   if (!r) notFound();
   const { D, city, bhk, all, deals, list } = r;
   // A city in the address wins. Without one, the visitor's own city comes first.
-  const mine = city || visitorCity();
+  const mine = city || (await visitorCity());
   const { here, away } = nearFirst(list, mine);
   const name = nameOf(r);
   const where = city ? `in ${city.name}` : "in India";

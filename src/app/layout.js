@@ -10,9 +10,7 @@ import Footer from "@/components/layout/Footer";
 import MobileTabBar from "@/components/layout/MobileTabBar";
 import CityProvider from "@/components/city/CityProvider";
 import PostPropertyLinks from "@/components/property/PostPropertyLinks";
-import nextDynamic from "next/dynamic";
-
-const GharDost = nextDynamic(() => import("@/components/smart/GharDost"), { ssr: false });
+import GharDost from "@/components/smart/GharDostLazy";
 
 const dmSans = DM_Sans({
   subsets: ["latin"],

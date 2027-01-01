@@ -21,13 +21,15 @@ export async function generateStaticParams() {
   return calculators.filter((calc) => !["rent-cost", "home-loan-emi"].includes(calc.slug)).map((calc) => ({ slug: calc.slug }));
 }
 
-export async function generateMetadata({ params }) {
+export async function generateMetadata({ params: paramsPromise }) {
+  const params = await paramsPromise;
   const calc = getCalculatorBySlug(params.slug);
   if (!calc) return {};
   return pageMeta(`/calculators/${params.slug}`, { title: calc.metaTitle, description: calc.metaDescription });
 }
 
-export default async function CalculatorDetailPage({ params }) {
+export default async function CalculatorDetailPage({ params: paramsPromise }) {
+  const params = await paramsPromise;
   const calc = getCalculatorBySlug(params.slug);
   if (!calc) notFound();
   const hero = CALC_HERO[calc.slug] || { tag: "Free calculator", line: calc.description, lead: "Enter your own numbers and see the answer at once.", chips: ["Instant results", "100% free", "No sign-up"], purpose: "all", blog: calc.blog || ["buying"] };

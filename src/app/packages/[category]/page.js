@@ -23,7 +23,8 @@ import BuilderTowers from "@/components/landing/BuilderHero";
 import "@/components/landing/landing.css";
 
 export const dynamic = "force-dynamic";
-export function generateMetadata({ params }) {
+export async function generateMetadata({ params: paramsPromise }) {
+  const params = await paramsPromise;
   const k = bySlug(params.category);
   return k ? pageMeta(packagePath(k), { title: AUDIENCE[k].meta[0], description: AUDIENCE[k].meta[1] }) : {};
 }
@@ -40,7 +41,8 @@ const LOOK = {
   developer: { Scene: BuilderTowers, main: "bg-white text-brand-deep hover:bg-[#F1F2F8]", other: "border-2 border-white/60 text-white hover:bg-white hover:text-brand-deep", photo: ["/advertise/team-1200.webp", 1200, 800, "A builder's sales team looking at a project on a laptop"], benefits: "What your sales team gets", numbers: ["See how each project is doing", "Views and enquiries, by day and by project."] },
 };
 
-export default async function CategoryPage({ params }) {
+export default async function CategoryPage({ params: paramsPromise }) {
+  const params = await paramsPromise;
   const k = bySlug(params.category);
   if (!k) notFound();
   const a = AUDIENCE[k];

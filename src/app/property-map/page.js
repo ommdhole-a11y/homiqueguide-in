@@ -1,11 +1,10 @@
-import nextDynamic from "next/dynamic";
 import { LocateFixed, Map, SlidersHorizontal } from "lucide-react";
+import PropertyMap from "@/components/map/PropertyMapLazy";
 import ToolHero from "@/components/smart/ToolHero";
 import RelatedContent from "@/components/related/RelatedContent";
 import FaqWithGuide from "@/components/faq/FaqWithGuide";
 import { JsonLd, breadcrumbLd, pageMeta } from "@/lib/seo";
 
-const PropertyMap = nextDynamic(() => import("@/components/map/PropertyMap"), { ssr: false, loading: () => <div className="mx-auto h-[640px] max-w-[1500px] animate-pulse rounded-3xl bg-slate-100" /> });
 
 export const revalidate = 600;
 export const metadata = pageMeta("/property-map", {

@@ -4,9 +4,9 @@ import { NEWS, formatNewsDate, getNewsStory, newsCategory } from "@/lib/news";
 // Share image for a news story: headline on a dark newsroom background.
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const runtime = "edge";
 
-export default async function Image({ params }) {
+export default async function Image({ params: paramsPromise }) {
+  const params = await paramsPromise;
   const story = await getNewsStory(params.slug);
   const title = story?.title || "HomiqueGuide News & Insights";
   return new ImageResponse(

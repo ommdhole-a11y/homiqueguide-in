@@ -1,8 +1,9 @@
 import DealPage, { dealMeta } from "@/components/property/DealPage";
 
 export const dynamic = "force-dynamic";
-export const generateMetadata = ({ params }) => dealMeta("rent", params.path);
+export const generateMetadata = async ({ params }) => dealMeta("rent", (await params).path);
 
-export default function Page({ params }) {
+export default async function Page({ params: paramsPromise }) {
+  const params = await paramsPromise;
   return <DealPage deal="rent" path={params.path} />;
 }

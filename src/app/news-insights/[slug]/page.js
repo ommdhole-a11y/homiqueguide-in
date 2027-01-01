@@ -7,7 +7,8 @@ import { BlogShelf, BreakingBadge, CategoryBadge, NewsCard, NewsCover, NewsSideb
 
 export const revalidate = 60;
 
-export async function generateMetadata({ params }) {
+export async function generateMetadata({ params: paramsPromise }) {
+  const params = await paramsPromise;
   const story = await getNewsStory(params.slug);
   if (!story) return { title: "Story not found", robots: { index: false } };
   const meta = pageMeta(newsUrl(story), {
@@ -40,7 +41,8 @@ function newsArticleLd(story) {
   };
 }
 
-export default async function NewsStoryPage({ params }) {
+export default async function NewsStoryPage({ params: paramsPromise }) {
+  const params = await paramsPromise;
   const story = await getNewsStory(params.slug);
   if (!story) notFound();
   const others = (await getNewsList()).filter((n) => n.slug !== story.slug).map((n) => ({ ...n, ago: agoLabel(n.date) }));

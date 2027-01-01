@@ -20,14 +20,16 @@ export async function generateStaticParams() {
   return cities.map((city) => ({ slug: city.slug }));
 }
 
-export async function generateMetadata({ params }) {
+export async function generateMetadata({ params: paramsPromise }) {
+  const params = await paramsPromise;
   const city = getCityBySlug(params.slug);
   if (!city) return {};
   return pageMeta(`/cities/${params.slug}`, { title: city.metaTitle, description: city.metaDescription });
 }
 const ICON = { buy: Home, rent: KeyRound, projects: Building2, commercial: Store, plots: LandPlot };
 
-export default async function CityDetailPage({ params }) {
+export default async function CityDetailPage({ params: paramsPromise }) {
+  const params = await paramsPromise;
   const city = getCityBySlug(params.slug);
   if (!city) notFound();
   const slug = photoSlug(city.slug);

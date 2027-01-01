@@ -10,13 +10,15 @@ export async function generateStaticParams() {
   return advisorTopics.map((topic) => ({ topic: topic.slug }));
 }
 
-export async function generateMetadata({ params }) {
+export async function generateMetadata({ params: paramsPromise }) {
+  const params = await paramsPromise;
   const advisor = getAdvisorBySlug(params.topic);
   if (!advisor) return {};
   return pageMeta(`/advisor/${params.topic}`, { title: advisor.metaTitle, description: advisor.metaDescription });
 }
 
-export default function AdvisorTopicPage({ params }) {
+export default async function AdvisorTopicPage({ params: paramsPromise }) {
+  const params = await paramsPromise;
   const advisor = getAdvisorBySlug(params.topic);
   if (!advisor) notFound();
 

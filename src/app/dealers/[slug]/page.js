@@ -6,13 +6,15 @@ import PackageForm from "@/components/packages/PackageForm";
 
 export const dynamic = "force-dynamic";
 const load = async (slug) => (/^[a-z0-9-]{3,50}$/.test(slug) ? (await smartGet(`/dealers/${slug}`))?.data : null);
-export async function generateMetadata({ params }) {
+export async function generateMetadata({ params: paramsPromise }) {
+  const params = await paramsPromise;
   const d = await load(params.slug);
   // A page with only one or two homes says little, so search engines skip it.
   return d ? pageMeta(`/dealers/${d.slug}`, { title: `${d.name}: Properties${d.city ? ` in ${d.city}` : ""}`, description: `See ${d.listings.length} live ${d.listings.length === 1 ? "listing" : "listings"} by ${d.name}${d.city ? ` in ${d.city}` : ""} on HomiqueGuide, with photos, prices and details, and send an enquiry.`, noindex: d.listings.length < 3 }) : {};
 }
 // The broker's own page, part of the broker packages.
-export default async function DealerPage({ params }) {
+export default async function DealerPage({ params: paramsPromise }) {
+  const params = await paramsPromise;
   const d = await load(params.slug);
   if (!d) notFound();
   // An address used before, for example on a printed QR card.
