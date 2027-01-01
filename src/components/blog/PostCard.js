@@ -37,7 +37,7 @@ export function PostCover({ post, big = false, mini = false }) {
         sizes={big ? "(min-width: 1024px) 800px, 100vw" : undefined}
         alt={post.coverAlt || post.title}
         loading={big ? "eager" : "lazy"}
-        className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+        className="h-full w-full object-cover"
       />
     );
   }

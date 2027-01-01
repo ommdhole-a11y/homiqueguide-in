@@ -53,7 +53,7 @@ export default async function RelatedContent({ purpose = "all", blog = [], curre
               <Link key={post.slug} href={`/blog/${post.category}/${post.slug}`} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl">
                 <div className="relative aspect-video overflow-hidden">
                   {post.coverUrl ? (
-                    <img src={imageSmall(post.coverUrl)} alt={post.coverAlt || post.title} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                    <img src={imageSmall(post.coverUrl)} alt={post.coverAlt || post.title} loading="lazy" className="h-full w-full object-cover" />
                   ) : (
                     // No photo for this post yet: a branded cover with its category.
                     <div className="flex h-full flex-col justify-between bg-gradient-to-br from-primary via-secondary to-brand-deep p-4 text-white">
