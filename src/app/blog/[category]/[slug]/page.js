@@ -21,7 +21,7 @@ const REGION = "India";
 // generateStaticParams on purpose: with it, Next.js keeps answering 404 for a post
 // that was opened before it was published.
 
-// Post titles in the data still end with the site name; the layout adds it already.
+// Blog titles go out without the site name, so Google does not cut them (some old titles still end with it).
 const cleanTitle = (t = "") => t.replace(/\s*\|\s*HomiqueGuide India\s*$/i, "");
 
 export async function generateMetadata({ params: paramsPromise }) {
@@ -31,7 +31,7 @@ export async function generateMetadata({ params: paramsPromise }) {
   const title = cleanTitle(post.metaTitle || post.title);
   const url = `${SITE_URL}${postUrl(post)}`;
   return {
-    title,
+    title: { absolute: title },
     description: post.metaDescription || post.excerpt,
     alternates: { canonical: url },
     openGraph: {
