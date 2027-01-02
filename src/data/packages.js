@@ -58,10 +58,15 @@ export const AUDIENCES = Object.keys(AUDIENCE);
 export const bySlug = (slug) => AUDIENCES.find((k) => AUDIENCE[k].slug === slug);
 export const packagePath = (k) => `/packages/${AUDIENCE[k].slug}`;
 
-export const GENERAL_FAQS = [
+// online = Razorpay is on. Until then buyers pay by UPI and the team checks it.
+const HOW_TO_PAY = {
+  true: "You see the full price, tax and refund rule first, then pay by UPI, card or net banking in the Razorpay window. Your package starts once the payment is confirmed. We never see your card details and never ask for your UPI PIN or OTP.",
+  false: "You see the full price, tax and refund rule first, then pay by UPI and type the reference number. Our team checks it and starts your package. We never ask for your UPI PIN or OTP.",
+};
+export const generalFaqs = (online) => [
   { q: "Do I have to buy a package to list?", a: "No. Posting a property or project is free for owners, brokers and builders." },
   { q: "Do buyers or tenants pay anything?", a: "No. Search, enquiries, chat and visit booking are free for buyers and tenants." },
-  { q: "How do I pay?", a: "You see the full price, tax and refund rule first, then pay by UPI and type the reference number. Our team checks it and starts your package. We never ask for your UPI PIN or OTP." },
+  { q: "How do I pay?", a: HOW_TO_PAY[Boolean(online)] },
   { q: "When does my package start?", a: "When the payment is confirmed. A package for one property starts when that listing is live, so no paid day is lost." },
   { q: "Do packages renew by themselves?", a: "No. Each package is a one-time payment. We remind you before it ends." },
   { q: "Can I get a refund?", a: "No, package payments are final. We return money only if you were charged twice, the wrong amount was taken, or we could not start your package. The full rule is on the refund policy page and at checkout." },

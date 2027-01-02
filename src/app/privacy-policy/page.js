@@ -45,6 +45,7 @@ const sections = [
     title: "4. Sharing your data",
     content: [
       "We may share data with service providers who help us host the website, send email, or analyse traffic — only as needed to provide those services.",
+      "Payments: if you pay for a package online, Razorpay takes the payment. We give it your name, email, phone number, order number and amount. You type card, UPI and bank details in Razorpay's window, and we never receive them. We keep the payment ID, method, amount and your billing details for receipts and refunds.",
       "If you post a property listing, information you choose to publish (such as property details and contact preferences) may be visible to other users of the Service.",
       "We may disclose data if required by law, regulation, court order, or to protect our rights, users, or the public.",
     ],
